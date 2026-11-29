@@ -47,7 +47,7 @@
         <div><small>When work becomes optional</small><b>${when}</b></div>
       </div>
       ${cities.length ? `<div class="q-cities"><small>Living like a local, a month for ${HH[S.hh][1]}</small>${cities.map(c => `<div class="q-city"><span>${esc(c.city)}${c.capital ? ' <em>capital</em>' : ''}</span><b class="num">${money(c.monthly)}</b></div>`).join('')}</div>` : ''}
-      <p class="q-go"><a class="btn" href="../#at=${encodeURIComponent(code)}">See ${esc(p.country)} on the full map and departures board</a></p>
+      <p class="q-go"><a class="q-link" href="../#at=${encodeURIComponent(code)}">Open the full map <span aria-hidden="true">→</span></a><span>with ${esc(p.country)} picked, and the departures board</span></p>
       <p class="q-how">Your number is a year of costs divided by ${S.rate}%. Dates assume what you add each month and 4% growth a year above inflation: an assumption, not a promise.</p>`;
   }
 
