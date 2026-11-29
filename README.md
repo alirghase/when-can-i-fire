@@ -55,7 +55,15 @@ The bundled data in `site/data/` is generated from the dated snapshots in `build
 python3 build/build.py
 ```
 
-`build/colmix.py` blends the cost-of-living estimates. GitHub Pages publishes `site/` on every push to `main` (see `.github/workflows/pages.yml`).
+`build/colmix.py` blends the cost-of-living estimates.
+
+Question pages answer one real search question each, with the live calculator for that country built in (`site/q.js`):
+
+```
+python3 build/new_page.py retire-in-portugal PT
+```
+
+This writes `site/retire-in-portugal/index.html` from `build/page-template.html` and adds it to `site/sitemap.xml`. Every part starting `WRITE:` is for you to write; the deploy refuses to publish while any are left in `site/`. GitHub Pages publishes `site/` on every push to `main` (see `.github/workflows/pages.yml`).
 
 ## Licence
 

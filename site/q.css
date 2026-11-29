@@ -1,0 +1,25 @@
+/* Question pages: one real question, answered in words, with the live calculator for that country built in (q.js). */
+.q{padding-top:28px;padding-bottom:64px;max-width:760px}
+.q-crumb{font-size:14px;color:var(--ink3);margin-bottom:18px}
+.q-crumb a{color:var(--ink2)}
+.q h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0}
+.q-lede{font-size:19px;line-height:1.5;color:var(--ink2);margin:14px 0 26px}
+.q-calc{margin:0 0 34px}
+.q-in{display:grid;gap:14px}
+.q-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.q-out{margin-top:20px}
+.q-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.q-stats>div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.q-stats small,.q-cities>small{display:block;font-size:13px;color:var(--ink3);margin-bottom:4px}
+.q-stats b{font-size:20px;color:var(--ink)}
+.q-stats b span{font-size:13px;color:var(--ink3);font-weight:600}
+.q-cities{margin-top:16px}
+.q-city{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.q-city em{font-style:normal;font-size:12px;color:var(--ink3);margin-left:6px}
+.q-go{margin:18px 0 0}
+.q-how,.q-none{font-size:13px;color:var(--ink3);margin:12px 0 0}
+.q-body h2,.q-src h2{font-size:22px;letter-spacing:-.01em;margin:30px 0 8px}
+.q-body p,.q-body li{color:var(--ink2);max-width:64ch}
+.q-src p,.q-note{font-size:14px;color:var(--ink3);max-width:64ch}
+.q-src a,.q-body a{color:var(--ink)}
+@media (max-width:560px){.q-row,.q-stats{grid-template-columns:1fr}}
