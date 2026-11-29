@@ -1,0 +1,257 @@
+{
+ "about": "Tax on arrival for people who move with investments: is a resident taxed on foreign investment gains, and is there a newcomer regime? Hand-checked from official pages, one quote per fact. Short and simplified, not advice: rules have conditions, treaties and exceptions, and change. Countries not listed have not been checked yet.",
+ "checked": "2026-11-28",
+ "source": {
+  "name": "Official tax authority pages (linked per country)",
+  "url": "https://www.gov.uk/guidance/check-if-you-can-claim-the-4-year-foreign-income-and-gains-regime",
+  "licence": "Facts from official sources, each linked; compilation CC BY 4.0"
+ },
+ "data": {
+  "legend": {
+   "foreign_gains": {
+    "taxed": "Normal rules tax residents on gains made abroad.",
+    "remittance": "Taxed only when the money is brought into the country.",
+    "exempt": "Foreign or private investment gains are not taxed.",
+    "conditional": "Exempt only if conditions are met.",
+    "none": "No personal income tax.",
+    "flat": "A fixed yearly sum instead (regimes only)."
+   },
+   "fits_fire": "true if someone who has simply stopped working could use the regime."
+  },
+  "countries": {
+   "AE": {
+    "income_tax": false,
+    "foreign_gains": "none",
+    "summary": "No personal income tax, so no tax on investment gains for individuals.",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://u.ae/en/information-and-services/finance-and-investment/taxation",
+      "quote": "The UAE does not levy income tax on individuals.",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "UAE government portal."
+     }
+    ]
+   },
+   "CH": {
+    "income_tax": true,
+    "foreign_gains": "exempt",
+    "summary": "Gains on selling private investments such as shares are tax-free for individuals, federally and in every canton. Dividends count as income, and every canton charges a yearly wealth tax on net assets.",
+    "regime": {
+     "name": "Lump-sum (expenditure-based) taxation",
+     "years": null,
+     "foreign_gains": "flat",
+     "who": "Foreign nationals taking Swiss tax residence for the first time or after 10 years abroad, with no paid work in Switzerland.",
+     "summary": "Tax is based on yearly living costs instead of income and wealth, with legal minimums. Mainly used by wealthy retirees.",
+     "fits_fire": true
+    },
+    "sources": [
+     {
+      "url": "https://www.newsd.admin.ch/newsd/message/attachments/48791.pdf",
+      "quote": "Gains on the sale of movable private assets such as securities, works of art, etc. are tax-free",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "The Swiss Tax System (Swiss Tax Conference / Federal Tax Administration, 2017 edition). Also: 'All cantons and communes levy a tax on the assets of individuals.'"
+     },
+     {
+      "url": "https://www.efd.admin.ch/en/lump-sum-taxation",
+      "quote": "available to foreign nationals who make Switzerland their tax domicile for the first time",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Federal Department of Finance."
+     }
+    ]
+   },
+   "ES": {
+    "income_tax": true,
+    "foreign_gains": "taxed",
+    "summary": "Normal rules tax residents on worldwide income; savings income (including gains) at 19% to 30%.",
+    "regime": {
+     "name": "Special regime for inbound workers (\"Beckham law\")",
+     "years": 6,
+     "foreign_gains": "exempt",
+     "who": "People who move to Spain for work, remote work, entrepreneurship or highly qualified roles, not resident in Spain in the previous 5 years.",
+     "summary": "Taxed only on Spanish-source income (work income counts as Spanish) for the year of arrival and the next 5. Needs a work-related move, so not for a plain retiree.",
+     "fits_fire": false
+    },
+    "sources": [
+     {
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-tributacion-no-residentes/regimenes-opcionales/regimen-especial-impatriados.html",
+      "quote": "sujetos a imposición exclusivamente por las rentas que obtienen de fuentes situadas en España",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Agencia Tributaria, non-residents manual: special regime for inbound workers."
+     },
+     {
+      "url": "https://sede.agenciatributaria.gob.es/Sede/eu_es/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/regimen-fiscal-especial-aplicable-trabajadores.html",
+      "quote": "durante el período impositivo en que se efectúe el cambio de residencia y durante los cinco períodos impositivos siguientes",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Agencia Tributaria, IRPF 2025 manual. Savings scale on this page: 19% to 6,000 euros, 21%, 23%, 27%, 30% above 300,000 euros. 'Worldwide income under normal rules' is inferred from the regime being an alternative to it."
+     }
+    ]
+   },
+   "GB": {
+    "income_tax": true,
+    "foreign_gains": "taxed",
+    "summary": "UK residents pay Capital Gains Tax on worldwide gains (outside ISAs and pensions).",
+    "regime": {
+     "name": "4-year foreign income and gains (FIG) regime",
+     "years": 4,
+     "foreign_gains": "exempt",
+     "who": "New UK residents after at least 10 years of non-UK tax residence.",
+     "summary": "No UK tax on eligible foreign income and gains for up to 4 years from arrival. Replaced the remittance basis on 6 April 2025.",
+     "fits_fire": true
+    },
+    "sources": [
+     {
+      "url": "https://www.gov.uk/guidance/check-if-you-can-claim-the-4-year-foreign-income-and-gains-regime",
+      "quote": "you'll not pay tax on your eligible foreign income and gains",
+      "kind": "official",
+      "checked": "2026-11-28"
+     },
+     {
+      "url": "https://www.gov.uk/guidance/check-if-you-can-claim-the-4-year-foreign-income-and-gains-regime",
+      "quote": "On 6 April 2025 the 4-year foreign income and gains regime replaced the remittance basis.",
+      "kind": "official",
+      "checked": "2026-11-28"
+     }
+    ]
+   },
+   "GE": {
+    "income_tax": true,
+    "foreign_gains": "exempt",
+    "summary": "Income of resident individuals that is not from a Georgian source is exempt from income tax.",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://matsne.gov.ge/en/document/view/1043717",
+      "quote": "income (including gain) received by a resident natural person, which does not belong to Georgian source income",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Tax Code of Georgia, article 82(1), listed as exempt income (Legislative Herald of Georgia)."
+     }
+    ]
+   },
+   "HK": {
+    "income_tax": true,
+    "foreign_gains": "exempt",
+    "summary": "Tax only reaches income from Hong Kong sources, and profits from selling capital assets are excluded.",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://www.ird.gov.hk/eng/pdf/tax_guide.pdf",
+      "quote": "chargeable to tax on all profits (excluding profits arising from the sale of capital assets)",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Inland Revenue Department tax guide. Salaries tax: 'imposed on all income arising in or derived from Hong Kong from an office, employment or pension.'"
+     }
+    ]
+   },
+   "IT": {
+    "income_tax": true,
+    "foreign_gains": "taxed",
+    "summary": "Normal IRPEF rules tax residents on foreign income too.",
+    "regime": {
+     "name": "Flat tax for new residents (neo residenti)",
+     "years": 15,
+     "foreign_gains": "flat",
+     "who": "People not resident in Italy for at least 9 of the previous 10 tax years.",
+     "summary": "A fixed yearly sum replaces Italian tax on all foreign income for up to 15 years. Sized for the very wealthy: the official page shows 100,000 euros a year, and later budget laws raised it for new arrivals.",
+     "fits_fire": false
+    },
+    "sources": [
+     {
+      "url": "https://www.agenziaentrate.gov.it/portale/schede/agevolazioni/opzione-per-i-neo-residenti/infogen-opzionale-neo-residenti",
+      "quote": "un’imposta forfettaria di 100mila euro per ciascun periodo d’imposta",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Agenzia delle Entrate. The page still shows the original 100,000 euros; later budget laws raised the amount for new arrivals (not re-checked on an official page here). 'Foreign income taxed under normal rules' is inferred from the regime being a substitute for IRPEF on foreign income."
+     }
+    ]
+   },
+   "MY": {
+    "income_tax": true,
+    "foreign_gains": "conditional",
+    "summary": "Foreign income (other than partnership income) received in Malaysia by resident individuals is exempt if it was taxed in the country it came from. The exemption ran 2022 to 2026 and has been extended to 31 December 2036.",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20240620-guidelines-tax-treatment-in-relation-to-income-received-from-abroad-amendment-june-2024.pdf",
+      "quote": "from 1 January 2022 until 31 December 2026 is exempt from tax provided the income has been subjected to tax in the country of origin",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Inland Revenue Board of Malaysia guideline (June 2024 amendment), paragraph 5.2.2.1."
+     },
+     {
+      "url": "https://news.bloombergtax.com/daily-tax-report-international/malaysia-gazettes-order-extending-income-tax-exemption-on-foreign-income",
+      "quote": "Malaysia Gazettes Order Extending Income Tax Exemption on Foreign Income",
+      "kind": "secondary",
+      "checked": "2026-11-28",
+      "note": "Extension to 31 December 2036 (Budget 2025), gazetted; secondary report, official order not read here."
+     }
+    ]
+   },
+   "PT": {
+    "income_tax": true,
+    "foreign_gains": "taxed",
+    "summary": "Residents are taxed on all their income, including income from abroad.",
+    "regime": {
+     "name": "IFICI (the 2024 successor to NHR)",
+     "years": 10,
+     "foreign_gains": "exempt",
+     "who": "New residents (not resident in the previous 5 years) working in listed research, innovation and skilled jobs.",
+     "summary": "20% on eligible Portuguese work income and most foreign income exempt (not pensions) for 10 years. Tied to qualifying work, so not open to someone who has simply retired.",
+     "fits_fire": false
+    },
+    "sources": [
+     {
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs15.aspx",
+      "quote": "Sendo as pessoas residentes em território português, o IRS incide sobre a totalidade dos seus rendimentos, incluindo os obtidos fora desse território.",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "CIRS article 15(1)"
+     },
+     {
+      "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00643.aspx",
+      "quote": "Regra geral: isenção de IRS, exceto no caso de rendimentos da categoria H",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "IFICI FAQ, Portal das Finanças: foreign-source income generally exempt except pensions (category H); 10 consecutive years; not resident in the previous 5 years."
+     }
+    ]
+   },
+   "SG": {
+    "income_tax": true,
+    "foreign_gains": "exempt",
+    "summary": "Overseas income received in Singapore is generally not taxable for individuals (exceptions: via Singapore partnerships and some employment cases).",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/what-is-taxable-what-is-not/income-received-from-overseas",
+      "quote": "Generally, overseas income received in Singapore, including overseas income deposited into a Singapore bank account ... is not taxable.",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Inland Revenue Authority of Singapore."
+     }
+    ]
+   },
+   "TH": {
+    "income_tax": true,
+    "foreign_gains": "remittance",
+    "summary": "Residents (180+ days a year) are taxed on foreign income in the year they bring it into Thailand, for income brought in from 1 January 2024.",
+    "regime": null,
+    "sources": [
+     {
+      "url": "https://www.rd.go.th/",
+      "quote": "This instruction shall apply to assessable income brought into Thailand from 1 January 2024 onwards.",
+      "kind": "official",
+      "checked": "2026-11-28",
+      "note": "Revenue Department Instruction Paw. 161/2566. English translation read at https://www.hlbthai.com/wp-content/uploads/2023/09/RD-Instruction-No.-Paw161-2566-Translation.pdf"
+     }
+    ]
+   }
+  }
+ }
+}

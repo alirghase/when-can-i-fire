@@ -1,0 +1,1160 @@
+{
+ "about": "Dated snapshot for data_prices, used until the live download works on the user's machine. All countries the World Bank and Eurostat publish, read from their APIs on 2026-11-29 by the dashboard's own data_prices connector (Eurostat prc_ppp_ind updated 2025-07-10).",
+ "checked": "2026-11-29",
+ "source": {
+  "name": "World Bank (PPP, exchange rates) and Eurostat (price level indices)",
+  "url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP",
+  "licence": "World Bank CC BY 4.0; Eurostat free reuse with acknowledgement (CC BY 4.0)"
+ },
+ "sources": [
+  {
+   "what": "PPP conversion factor, household final consumption (PA.NUS.PRVT.PP)",
+   "url": "https://api.worldbank.org/v2/country/all/indicator/PA.NUS.PRVT.PP?format=json",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "what": "Official exchange rate, LCU per US$, period average (PA.NUS.FCRF)",
+   "url": "https://api.worldbank.org/v2/country/all/indicator/PA.NUS.FCRF?format=json",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "what": "Price level indices EU27_2020=100, categories A01, A0101, A0104, A0111 (prc_ppp_ind), 2024",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table",
+   "licence": "Eurostat: free reuse with acknowledgement"
+  }
+ ],
+ "data": {
+  "home": "GB",
+  "countries": {
+   "AF": {
+    "vs_home": 0.213,
+    "year": 2020
+   },
+   "AL": {
+    "vs_home": 0.588,
+    "year": 2025,
+    "eu": {
+     "consumption": 62.9,
+     "year": 2024,
+     "food": 100.1,
+     "housing": 51.6,
+     "restaurants_hotels": 52.3,
+     "vs_home": 0.487
+    }
+   },
+   "DZ": {
+    "vs_home": 0.343,
+    "year": 2025
+   },
+   "AS": {
+    "vs_home": 0.893,
+    "year": 2021
+   },
+   "AD": {
+    "vs_home": 0.747,
+    "year": 2021
+   },
+   "AO": {
+    "vs_home": 0.432,
+    "year": 2025
+   },
+   "AG": {
+    "vs_home": 0.879,
+    "year": 2025
+   },
+   "AR": {
+    "vs_home": 0.447,
+    "year": 2021
+   },
+   "AM": {
+    "vs_home": 0.443,
+    "year": 2025
+   },
+   "AW": {
+    "vs_home": 0.836,
+    "year": 2021
+   },
+   "AU": {
+    "vs_home": 1.022,
+    "year": 2025
+   },
+   "AT": {
+    "vs_home": 0.918,
+    "year": 2025,
+    "eu": {
+     "consumption": 119.7,
+     "year": 2024,
+     "food": 110.5,
+     "housing": 113.3,
+     "restaurants_hotels": 110.0,
+     "vs_home": 0.927
+    }
+   },
+   "AZ": {
+    "vs_home": 0.346,
+    "year": 2025
+   },
+   "BS": {
+    "vs_home": 1.18,
+    "year": 2025
+   },
+   "BH": {
+    "vs_home": 0.528,
+    "year": 2025
+   },
+   "BD": {
+    "vs_home": 0.31,
+    "year": 2025
+   },
+   "BB": {
+    "vs_home": 1.303,
+    "year": 2021
+   },
+   "BY": {
+    "vs_home": 0.299,
+    "year": 2025
+   },
+   "BE": {
+    "vs_home": 0.944,
+    "year": 2025,
+    "eu": {
+     "consumption": 118.7,
+     "year": 2024,
+     "food": 105.3,
+     "housing": 130.8,
+     "restaurants_hotels": 124.2,
+     "vs_home": 0.919
+    }
+   },
+   "BZ": {
+    "vs_home": 0.589,
+    "year": 2025
+   },
+   "BJ": {
+    "vs_home": 0.365,
+    "year": 2025
+   },
+   "BM": {
+    "vs_home": 1.425,
+    "year": 2021
+   },
+   "BT": {
+    "vs_home": 0.261,
+    "year": 2025
+   },
+   "BO": {
+    "vs_home": 0.423,
+    "year": 2025
+   },
+   "BA": {
+    "vs_home": 0.48,
+    "year": 2025,
+    "eu": {
+     "consumption": 59.7,
+     "year": 2024,
+     "food": 83.2,
+     "housing": 31.0,
+     "restaurants_hotels": 74.6,
+     "vs_home": 0.462
+    }
+   },
+   "BW": {
+    "vs_home": 0.426,
+    "year": 2025
+   },
+   "BR": {
+    "vs_home": 0.5,
+    "year": 2025
+   },
+   "BN": {
+    "vs_home": 0.436,
+    "year": 2025
+   },
+   "BG": {
+    "vs_home": 0.506,
+    "year": 2025,
+    "eu": {
+     "consumption": 56.9,
+     "year": 2024,
+     "food": 88.8,
+     "housing": 38.1,
+     "restaurants_hotels": 53.2,
+     "vs_home": 0.441
+    }
+   },
+   "BF": {
+    "vs_home": 0.359,
+    "year": 2025
+   },
+   "BI": {
+    "vs_home": 0.495,
+    "year": 2025
+   },
+   "CV": {
+    "vs_home": 0.586,
+    "year": 2025
+   },
+   "KH": {
+    "vs_home": 0.397,
+    "year": 2025
+   },
+   "CM": {
+    "vs_home": 0.389,
+    "year": 2025
+   },
+   "CA": {
+    "vs_home": 0.976,
+    "year": 2025
+   },
+   "KY": {
+    "vs_home": 1.385,
+    "year": 2021
+   },
+   "CF": {
+    "vs_home": 0.482,
+    "year": 2025
+   },
+   "TD": {
+    "vs_home": 0.414,
+    "year": 2025
+   },
+   "CL": {
+    "vs_home": 0.554,
+    "year": 2025
+   },
+   "CN": {
+    "vs_home": 0.521,
+    "year": 2025
+   },
+   "CO": {
+    "vs_home": 0.445,
+    "year": 2025
+   },
+   "KM": {
+    "vs_home": 0.631,
+    "year": 2025
+   },
+   "CD": {
+    "vs_home": 0.461,
+    "year": 2021
+   },
+   "CG": {
+    "vs_home": 0.43,
+    "year": 2025
+   },
+   "CR": {
+    "vs_home": 0.676,
+    "year": 2025
+   },
+   "CI": {
+    "vs_home": 0.425,
+    "year": 2025
+   },
+   "HR": {
+    "vs_home": 0.637,
+    "year": 2025,
+    "eu": {
+     "consumption": 73.3,
+     "year": 2024,
+     "food": 103.7,
+     "housing": 44.0,
+     "restaurants_hotels": 95.4,
+     "vs_home": 0.568
+    }
+   },
+   "CW": {
+    "vs_home": 0.778,
+    "year": 2021
+   },
+   "CY": {
+    "vs_home": 0.725,
+    "year": 2025,
+    "eu": {
+     "consumption": 95.1,
+     "year": 2024,
+     "food": 104.7,
+     "housing": 92.1,
+     "restaurants_hotels": 89.0,
+     "vs_home": 0.737
+    }
+   },
+   "CZ": {
+    "vs_home": 0.725,
+    "year": 2025,
+    "eu": {
+     "consumption": 80.2,
+     "year": 2024,
+     "food": 89.0,
+     "housing": 103.3,
+     "restaurants_hotels": 74.1,
+     "vs_home": 0.621
+    }
+   },
+   "DK": {
+    "vs_home": 1.132,
+    "year": 2025,
+    "eu": {
+     "consumption": 142.8,
+     "year": 2024,
+     "food": 120.2,
+     "housing": 185.5,
+     "restaurants_hotels": 147.6,
+     "vs_home": 1.106
+    }
+   },
+   "DJ": {
+    "vs_home": 0.539,
+    "year": 2025
+   },
+   "DM": {
+    "vs_home": 0.625,
+    "year": 2025
+   },
+   "DO": {
+    "vs_home": 0.416,
+    "year": 2025
+   },
+   "EC": {
+    "vs_home": 0.478,
+    "year": 2025
+   },
+   "EG": {
+    "vs_home": 0.17,
+    "year": 2025
+   },
+   "SV": {
+    "vs_home": 0.508,
+    "year": 2025
+   },
+   "GQ": {
+    "vs_home": 0.521,
+    "year": 2024
+   },
+   "ER": {
+    "vs_home": 0.341,
+    "year": 2021
+   },
+   "EE": {
+    "vs_home": 0.822,
+    "year": 2025,
+    "eu": {
+     "consumption": 96.5,
+     "year": 2024,
+     "food": 106.2,
+     "housing": 97.4,
+     "restaurants_hotels": 98.3,
+     "vs_home": 0.747
+    }
+   },
+   "SZ": {
+    "vs_home": 0.414,
+    "year": 2021
+   },
+   "ET": {
+    "vs_home": 0.34,
+    "year": 2024
+   },
+   "FO": {
+    "vs_home": 1.027,
+    "year": 2021
+   },
+   "FJ": {
+    "vs_home": 0.419,
+    "year": 2025
+   },
+   "FI": {
+    "vs_home": 0.981,
+    "year": 2025,
+    "eu": {
+     "consumption": 127.2,
+     "year": 2024,
+     "food": 109.8,
+     "housing": 129.0,
+     "restaurants_hotels": 126.8,
+     "vs_home": 0.985
+    }
+   },
+   "FR": {
+    "vs_home": 0.896,
+    "year": 2025,
+    "eu": {
+     "consumption": 107.9,
+     "year": 2024,
+     "food": 110.1,
+     "housing": 122.5,
+     "restaurants_hotels": 110.0,
+     "vs_home": 0.836
+    }
+   },
+   "PF": {
+    "vs_home": 0.998,
+    "year": 2021
+   },
+   "GA": {
+    "vs_home": 0.522,
+    "year": 2025
+   },
+   "GM": {
+    "vs_home": 0.328,
+    "year": 2024
+   },
+   "GE": {
+    "vs_home": 0.429,
+    "year": 2025
+   },
+   "DE": {
+    "vs_home": 0.879,
+    "year": 2025,
+    "eu": {
+     "consumption": 109.1,
+     "year": 2024,
+     "food": 102.7,
+     "housing": 113.1,
+     "restaurants_hotels": 112.1,
+     "vs_home": 0.845
+    }
+   },
+   "GH": {
+    "vs_home": 0.453,
+    "year": 2025
+   },
+   "GR": {
+    "vs_home": 0.71,
+    "year": 2025,
+    "eu": {
+     "consumption": 83.0,
+     "year": 2024,
+     "food": 105.8,
+     "housing": 70.5,
+     "restaurants_hotels": 86.4,
+     "vs_home": 0.643
+    }
+   },
+   "GL": {
+    "vs_home": 0.863,
+    "year": 2021
+   },
+   "GD": {
+    "vs_home": 0.669,
+    "year": 2025
+   },
+   "GU": {
+    "vs_home": 1.099,
+    "year": 2021
+   },
+   "GT": {
+    "vs_home": 0.484,
+    "year": 2025
+   },
+   "GN": {
+    "vs_home": 0.335,
+    "year": 2020
+   },
+   "GW": {
+    "vs_home": 0.418,
+    "year": 2025
+   },
+   "GY": {
+    "vs_home": 0.508,
+    "year": 2025
+   },
+   "HT": {
+    "vs_home": 1.107,
+    "year": 2025
+   },
+   "HN": {
+    "vs_home": 0.526,
+    "year": 2025
+   },
+   "HK": {
+    "vs_home": 0.801,
+    "year": 2025
+   },
+   "HU": {
+    "vs_home": 0.627,
+    "year": 2025,
+    "eu": {
+     "consumption": 68.3,
+     "year": 2024,
+     "food": 94.8,
+     "housing": 61.1,
+     "restaurants_hotels": 71.8,
+     "vs_home": 0.529
+    }
+   },
+   "IS": {
+    "vs_home": 1.404,
+    "year": 2025,
+    "eu": {
+     "consumption": 172.7,
+     "year": 2024,
+     "food": 143.9,
+     "housing": 164.0,
+     "restaurants_hotels": 167.3,
+     "vs_home": 1.338
+    }
+   },
+   "IN": {
+    "vs_home": 0.246,
+    "year": 2025
+   },
+   "ID": {
+    "vs_home": 0.333,
+    "year": 2025
+   },
+   "IR": {
+    "vs_home": 2.519,
+    "year": 2023
+   },
+   "IQ": {
+    "vs_home": 0.455,
+    "year": 2025
+   },
+   "IE": {
+    "vs_home": 1.106,
+    "year": 2025,
+    "eu": {
+     "consumption": 141.2,
+     "year": 2024,
+     "food": 114.5,
+     "housing": 187.3,
+     "restaurants_hotels": 129.3,
+     "vs_home": 1.094
+    }
+   },
+   "IL": {
+    "vs_home": 1.147,
+    "year": 2025
+   },
+   "IT": {
+    "vs_home": 0.789,
+    "year": 2025,
+    "eu": {
+     "consumption": 98.1,
+     "year": 2024,
+     "food": 101.7,
+     "housing": 93.4,
+     "restaurants_hotels": 106.9,
+     "vs_home": 0.76
+    }
+   },
+   "JM": {
+    "vs_home": 0.669,
+    "year": 2025
+   },
+   "JP": {
+    "vs_home": 0.748,
+    "year": 2025,
+    "eu": {
+     "consumption": 89.0,
+     "year": 2024,
+     "vs_home": 0.689
+    }
+   },
+   "JO": {
+    "vs_home": 0.485,
+    "year": 2025
+   },
+   "KZ": {
+    "vs_home": 0.397,
+    "year": 2025
+   },
+   "KE": {
+    "vs_home": 0.377,
+    "year": 2025
+   },
+   "KI": {
+    "vs_home": 0.676,
+    "year": 2025
+   },
+   "KR": {
+    "vs_home": 0.67,
+    "year": 2025
+   },
+   "XK": {
+    "vs_home": 0.474,
+    "year": 2022,
+    "eu": {
+     "food": 83.7,
+     "restaurants_hotels": 51.1
+    }
+   },
+   "KW": {
+    "vs_home": 0.647,
+    "year": 2025
+   },
+   "KG": {
+    "vs_home": 0.363,
+    "year": 2025
+   },
+   "LA": {
+    "vs_home": 0.311,
+    "year": 2025
+   },
+   "LV": {
+    "vs_home": 0.675,
+    "year": 2025,
+    "eu": {
+     "consumption": 77.2,
+     "year": 2024,
+     "food": 105.4,
+     "housing": 55.0,
+     "restaurants_hotels": 90.9,
+     "vs_home": 0.598
+    }
+   },
+   "LB": {
+    "vs_home": 0.707,
+    "year": 2025
+   },
+   "LS": {
+    "vs_home": 0.377,
+    "year": 2025
+   },
+   "LR": {
+    "vs_home": 0.003,
+    "year": 2024
+   },
+   "LY": {
+    "vs_home": 0.366,
+    "year": 2025
+   },
+   "LT": {
+    "vs_home": 0.672,
+    "year": 2025,
+    "eu": {
+     "consumption": 78.2,
+     "year": 2024,
+     "food": 101.2,
+     "housing": 59.7,
+     "restaurants_hotels": 86.1,
+     "vs_home": 0.606
+    }
+   },
+   "LU": {
+    "vs_home": 1.068,
+    "year": 2025,
+    "eu": {
+     "consumption": 150.7,
+     "year": 2024,
+     "food": 124.8,
+     "housing": 178.4,
+     "restaurants_hotels": 123.6,
+     "vs_home": 1.167
+    }
+   },
+   "MO": {
+    "vs_home": 0.667,
+    "year": 2025
+   },
+   "MG": {
+    "vs_home": 0.314,
+    "year": 2025
+   },
+   "MW": {
+    "vs_home": 0.402,
+    "year": 2023
+   },
+   "MY": {
+    "vs_home": 0.361,
+    "year": 2025
+   },
+   "MV": {
+    "vs_home": 0.672,
+    "year": 2025
+   },
+   "ML": {
+    "vs_home": 0.36,
+    "year": 2025
+   },
+   "MT": {
+    "vs_home": 0.747,
+    "year": 2025,
+    "eu": {
+     "consumption": 93.1,
+     "year": 2024,
+     "food": 112.2,
+     "housing": 80.1,
+     "restaurants_hotels": 88.7,
+     "vs_home": 0.721
+    }
+   },
+   "MH": {
+    "vs_home": 0.941,
+    "year": 2021
+   },
+   "MR": {
+    "vs_home": 0.405,
+    "year": 2023
+   },
+   "MU": {
+    "vs_home": 0.473,
+    "year": 2025
+   },
+   "MX": {
+    "vs_home": 0.636,
+    "year": 2025
+   },
+   "FM": {
+    "vs_home": 1.081,
+    "year": 2022
+   },
+   "MD": {
+    "vs_home": 0.547,
+    "year": 2025
+   },
+   "MN": {
+    "vs_home": 0.361,
+    "year": 2025
+   },
+   "ME": {
+    "vs_home": 0.536,
+    "year": 2025,
+    "eu": {
+     "consumption": 57.9,
+     "year": 2024,
+     "food": 84.4,
+     "housing": 39.6,
+     "restaurants_hotels": 65.5,
+     "vs_home": 0.448
+    }
+   },
+   "MA": {
+    "vs_home": 0.458,
+    "year": 2025
+   },
+   "MZ": {
+    "vs_home": 0.45,
+    "year": 2024
+   },
+   "MM": {
+    "vs_home": 0.327,
+    "year": 2020
+   },
+   "NA": {
+    "vs_home": 0.447,
+    "year": 2025
+   },
+   "NR": {
+    "vs_home": 0.849,
+    "year": 2021
+   },
+   "NP": {
+    "vs_home": 0.274,
+    "year": 2025
+   },
+   "NL": {
+    "vs_home": 0.939,
+    "year": 2025,
+    "eu": {
+     "consumption": 121.0,
+     "year": 2024,
+     "food": 98.9,
+     "housing": 129.8,
+     "restaurants_hotels": 124.6,
+     "vs_home": 0.937
+    }
+   },
+   "NC": {
+    "vs_home": 1.138,
+    "year": 2021
+   },
+   "NZ": {
+    "vs_home": 0.962,
+    "year": 2025
+   },
+   "NI": {
+    "vs_home": 0.4,
+    "year": 2025
+   },
+   "NE": {
+    "vs_home": 0.371,
+    "year": 2025
+   },
+   "NG": {
+    "vs_home": 0.227,
+    "year": 2025
+   },
+   "MK": {
+    "vs_home": 0.444,
+    "year": 2025,
+    "eu": {
+     "consumption": 49.6,
+     "year": 2024,
+     "food": 73.4,
+     "housing": 37.8,
+     "restaurants_hotels": 49.5,
+     "vs_home": 0.384
+    }
+   },
+   "MP": {
+    "vs_home": 0.927,
+    "year": 2021
+   },
+   "NO": {
+    "vs_home": 1.042,
+    "year": 2025,
+    "eu": {
+     "consumption": 134.1,
+     "year": 2024,
+     "food": 131.2,
+     "housing": 99.9,
+     "restaurants_hotels": 140.0,
+     "vs_home": 1.039
+    }
+   },
+   "OM": {
+    "vs_home": 0.512,
+    "year": 2025
+   },
+   "PK": {
+    "vs_home": 0.252,
+    "year": 2025
+   },
+   "PW": {
+    "vs_home": 1.043,
+    "year": 2025
+   },
+   "PA": {
+    "vs_home": 0.538,
+    "year": 2025
+   },
+   "PG": {
+    "vs_home": 0.725,
+    "year": 2025
+   },
+   "PY": {
+    "vs_home": 0.412,
+    "year": 2025
+   },
+   "PE": {
+    "vs_home": 0.585,
+    "year": 2025
+   },
+   "PH": {
+    "vs_home": 0.387,
+    "year": 2025
+   },
+   "PL": {
+    "vs_home": 0.594,
+    "year": 2025,
+    "eu": {
+     "consumption": 70.2,
+     "year": 2024,
+     "food": 86.8,
+     "housing": 49.2,
+     "restaurants_hotels": 91.7,
+     "vs_home": 0.544
+    }
+   },
+   "PT": {
+    "vs_home": 0.703,
+    "year": 2025,
+    "eu": {
+     "consumption": 85.0,
+     "year": 2024,
+     "food": 101.5,
+     "housing": 80.1,
+     "restaurants_hotels": 75.5,
+     "vs_home": 0.658
+    }
+   },
+   "PR": {
+    "vs_home": 0.887,
+    "year": 2021
+   },
+   "QA": {
+    "vs_home": 0.868,
+    "year": 2024
+   },
+   "RO": {
+    "vs_home": 0.528,
+    "year": 2025,
+    "eu": {
+     "consumption": 57.4,
+     "year": 2024,
+     "food": 75.5,
+     "housing": 52.0,
+     "restaurants_hotels": 68.5,
+     "vs_home": 0.445
+    }
+   },
+   "RU": {
+    "vs_home": 0.398,
+    "year": 2025
+   },
+   "RW": {
+    "vs_home": 0.282,
+    "year": 2025
+   },
+   "WS": {
+    "vs_home": 0.73,
+    "year": 2025
+   },
+   "SM": {
+    "vs_home": 0.898,
+    "year": 2025
+   },
+   "ST": {
+    "vs_home": 0.732,
+    "year": 2025
+   },
+   "SA": {
+    "vs_home": 0.54,
+    "year": 2025
+   },
+   "SN": {
+    "vs_home": 0.421,
+    "year": 2025
+   },
+   "RS": {
+    "vs_home": 0.551,
+    "year": 2025,
+    "eu": {
+     "consumption": 61.4,
+     "year": 2024,
+     "food": 96.4,
+     "housing": 39.2,
+     "restaurants_hotels": 68.2,
+     "vs_home": 0.476
+    }
+   },
+   "SC": {
+    "vs_home": 0.621,
+    "year": 2025
+   },
+   "SL": {
+    "vs_home": 0.297,
+    "year": 2023
+   },
+   "SG": {
+    "vs_home": 0.848,
+    "year": 2025
+   },
+   "SX": {
+    "vs_home": 0.849,
+    "year": 2021
+   },
+   "SK": {
+    "vs_home": 0.692,
+    "year": 2025,
+    "eu": {
+     "consumption": 81.1,
+     "year": 2024,
+     "food": 83.4,
+     "housing": 81.4,
+     "restaurants_hotels": 91.3,
+     "vs_home": 0.628
+    }
+   },
+   "SI": {
+    "vs_home": 0.725,
+    "year": 2025,
+    "eu": {
+     "consumption": 91.0,
+     "year": 2024,
+     "food": 100.0,
+     "housing": 77.8,
+     "restaurants_hotels": 90.1,
+     "vs_home": 0.705
+    }
+   },
+   "SB": {
+    "vs_home": 0.994,
+    "year": 2025
+   },
+   "ZA": {
+    "vs_home": 0.468,
+    "year": 2025
+   },
+   "SS": {
+    "vs_home": 0.51,
+    "year": 2021
+   },
+   "ES": {
+    "vs_home": 0.744,
+    "year": 2025,
+    "eu": {
+     "consumption": 90.7,
+     "year": 2024,
+     "food": 95.2,
+     "housing": 96.5,
+     "restaurants_hotels": 83.9,
+     "vs_home": 0.703
+    }
+   },
+   "LK": {
+    "vs_home": 0.292,
+    "year": 2025
+   },
+   "KN": {
+    "vs_home": 0.949,
+    "year": 2023
+   },
+   "LC": {
+    "vs_home": 0.639,
+    "year": 2025
+   },
+   "VC": {
+    "vs_home": 0.673,
+    "year": 2025
+   },
+   "SD": {
+    "vs_home": 0.479,
+    "year": 2022
+   },
+   "SR": {
+    "vs_home": 0.454,
+    "year": 2025
+   },
+   "SE": {
+    "vs_home": 0.98,
+    "year": 2025,
+    "eu": {
+     "consumption": 123.0,
+     "year": 2024,
+     "food": 106.4,
+     "housing": 112.0,
+     "restaurants_hotels": 116.7,
+     "vs_home": 0.953
+    }
+   },
+   "CH": {
+    "vs_home": 1.388,
+    "year": 2025,
+    "eu": {
+     "consumption": 184.3,
+     "year": 2024,
+     "food": 158.5,
+     "housing": 214.4,
+     "restaurants_hotels": 170.8,
+     "vs_home": 1.428
+    }
+   },
+   "SY": {
+    "vs_home": 0.399,
+    "year": 2021
+   },
+   "TJ": {
+    "vs_home": 0.346,
+    "year": 2025
+   },
+   "TZ": {
+    "vs_home": 0.29,
+    "year": 2024
+   },
+   "TH": {
+    "vs_home": 0.349,
+    "year": 2025
+   },
+   "TL": {
+    "vs_home": 0.482,
+    "year": 2025
+   },
+   "TG": {
+    "vs_home": 0.406,
+    "year": 2025
+   },
+   "TO": {
+    "vs_home": 0.843,
+    "year": 2025
+   },
+   "TT": {
+    "vs_home": 0.616,
+    "year": 2025
+   },
+   "TN": {
+    "vs_home": 0.354,
+    "year": 2025
+   },
+   "TR": {
+    "vs_home": 0.487,
+    "year": 2025,
+    "eu": {
+     "consumption": 46.8,
+     "year": 2024,
+     "food": 76.7,
+     "housing": 24.1,
+     "restaurants_hotels": 68.9,
+     "vs_home": 0.363
+    }
+   },
+   "TC": {
+    "vs_home": 1.302,
+    "year": 2021
+   },
+   "TV": {
+    "vs_home": 0.961,
+    "year": 2021
+   },
+   "UG": {
+    "vs_home": 0.402,
+    "year": 2025
+   },
+   "UA": {
+    "vs_home": 0.308,
+    "year": 2025
+   },
+   "AE": {
+    "vs_home": 0.745,
+    "year": 2025
+   },
+   "GB": {
+    "vs_home": 1.0,
+    "year": 2025,
+    "eu": {
+     "consumption": 129.1,
+     "year": 2024,
+     "vs_home": 1.0
+    }
+   },
+   "US": {
+    "vs_home": 1.083,
+    "year": 2025,
+    "eu": {
+     "consumption": 149.2,
+     "year": 2024,
+     "vs_home": 1.156
+    }
+   },
+   "UY": {
+    "vs_home": 0.785,
+    "year": 2025
+   },
+   "UZ": {
+    "vs_home": 0.308,
+    "year": 2025
+   },
+   "VU": {
+    "vs_home": 1.1,
+    "year": 2025
+   },
+   "VN": {
+    "vs_home": 0.34,
+    "year": 2024
+   },
+   "VI": {
+    "vs_home": 0.999,
+    "year": 2021
+   },
+   "ZM": {
+    "vs_home": 0.359,
+    "year": 2025
+   },
+   "ZW": {
+    "vs_home": 0.0,
+    "year": 2021
+   }
+  },
+  "home_eu": {
+   "year": 2024,
+   "consumption": 129.1
+  },
+  "eurostat_updated": "2025-07-10T11:00:00+0200",
+  "partial_errors": null,
+  "notes": {
+   "vs_home": "Price of the same household basket compared with home (1 = same, 0.7 = 30% cheaper).",
+   "eu": "Eurostat price level indices, EU27 = 100. 'housing' covers rent, water, power and fuels."
+  }
+ }
+}

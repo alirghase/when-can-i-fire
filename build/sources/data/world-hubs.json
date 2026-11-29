@@ -1,0 +1,928 @@
+[
+ {
+  "city": "Lisbon",
+  "code": "PT",
+  "lat": 38.72,
+  "lon": -9.14,
+  "tz": "Europe/Lisbon",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "First in Flatio's 2025 list; large remote-work scene and about 300 sunny days a year",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Porto",
+  "code": "PT",
+  "lat": 41.15,
+  "lon": -8.61,
+  "tz": "Europe/Lisbon",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Cheaper than Lisbon with fast internet and good public transport",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Barcelona",
+  "code": "ES",
+  "lat": 41.39,
+  "lon": 2.17,
+  "tz": "Europe/Madrid",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Big tech district and coworking scene, on several nomad lists",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Madrid",
+  "code": "ES",
+  "lat": 40.42,
+  "lon": -3.7,
+  "tz": "Europe/Madrid",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Capital and major airport hub, in Flatio's top 20",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Valencia",
+  "code": "ES",
+  "lat": 39.47,
+  "lon": -0.38,
+  "tz": "Europe/Madrid",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Third in Holafly's 2026 index; established coworking, cheaper than Madrid",
+  "sources": [
+   {
+    "title": "Holafly Digital Nomads 2026, as reported by idealista",
+    "publisher": "idealista",
+    "url": "https://www.idealista.com/en/news/lifestyle-in-spain/2026/05/04/894019-three-spanish-cities-rank-best-in-the-world-for-remote-work",
+    "published": "2026-05-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Málaga",
+  "code": "ES",
+  "lat": 36.72,
+  "lon": -4.42,
+  "tz": "Europe/Madrid",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Southern Spain coast city in Flatio's top 20",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Las Palmas de Gran Canaria",
+  "code": "ES",
+  "lat": 28.12,
+  "lon": -15.44,
+  "tz": "Atlantic/Canary",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Mild climate all year and an established nomad community",
+  "sources": [
+   {
+    "title": "Holafly Digital Nomads 2026, as reported by idealista",
+    "publisher": "idealista",
+    "url": "https://www.idealista.com/en/news/lifestyle-in-spain/2026/05/04/894019-three-spanish-cities-rank-best-in-the-world-for-remote-work",
+    "published": "2026-05-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Rome",
+  "code": "IT",
+  "lat": 41.9,
+  "lon": 12.5,
+  "tz": "Europe/Rome",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Big-city services and plenty of coworking space",
+  "sources": [
+   {
+    "title": "Holafly Digital Nomads 2026, as reported by idealista",
+    "publisher": "idealista",
+    "url": "https://www.idealista.com/en/news/lifestyle-in-spain/2026/05/04/894019-three-spanish-cities-rank-best-in-the-world-for-remote-work",
+    "published": "2026-05-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Genoa",
+  "code": "IT",
+  "lat": 44.41,
+  "lon": 8.93,
+  "tz": "Europe/Rome",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "First in Holafly's 2026 index: strong connectivity, low cost for Italy",
+  "sources": [
+   {
+    "title": "Holafly Digital Nomads 2026, as reported by idealista",
+    "publisher": "idealista",
+    "url": "https://www.idealista.com/en/news/lifestyle-in-spain/2026/05/04/894019-three-spanish-cities-rank-best-in-the-world-for-remote-work",
+    "published": "2026-05-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Berlin",
+  "code": "DE",
+  "lat": 52.52,
+  "lon": 13.4,
+  "tz": "Europe/Berlin",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Strong creative and start-up scene",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Prague",
+  "code": "CZ",
+  "lat": 50.08,
+  "lon": 14.44,
+  "tz": "Europe/Prague",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Walkable and nomad-friendly; also high on expat-friendliness",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Warsaw",
+  "code": "PL",
+  "lat": 52.23,
+  "lon": 21.01,
+  "tz": "Europe/Warsaw",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Second in Flatio's list: tech scene, affordable, good infrastructure",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Budapest",
+  "code": "HU",
+  "lat": 47.5,
+  "lon": 19.04,
+  "tz": "Europe/Budapest",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Walkable, affordable and low crime",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Vienna",
+  "code": "AT",
+  "lat": 48.21,
+  "lon": 16.37,
+  "tz": "Europe/Vienna",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "In Flatio's top 10 for quality of life",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Zagreb",
+  "code": "HR",
+  "lat": 45.81,
+  "lon": 15.98,
+  "tz": "Europe/Zagreb",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Fourth in Flatio's 2025 list",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Sofia",
+  "code": "BG",
+  "lat": 42.7,
+  "lon": 23.32,
+  "tz": "Europe/Sofia",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Low cost with EU infrastructure",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Belgrade",
+  "code": "RS",
+  "lat": 44.79,
+  "lon": 20.45,
+  "tz": "Europe/Belgrade",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Fast internet, coworking and parks",
+  "sources": [
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Tirana",
+  "code": "AL",
+  "lat": 41.33,
+  "lon": 19.82,
+  "tz": "Europe/Tirane",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "One of the lowest monthly costs among European nomad hubs",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Tbilisi",
+  "code": "GE",
+  "lat": 41.72,
+  "lon": 44.79,
+  "tz": "Asia/Tbilisi",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Low cost and long visa-free stays for many nationalities",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Istanbul",
+  "code": "TR",
+  "lat": 41.01,
+  "lon": 28.98,
+  "tz": "Europe/Istanbul",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Affordable, rich history and a major airport hub",
+  "sources": [
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Tallinn",
+  "code": "EE",
+  "lat": 59.44,
+  "lon": 24.75,
+  "tz": "Europe/Tallinn",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Fast internet, walkable, English widely spoken",
+  "sources": [
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "London",
+  "code": "GB",
+  "lat": 51.51,
+  "lon": -0.13,
+  "tz": "Europe/London",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Global airport and business hub, in Flatio's top 20",
+  "sources": [
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Zürich",
+  "code": "CH",
+  "lat": 47.37,
+  "lon": 8.54,
+  "tz": "Europe/Zurich",
+  "kinds": [
+   "international"
+  ],
+  "reason": "First for expat-friendliness in William Russell's 2026 study",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Dubai",
+  "code": "AE",
+  "lat": 25.2,
+  "lon": 55.27,
+  "tz": "Asia/Dubai",
+  "kinds": [
+   "international"
+  ],
+  "reason": "Global airport hub, top 10 for expat-friendliness",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Chiang Mai",
+  "code": "TH",
+  "lat": 18.79,
+  "lon": 98.98,
+  "tz": "Asia/Bangkok",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "First in WhereNext's 2026 list: lowest cost among the top cities",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Bangkok",
+  "code": "TH",
+  "lat": 13.76,
+  "lon": 100.5,
+  "tz": "Asia/Bangkok",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Fast internet and a large international community",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Top 20 cities for digital nomads (Flatio), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/these-are-officially-the-best-cities-for-digital-nomads-in-2025-020425",
+    "published": "2025-02-04",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Da Nang",
+  "code": "VN",
+  "lat": 16.05,
+  "lon": 108.22,
+  "tz": "Asia/Ho_Chi_Minh",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Beach city with low rents",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Ho Chi Minh City",
+  "code": "VN",
+  "lat": 10.82,
+  "lon": 106.63,
+  "tz": "Asia/Ho_Chi_Minh",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Large city with polished coworking spaces",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Bali (Canggu)",
+  "code": "ID",
+  "lat": -8.65,
+  "lon": 115.14,
+  "tz": "Asia/Makassar",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Well-known nomad base: affordable, year-round sun",
+  "sources": [
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Kuala Lumpur",
+  "code": "MY",
+  "lat": 3.14,
+  "lon": 101.69,
+  "tz": "Asia/Kuala_Lumpur",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Modern infrastructure at a low cost",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Singapore",
+  "code": "SG",
+  "lat": 1.35,
+  "lon": 103.82,
+  "tz": "Asia/Singapore",
+  "kinds": [
+   "international"
+  ],
+  "reason": "Joint second for expat-friendliness in 2026",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Hong Kong",
+  "code": "HK",
+  "lat": 22.32,
+  "lon": 114.17,
+  "tz": "Asia/Hong_Kong",
+  "kinds": [
+   "international"
+  ],
+  "reason": "Top 10 for expat-friendliness in 2026",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Tokyo",
+  "code": "JP",
+  "lat": 35.68,
+  "lon": 139.69,
+  "tz": "Asia/Tokyo",
+  "kinds": [
+   "international"
+  ],
+  "reason": "Joint second for expat-friendliness in 2026",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Seoul",
+  "code": "KR",
+  "lat": 37.57,
+  "lon": 126.98,
+  "tz": "Asia/Seoul",
+  "kinds": [
+   "international"
+  ],
+  "reason": "Top 10 for expat-friendliness in 2026",
+  "sources": [
+   {
+    "title": "Most expat-friendly cities 2026 (William Russell), as reported by Time Out",
+    "publisher": "Time Out",
+    "url": "https://www.timeout.com/news/revealed-the-worlds-most-expat-friendly-countries-and-cities-in-2026-070826",
+    "published": "2026-07-08",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Medellín",
+  "code": "CO",
+  "lat": 6.24,
+  "lon": -75.58,
+  "tz": "America/Bogota",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Spring-like climate, affordable, welcoming community",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Mexico City",
+  "code": "MX",
+  "lat": 19.43,
+  "lon": -99.13,
+  "tz": "America/Mexico_City",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Strong internet and close to US time zones",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Buenos Aires",
+  "code": "AR",
+  "lat": -34.6,
+  "lon": -58.38,
+  "tz": "America/Argentina/Buenos_Aires",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Low costs and good Wi-Fi in the main areas",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   },
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Cape Town",
+  "code": "ZA",
+  "lat": -33.92,
+  "lon": 18.42,
+  "tz": "Africa/Johannesburg",
+  "kinds": [
+   "nomad"
+  ],
+  "reason": "Favourable exchange rate; power cuts remain a concern",
+  "sources": [
+   {
+    "title": "Best Cities for Digital Nomads in 2026",
+    "publisher": "WhereNext",
+    "url": "https://getwherenext.com/blog/best-cities-digital-nomads-2026",
+    "published": "2026-02-28 (updated 2026-11-07)",
+    "checked": "2026-11-28"
+   }
+  ]
+ },
+ {
+  "city": "Miami",
+  "code": "US",
+  "lat": 25.76,
+  "lon": -80.19,
+  "tz": "America/New_York",
+  "kinds": [
+   "nomad",
+   "international"
+  ],
+  "reason": "Top of Deel's list on Nomad List score",
+  "sources": [
+   {
+    "title": "Best cities for remote workers",
+    "publisher": "Deel",
+    "url": "https://www.deel.com/blog/best-cities-for-remote-workers/",
+    "published": "updated 2026-05-22",
+    "checked": "2026-11-28"
+   }
+  ]
+ }
+]

@@ -1,0 +1,96 @@
+rank,country_code,country,region,cost_index,monthly_estimate_usd,grocery_index,rent_index,utilities_index,transport_index
+1,EG,"Egypt","Africa",19,700,68,93,93,75
+2,IN,"India","Asia",21,750,71,90,90,69
+3,LK,"Sri Lanka","Asia",21,750,62,93,93,67
+4,MM,"Myanmar","Asia",21,750,71.6,81.78,68.28,62.8
+5,NP,"Nepal","Asia",22,800,67,90,90,57
+6,RW,"Rwanda","Africa",22,800,69,89,89,66
+7,TR,"Turkey","Other",23,850,63,90,90,55
+8,GE,"Georgia","Other",23,850,59,89,89,70
+9,VN,"Vietnam","Asia",24,900,61,87,87,65
+10,LA,"Laos","Asia",24,900,56,88,88,58
+11,MD,"Moldova","Europe",26,950,64,89,89,64
+12,BD,"Bangladesh","Asia",26,950,57,90,90,63
+13,TH,"Thailand","Asia",28,1000,58,91,91,66
+14,CO,"Colombia","Americas",28,1000,61,81,81,65
+15,ID,"Indonesia","Asia",28,1000,55,88,88,69
+16,MY,"Malaysia","Asia",29,1050,59,89,89,69
+17,KH,"Cambodia","Asia",29,1050,55,81,81,56
+18,NG,"Nigeria","Africa",29,1050,50,83,83,69
+19,DO,"Dominican Republic","Americas",30,1100,54,92,92,60
+20,KE,"Kenya","Africa",30,1100,54,87,87,62
+21,RO,"Romania","Europe",31,1150,59,78,78,48
+22,GH,"Ghana","Africa",31,1150,44,84,84,45
+23,AR,"Argentina","Americas",32,1150,59,87,87,60
+24,PH,"Philippines","Asia",32,1150,54,81,81,62
+25,BG,"Bulgaria","Europe",32,1150,53,83,83,50
+26,BA,"Bosnia and Herzegovina","Europe",32,1150,54,87,87,50
+27,RS,"Serbia","Europe",33,1200,50,82,82,45
+28,ME,"Montenegro","Europe",33,1200,52,83,83,45
+29,MU,"Mauritius","Africa",33,1200,48,88,88,64
+30,AL,"Albania","Europe",34,1250,51,79,79,44
+31,GT,"Guatemala","Americas",34,1250,54,77,77,65
+32,PL,"Poland","Europe",35,1300,58,82,82,49
+33,BR,"Brazil","Americas",35,1300,60,82,82,56
+34,MA,"Morocco","Africa",35,1300,54,82,82,57
+35,JO,"Jordan","Middle East",36,1300,50,83,83,54
+36,TN,"Tunisia","Africa",36,1300,62.6,70.56,67.52,61.76
+37,EC,"Ecuador","Americas",37,1350,50,83,83,70
+38,PE,"Peru","Americas",37,1350,55,63,63,63
+39,MX,"Mexico","Americas",38,1400,50,73,73,53
+40,MN,"Mongolia","Asia",38,1400,60.8,68.7,56.28,60.88
+41,HU,"Hungary","Europe",39,1450,50,73,73,45
+42,ZA,"South Africa","Africa",40,1450,56,75,75,51
+43,MK,"North Macedonia","Europe",40,1450,59,66,61.32,61.12
+44,HR,"Croatia","Europe",41,1500,43,79,79,42
+45,LT,"Lithuania","Europe",42,1550,48,77,77,43
+46,BH,"Bahrain","Middle East",42,1550,40,77,77,65
+47,OM,"Oman","Middle East",42,1550,45,75,75,69
+48,PG,"Papua New Guinea","Oceania",42,1550,57.2,64.86,55.14,50.16
+49,PA,"Panama","Americas",43,1550,46,76,76,68
+50,TW,"Taiwan","Asia",43,1550,30,76,76,57
+51,SA,"Saudi Arabia","Middle East",43,1550,36,84,84,65
+52,CZ,"Czechia","Europe",44,1600,48,64,64,44
+53,JM,"Jamaica","Americas",44,1600,39,55,55,65
+54,CL,"Chile","Americas",45,1650,38,68,68,54
+55,CR,"Costa Rica","Americas",46,1700,38,78,78,58
+56,FJ,"Fiji","Oceania",46,1700,53.6,60.42,55.76,51.2
+57,LV,"Latvia","Europe",47,1700,43,69,69,44
+58,SK,"Slovakia","Europe",48,1750,44,61,61,41
+59,CN,"China","Asia",50,1850,35,77,77,59
+60,UY,"Uruguay","Americas",52,1900,30,66,66,48
+61,GR,"Greece","Europe",52,1900,38,66,66,37
+62,EE,"Estonia","Europe",53,1950,43,60,60,38
+63,KW,"Kuwait","Middle East",53,1950,35,75,75,61
+64,PT,"Portugal","Europe",54,2000,41,61,61,33
+65,SI,"Slovenia","Europe",54,2000,42,64,64,39
+66,TT,"Trinidad and Tobago","Americas",55,2000,45.5,49.77,51.16,49.2
+67,MT,"Malta","Europe",56,2050,32,71,71,39
+68,CY,"Cyprus","Europe",58,2100,36,63,63,39
+69,AE,"United Arab Emirates","Middle East",59,2150,31,66,66,62
+70,ES,"Spain","Europe",60,2200,43,51,51,34
+71,QA,"Qatar","Middle East",60,2200,37,48,48,60
+72,SG,"Singapore","Asia",61,2250,36,55,55,14
+73,KR,"South Korea","Asia",62,2250,0,64,64,43
+74,IT,"Italy","Europe",63,2300,38,52,52,29
+75,HK,"Hong Kong","Asia",64,2350,16,55,55,36
+76,FR,"France","Europe",67,2450,36,42,42,23
+77,DE,"Germany","Europe",68,2500,39,44,44,24
+78,AT,"Austria","Europe",72,2650,37,47,47,24
+79,BE,"Belgium","Europe",72,2650,38,41,41,25
+80,JP,"Japan","Asia",74,2700,4,41,41,25
+81,NL,"Netherlands","Europe",75,2750,43,35,35,17
+82,CA,"Canada","Americas",78,2850,27,33,33,36
+83,GB,"United Kingdom","Europe",79,2900,45,20,20,20
+84,NZ,"New Zealand","Oceania",80,2950,30,3,3,34
+85,FI,"Finland","Europe",80,2950,34,34,34,18
+86,US,"United States","Americas",82,3000,42,28,28,42
+87,SE,"Sweden","Europe",84,3050,31,38,38,7
+88,DK,"Denmark","Europe",88,3200,30,14,14,11
+89,AU,"Australia","Oceania",91,3350,26,14,14,32
+90,IE,"Ireland","Europe",91,3350,30,7,7,22
+91,NO,"Norway","Europe",95,3500,13,40,40,7
+92,LU,"Luxembourg","Europe",95,3500,27,9,9,30
+93,IL,"Israel","Middle East",97,3550,5,10,10,15
+94,IS,"Iceland","Europe",99,3600,19,27,27,9
+95,CH,"Switzerland","Europe",109,4000,3,4,4,15

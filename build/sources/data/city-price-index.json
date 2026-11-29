@@ -1,0 +1,174 @@
+{
+ "about": "Regional price parities (all items) for the 32 largest US metro areas, 2024: the price level of everything a household buys, rent included, as a percentage of the US average (100). Read from FRED (series RPPALL<CBSA code>) on 2026-11-29; BEA released them on 2026-02-19.",
+ "checked": "2026-11-29",
+ "year": 2024,
+ "source": {
+  "name": "US Bureau of Economic Analysis, Regional Price Parities by metro area (via FRED)",
+  "url": "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area",
+  "licence": "Public domain (US government work)"
+ },
+ "countries": {
+  "US": [
+   {
+    "city": "San Francisco",
+    "cbsa": "41860",
+    "index": 115.613
+   },
+   {
+    "city": "Miami",
+    "cbsa": "33100",
+    "index": 114.155
+   },
+   {
+    "city": "Los Angeles",
+    "cbsa": "31080",
+    "index": 113.566
+   },
+   {
+    "city": "New York",
+    "cbsa": "35620",
+    "index": 112.563
+   },
+   {
+    "city": "San Diego",
+    "cbsa": "41740",
+    "index": 111.887
+   },
+   {
+    "city": "Seattle",
+    "cbsa": "42660",
+    "index": 111.133
+   },
+   {
+    "city": "Honolulu",
+    "cbsa": "46520",
+    "index": 110.961
+   },
+   {
+    "city": "Washington DC",
+    "cbsa": "47900",
+    "index": 108.884
+   },
+   {
+    "city": "Boston",
+    "cbsa": "14460",
+    "index": 108.266
+   },
+   {
+    "city": "Sacramento",
+    "cbsa": "40900",
+    "index": 106.67
+   },
+   {
+    "city": "Riverside",
+    "cbsa": "40140",
+    "index": 106.442
+   },
+   {
+    "city": "Denver",
+    "cbsa": "19740",
+    "index": 105.782
+   },
+   {
+    "city": "Portland",
+    "cbsa": "38900",
+    "index": 105.421
+   },
+   {
+    "city": "Minneapolis",
+    "cbsa": "33460",
+    "index": 104.822
+   },
+   {
+    "city": "Baltimore",
+    "cbsa": "12580",
+    "index": 104.487
+   },
+   {
+    "city": "Chicago",
+    "cbsa": "16980",
+    "index": 103.595
+   },
+   {
+    "city": "Phoenix",
+    "cbsa": "38060",
+    "index": 103.316
+   },
+   {
+    "city": "Dallas",
+    "cbsa": "19100",
+    "index": 103.09
+   },
+   {
+    "city": "Philadelphia",
+    "cbsa": "37980",
+    "index": 102.554
+   },
+   {
+    "city": "Orlando",
+    "cbsa": "36740",
+    "index": 101.418
+   },
+   {
+    "city": "Tampa",
+    "cbsa": "45300",
+    "index": 100.89
+   },
+   {
+    "city": "Salt Lake City",
+    "cbsa": "41620",
+    "index": 100.868
+   },
+   {
+    "city": "Detroit",
+    "cbsa": "19820",
+    "index": 100.298
+   },
+   {
+    "city": "Las Vegas",
+    "cbsa": "29820",
+    "index": 100.215
+   },
+   {
+    "city": "Atlanta",
+    "cbsa": "12060",
+    "index": 100.058
+   },
+   {
+    "city": "Jacksonville",
+    "cbsa": "27260",
+    "index": 99.484
+   },
+   {
+    "city": "Houston",
+    "cbsa": "26420",
+    "index": 98.629
+   },
+   {
+    "city": "Raleigh",
+    "cbsa": "39580",
+    "index": 98.157
+   },
+   {
+    "city": "Austin",
+    "cbsa": "12420",
+    "index": 98.066
+   },
+   {
+    "city": "Charlotte",
+    "cbsa": "16740",
+    "index": 97.348
+   },
+   {
+    "city": "Nashville",
+    "cbsa": "34980",
+    "index": 96.338
+   },
+   {
+    "city": "San Antonio",
+    "cbsa": "41700",
+    "index": 94.716
+   }
+  ]
+ }
+}

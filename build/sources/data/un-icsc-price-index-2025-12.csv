@@ -1,0 +1,177 @@
+country,duty_station,total,excl_housing
+Afghanistan,Kabul,84,91
+Albania,Tirana,81,88
+Algeria,Algiers,84,85
+Angola,Luanda,90,95
+Argentina,Buenos Aires,79,85
+Armenia,Yerevan,80,84
+Australia,Sydney,79,90
+Austria,Vienna,90,99
+Azerbaijan,Baku,78,85
+Bahamas,Nassau,95,91
+Bahrain,Manama,74,79
+Bangladesh,Dhaka,83,91
+Barbados,Bridgetown,87,94
+Belarus,Minsk,85,94
+Belgium,Brussels,87,97
+Belize,Belmopan,85,93
+Benin,Cotonou,78,83
+Bhutan,Thimphu,77,87
+Bolivia,La Paz,77,83
+Bosnia and Herzegovina,Sarajevo,78,83
+Botswana,Gaborone,70,79
+Brazil,Brasilia,73,81
+British Virgin Islands,Road Town,86,93
+Bulgaria,Sofia,82,91
+Burkina Faso,Ouagadougou,73,80
+Burundi,Bujumbura,84,92
+Cabo Verde,Praia,80,90
+Cambodia,Phnom Penh,76,84
+Cameroon,Yaounde,82,89
+Canada,Montreal,80,89
+Central African Republic,Bangui,86,91
+Chad,N'Djamena,84,90
+Chile,Santiago,77,86
+China,Beijing,90,88
+Hong Kong,Hong Kong,120,93
+Macao,Macau,82,88
+Colombia,Bogota,86,92
+Comoros,Moroni,80,88
+Congo,Brazzaville,86,
+Costa Rica,San Jose,80,86
+Cote d'Ivoire,Abidjan,97,
+Croatia,Zagreb,82,89
+Cuba,Havana,88,98
+Cyprus,Nicosia,76,85
+Czechia,Prague,87,89
+DR Congo,Kinshasa,91,97
+Denmark,Copenhagen,101,97
+Djibouti,Djibouti,82,90
+Dominican Republic,Santo Domingo,78,86
+Ecuador,Quito,71,78
+Egypt,Cairo,75,83
+El Salvador,San Salvador,74,82
+Equatorial Guinea,Malabo,82,91
+Eritrea,Asmara,84,91
+Eswatini,Mbabane,70,76
+Ethiopia,Addis Ababa,82,89
+Fiji,Suva,77,83
+Finland,Helsinki,84,94
+France,Paris,89,95
+Gabon,Libreville,85,94
+Gambia,Banjul,80,87
+Georgia,Tbilisi,74,82
+Germany,Bonn,82,88
+Ghana,Accra,89,93
+Greece,Athens,80,86
+Guatemala,Guatemala City,77,82
+Guinea,Conakry,85,93
+Guinea-Bissau,Bissau,85,94
+Guyana,Georgetown,88,93
+Haiti,Port-au-Prince,91,99
+Honduras,Tegucigalpa,79,85
+Hungary,Budapest,88,94
+India,New Delhi,75,82
+Indonesia,Jakarta,76,83
+Iran,Tehran,78,86
+Iraq,Baghdad,78,87
+Ireland,Dublin,94,83
+Italy,Rome,75,85
+Jamaica,Kingston,85,89
+Japan,Tokyo,86,80
+Jordan,Amman,79,88
+Kazakhstan,Astana,76,86
+Kenya,Nairobi,82,92
+Kiribati,Tarawa,86,91
+North Korea,Pyongyang,90,97
+South Korea,Seoul,82,89
+Kuwait,Kuwait City,88,96
+Kyrgyzstan,Bishkek,76,83
+Laos,Vientiane,81,89
+Latvia,Riga,85,90
+Lebanon,Beirut,82,86
+Lesotho,Maseru,76,83
+Liberia,Monrovia,88,94
+Libya,Tripoli,58,64
+Lithuania,Vilnius,84,94
+Madagascar,Antananarivo,75,82
+Malawi,Lilongwe,83,91
+Malaysia,Kuala Lumpur,88,96
+Maldives,Male,81,86
+Mali,Bamako,86,94
+Malta,Valletta,79,89
+Mauritania,Nouakchott,76,83
+Mauritius,Port Louis,76,80
+Mexico,Mexico City,88,96
+Micronesia,Palikir,92,98
+Mongolia,Ulaanbaatar,79,87
+Montenegro,Podgorica,82,85
+Morocco,Rabat,77,84
+Mozambique,Maputo,79,84
+Myanmar,Yangon,78,84
+Namibia,Windhoek,77,82
+Nepal,Kathmandu,71,76
+Netherlands,The Hague,86,90
+New Caledonia,Noumea,86,93
+Nicaragua,Managua,79,86
+Niger,Niamey,84,93
+Nigeria,Abuja,90,92
+North Macedonia,Skopje,77,86
+Norway,Oslo,85,96
+Pakistan,Islamabad,79,84
+Panama,Panama City,78,85
+Papua New Guinea,Port Moresby,85,87
+Paraguay,Asuncion,75,83
+Peru,Lima,80,87
+Philippines,Manila,80,83
+Poland,Warsaw,83,90
+Portugal,Lisbon,78,85
+Qatar,Doha,83,87
+Moldova,Chisinau,78,84
+Romania,Bucharest,79,89
+Russia,Moscow,92,101
+Rwanda,Kigali,78,84
+Saint Lucia,Castries,83,91
+Samoa,Apia,79,87
+Sao Tome and Principe,Sao Tome,84,91
+Saudi Arabia,Riyadh,86,84
+Senegal,Dakar,85,93
+Serbia,Belgrade,75,81
+Seychelles,Victoria,79,84
+Sierra Leone,Freetown,87,96
+Singapore,Singapore,99,93
+Slovakia,Bratislava,82,90
+Slovenia,Ljubljana,82,85
+Solomon Islands,Honiara,86,89
+South Africa,Pretoria,74,82
+South Sudan,Juba,87,93
+Spain,Madrid,77,84
+Sri Lanka,Colombo,73,82
+Sudan,Khartoum,90,92
+Suriname,Paramaribo,82,85
+Sweden,Stockholm,83,90
+Switzerland,Geneva,106,111
+Syria,Damascus,68,73
+Tajikistan,Dushanbe,79,86
+Thailand,Bangkok,78,85
+Timor-Leste,Dili,82,87
+Togo,Lome,84,92
+Tonga,Nuku'alofa,80,87
+Trinidad and Tobago,Port of Spain,82,87
+Tunisia,Tunis,73,80
+Turkey,Ankara,81,88
+Turkmenistan,Ashgabat,102,109
+Uganda,Kampala,79,88
+Ukraine,Kyiv,75,82
+United Arab Emirates,Abu Dhabi,92,93
+United Kingdom,London,103,98
+Tanzania,Dar es Salaam,80,86
+United States,Washington DC,89,95
+Uruguay,Montevideo,82,85
+Uzbekistan,Tashkent,80,86
+Vanuatu,Port Vila,85,93
+Venezuela,Caracas,52,48
+Vietnam,Hanoi,70,77
+Yemen,Sanaa,83,92
+Zambia,Lusaka,80,86
+Zimbabwe,Harare,82,91

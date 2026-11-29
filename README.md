@@ -1,0 +1,62 @@
+# When can I FIRE?
+
+**[Open it: alirghase.github.io/when-can-i-fire](https://alirghase.github.io/when-can-i-fire/)**
+
+FIRE means Financial Independence, Retire Early: having enough invested that work becomes optional. This free website takes the amount you've invested and shows you, on an airport-style departures board, the cities where you could stop working today and the year you could stop everywhere else.
+
+![When can I FIRE?](site/og.png)
+
+No sign-up, no cookies, no tracking. The page makes no network requests: everything you type stays in your browser.
+
+## What it shows
+
+- **Departures board:** 240 cities, with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
+- **Your number and FIRE score:** the pot you need (yearly costs ÷ the rate you take out) and how much of it you have.
+- **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, and £, $ or €.
+- **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
+- **Why 4%?:** every 40-year US retirement since 1871 at your rate.
+- **A month in a city:** what your pot pays for in rent, bills and the rest.
+- **Share cards:** four images for your story, without your amount on them.
+
+## Where the numbers come from
+
+All sources are open, and each figure says where it came from on the page.
+
+| What | Source | Licence |
+|---|---|---|
+| Country cost of living | Middle of up to four estimates: WhereNext, World Bank price levels (PPP), Eurostat price levels, and real local rent and bills | CC BY 4.0 |
+| Sense check | World Bank GDP per person (PPP): price levels that clash with a country's income are dropped | CC BY 4.0 |
+| City prices | WhereNext city prices (rent, bills, transport) | CC BY 4.0 |
+| US cities | BEA regional price parities, 2024 | Public domain |
+| Expat-style costs | UN International Civil Service Commission retail price index for UN staff, December 2025 | Quoted with attribution |
+| Exchange rates | European Central Bank | Free reuse |
+| Withdrawal history | Robert Shiller's US market data, 1871 to 2023 | Public domain |
+| UK wealth by age | ONS Wealth and Assets Survey, 2020 to 2022 | Open Government Licence |
+| Map and city locations | Natural Earth | Public domain |
+
+## Limits
+
+- Money only: visas, healthcare and tax abroad aren't included.
+- All figures are in today's money. Growth is assumed at 4% a year above inflation: an assumption, not a promise.
+- The 4% rule comes from US history, which was kinder than most countries'.
+- Not financial, tax or immigration advice.
+
+## Feedback
+
+Spotted a city that looks wrong, or have an idea? [Open an issue](https://github.com/alirghase/when-can-i-fire/issues).
+
+## For developers
+
+The site is plain HTML, CSS and JavaScript in `site/`, with no build step needed to run it: open `site/index.html`.
+
+The bundled data in `site/data/` is generated from the dated snapshots in `build/sources/`:
+
+```
+python3 build/build.py
+```
+
+`build/colmix.py` blends the cost-of-living estimates. GitHub Pages publishes `site/` on every push to `main` (see `.github/workflows/pages.yml`).
+
+## Licence
+
+Code: MIT. Data: see the table above. Fonts: Unbounded, Space Grotesk and B612 Mono, all under the SIL Open Font License (`site/fonts/`).

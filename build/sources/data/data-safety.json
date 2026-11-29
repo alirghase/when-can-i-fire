@@ -1,0 +1,336 @@
+{
+ "about": "Dated snapshot for data_safety, used until the live download works. Hub countries only. Read from the World Bank API on 2026-11-28 (WGI 2026 release, last updated 2026-09-25).",
+ "checked": "2026-11-28",
+ "source": {
+  "name": "World Bank Worldwide Governance Indicators",
+  "url": "https://www.worldbank.org/en/publication/worldwide-governance-indicators",
+  "licence": "CC BY 4.0"
+ },
+ "licence_source": "https://datacatalog.worldbank.org/search/dataset/0038026",
+ "data": {
+  "indicators": {
+   "stability": {
+    "code": "GOV_WGI_PV.SC",
+    "name": "Political stability and absence of violence",
+    "unit": "score 0 to 100"
+   },
+   "rule_of_law": {
+    "code": "GOV_WGI_RL.SC",
+    "name": "Rule of law",
+    "unit": "score 0 to 100"
+   }
+  },
+  "countries": {
+   "AE": {
+    "stability": {
+     "value": 80.1,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 67.6,
+     "year": 2025
+    }
+   },
+   "AL": {
+    "stability": {
+     "value": 67.2,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 58.0,
+     "year": 2025
+    }
+   },
+   "AR": {
+    "stability": {
+     "value": 68.4,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 56.9,
+     "year": 2025
+    }
+   },
+   "AT": {
+    "stability": {
+     "value": 74.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 85.8,
+     "year": 2025
+    }
+   },
+   "BG": {
+    "stability": {
+     "value": 69.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 57.9,
+     "year": 2025
+    }
+   },
+   "CH": {
+    "stability": {
+     "value": 85.2,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 87.3,
+     "year": 2025
+    }
+   },
+   "CO": {
+    "stability": {
+     "value": 48.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 48.3,
+     "year": 2025
+    }
+   },
+   "CZ": {
+    "stability": {
+     "value": 83.5,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 77.9,
+     "year": 2025
+    }
+   },
+   "DE": {
+    "stability": {
+     "value": 69.3,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 85.1,
+     "year": 2025
+    }
+   },
+   "EE": {
+    "stability": {
+     "value": 81.2,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 82.3,
+     "year": 2025
+    }
+   },
+   "ES": {
+    "stability": {
+     "value": 68.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 73.0,
+     "year": 2025
+    }
+   },
+   "GB": {
+    "stability": {
+     "value": 70.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 79.5,
+     "year": 2025
+    }
+   },
+   "GE": {
+    "stability": {
+     "value": 56.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 60.2,
+     "year": 2025
+    }
+   },
+   "HK": {
+    "stability": {
+     "value": 79.2,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 74.1,
+     "year": 2025
+    }
+   },
+   "HR": {
+    "stability": {
+     "value": 77.6,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 65.6,
+     "year": 2025
+    }
+   },
+   "HU": {
+    "stability": {
+     "value": 74.5,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 62.2,
+     "year": 2025
+    }
+   },
+   "ID": {
+    "stability": {
+     "value": 52.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 54.4,
+     "year": 2025
+    }
+   },
+   "IT": {
+    "stability": {
+     "value": 73.6,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 68.3,
+     "year": 2025
+    }
+   },
+   "JP": {
+    "stability": {
+     "value": 87.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 84.0,
+     "year": 2025
+    }
+   },
+   "KR": {
+    "stability": {
+     "value": 81.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 78.3,
+     "year": 2025
+    }
+   },
+   "MX": {
+    "stability": {
+     "value": 55.0,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 39.4,
+     "year": 2025
+    }
+   },
+   "MY": {
+    "stability": {
+     "value": 71.6,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 65.4,
+     "year": 2025
+    }
+   },
+   "PL": {
+    "stability": {
+     "value": 77.8,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 68.0,
+     "year": 2025
+    }
+   },
+   "PT": {
+    "stability": {
+     "value": 77.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 75.9,
+     "year": 2025
+    }
+   },
+   "RS": {
+    "stability": {
+     "value": 59.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 53.3,
+     "year": 2025
+    }
+   },
+   "SG": {
+    "stability": {
+     "value": 89.0,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 83.2,
+     "year": 2025
+    }
+   },
+   "TH": {
+    "stability": {
+     "value": 55.8,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 56.6,
+     "year": 2025
+    }
+   },
+   "TR": {
+    "stability": {
+     "value": 50.2,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 45.2,
+     "year": 2025
+    }
+   },
+   "US": {
+    "stability": {
+     "value": 60.3,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 71.7,
+     "year": 2025
+    }
+   },
+   "VN": {
+    "stability": {
+     "value": 67.7,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 55.7,
+     "year": 2025
+    }
+   },
+   "ZA": {
+    "stability": {
+     "value": 58.9,
+     "year": 2025
+    },
+    "rule_of_law": {
+     "value": 59.3,
+     "year": 2025
+    }
+   }
+  }
+ }
+}

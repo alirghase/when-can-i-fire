@@ -1,0 +1,342 @@
+{
+ "about": "Dated snapshot for data_nomad: the hub countries' entries in WhereNext's digital-nomad visa registry (registry updated 2026-09-06; most entries verified by WhereNext on 2026-10-13), read on 2026-11-28. Each row links the official government page the registry cites, where it gives one. Not re-checked one by one against those pages; 'not_listed' means not in the registry, not that no route exists. Visa rules change: always link the source.",
+ "checked": "2026-11-28",
+ "source": {
+  "name": "WhereNext digital-nomad visa registry",
+  "url": "https://getwherenext.com/data/digital-nomad-visas-2026",
+  "licence": "CC BY 4.0 (WhereNext fields); visa rules from the linked official sources"
+ },
+ "data": {
+  "updated": "2026-09-06",
+  "countries": {
+   "AE": [
+    {
+     "visa": "Virtual Working Programme (Dubai)",
+     "min_income": {
+      "amount": 3500,
+      "currency": "USD",
+      "per": "month"
+     },
+     "min_income_text": "USD 3,500 a month",
+     "duration_months": 12,
+     "tax": "exempt",
+     "status": "income",
+     "source_url": "https://gdrfad.gov.ae/en/services/64154a31-ec6d-11ec-140b-0050569629e8",
+     "verified": null
+    }
+   ],
+   "AL": [
+    {
+     "visa": "Unique Permit for digital mobile workers",
+     "min_income": {
+      "amount": 32000,
+      "currency": "ALL",
+      "per": "month"
+     },
+     "min_income_text": "ALL 32,000 a month (as listed)",
+     "duration_months": 12,
+     "tax": "local_rates",
+     "status": "income",
+     "source_url": null,
+     "verified": null
+    }
+   ],
+   "BG": [
+    {
+     "visa": "Digital Nomad Visa (type D)",
+     "min_income": {
+      "amount": 31000,
+      "currency": "EUR",
+      "per": "year"
+     },
+     "min_income_text": "EUR 31,000 a year",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": null,
+     "verified": null
+    }
+   ],
+   "CO": [
+    {
+     "visa": "V Nómada Digital",
+     "min_income": {
+      "amount": 5252715,
+      "currency": "COP",
+      "per": "month"
+     },
+     "min_income_text": "COP 5,252,715 a month (registry marks this modelled, unverified)",
+     "duration_months": 24,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://www.cancilleria.gov.co/node/32875",
+     "verified": null,
+     "note": "threshold unverified in the registry"
+    }
+   ],
+   "CZ": [
+    {
+     "visa": "Trade licence (živnostenský list) route",
+     "min_income": null,
+     "min_income_text": "No income floor; CZK 156,500 proof of funds",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "funds",
+     "source_url": null,
+     "verified": null,
+     "note": "A trade licence is not itself permission to reside."
+    }
+   ],
+   "EE": [
+    {
+     "visa": "Digital Nomad Visa",
+     "min_income": {
+      "amount": 4500,
+      "currency": "EUR",
+      "per": "month"
+     },
+     "min_income_text": "EUR 4,500 a month (sources conflict)",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://www.politsei.ee/en/instructions/visa-and-extending-period-of-stay/long-term-visa",
+     "verified": null,
+     "note": "registry notes conflicting sources"
+    }
+   ],
+   "ES": [
+    {
+     "visa": "Digital Nomad Visa (Startups Law)",
+     "min_income": {
+      "amount": 2442,
+      "currency": "EUR",
+      "per": "month"
+     },
+     "min_income_text": "EUR 2,442 a month (200% of the 2026 minimum wage)",
+     "duration_months": 12,
+     "tax": "flat_rate",
+     "status": "income",
+     "source_url": "https://www.exteriores.gob.es/Consulados/washington/en/ServiciosConsulares/Paginas/Consular/Telework-visa.aspx",
+     "verified": null,
+     "checked_official": "2026-11-28",
+     "quote": "If applicant is applying alone: 200% of monthly IMS = 2.442€ per month (approx. $ 2900)."
+    }
+   ],
+   "HR": [
+    {
+     "visa": "Digital Nomad Visa",
+     "min_income": {
+      "amount": 3622.5,
+      "currency": "EUR",
+      "per": "month"
+     },
+     "min_income_text": "EUR 3,622.50 a month, or savings instead",
+     "duration_months": 18,
+     "tax": "exempt",
+     "status": "income",
+     "source_url": "https://mup.gov.hr/gradjani-281562/moji-dokumenti-281563/stranci-333/privremeni-boravak-u-svrhu-boravka-digitalnih-nomada/286832",
+     "verified": null
+    }
+   ],
+   "HU": [
+    {
+     "visa": "White Card",
+     "min_income": {
+      "amount": 3000,
+      "currency": "EUR",
+      "per": "month"
+     },
+     "min_income_text": "EUR 3,000 a month net",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://oif.gov.hu/index.php?option=com_k2&view=item&layout=item&id=846&Itemid=1891&lang=en",
+     "verified": null
+    }
+   ],
+   "ID": [
+    {
+     "visa": "Remote Worker Visa (E33G)",
+     "min_income": {
+      "amount": 60000,
+      "currency": "USD",
+      "per": "year"
+     },
+     "min_income_text": "USD 60,000 a year",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://www.imigrasi.go.id/wna/daftar-visa-indonesia/E33G",
+     "verified": null
+    }
+   ],
+   "IT": [
+    {
+     "visa": "Digital Nomad Visa",
+     "min_income": {
+      "amount": 28000,
+      "currency": "EUR",
+      "per": "year"
+     },
+     "min_income_text": "EUR 28,000 a year",
+     "duration_months": 12,
+     "tax": "flat_rate",
+     "status": "income",
+     "source_url": "https://consbuenosaires.esteri.it/it/news/dal_consolato/2024/04/visto-dingresso-per-nomadi-digitali-e-lavoratori-da-remoto/",
+     "verified": null
+    }
+   ],
+   "JP": [
+    {
+     "visa": "Digital Nomad Visa",
+     "min_income": {
+      "amount": 10000000,
+      "currency": "JPY",
+      "per": "year"
+     },
+     "min_income_text": "JPY 10,000,000 a year; stay up to 6 months",
+     "duration_months": 6,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://www.mofa.go.jp/ca/fna/ssw/us/dnv/index.html",
+     "verified": null
+    }
+   ],
+   "KR": [
+    {
+     "visa": "Workation Visa (F-1-D)",
+     "min_income": {
+      "amount": 74000,
+      "currency": "USD",
+      "per": "year"
+     },
+     "min_income_text": "About USD 74,000 a year",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://www.visa.go.kr/openPage.do?MENU_ID=10103",
+     "verified": null
+    }
+   ],
+   "MX": [
+    {
+     "visa": "Temporary Resident Visa (general, not nomad-specific)",
+     "min_income": {
+      "amount": 79771,
+      "currency": "MXN",
+      "per": "month"
+     },
+     "min_income_text": "MXN 79,771 a month",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": null,
+     "verified": null
+    }
+   ],
+   "MY": [
+    {
+     "visa": "DE Rantau Nomad Pass",
+     "min_income": {
+      "amount": 36000,
+      "currency": "USD",
+      "per": "year"
+     },
+     "min_income_text": "USD 36,000 a year (tech roles; USD 60,000 for other roles)",
+     "duration_months": 12,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://mdec.my/derantau",
+     "verified": null
+    }
+   ],
+   "PT": [
+    {
+     "visa": "D8 Digital Nomad Visa",
+     "min_income": {
+      "amount": 3680,
+      "currency": "EUR",
+      "per": "month"
+     },
+     "min_income_text": "EUR 3,680 a month (4 times the 2026 minimum wage)",
+     "duration_months": 24,
+     "tax": "standard",
+     "status": "income",
+     "source_url": "https://vistos.mne.gov.pt/en/national-visas/necessary-documentation/residency",
+     "verified": null
+    }
+   ],
+   "TH": [
+    {
+     "visa": "Destination Thailand Visa (DTV)",
+     "min_income": null,
+     "min_income_text": "No income floor; THB 500,000 in savings",
+     "duration_months": 60,
+     "tax": "standard",
+     "status": "funds",
+     "source_url": "https://washingtondc.thaiembassy.org/en/page/dtv-visa",
+     "verified": null,
+     "note": "5-year visa, up to 180 days per entry"
+    }
+   ],
+   "TR": [
+    {
+     "visa": "Digital Nomad Visa",
+     "min_income": {
+      "amount": 3000,
+      "currency": "USD",
+      "per": "month"
+     },
+     "min_income_text": "USD 3,000 a month",
+     "duration_months": 12,
+     "tax": "territorial",
+     "status": "income",
+     "source_url": "https://digitalnomads.goturkiye.com/",
+     "verified": null
+    }
+   ],
+   "VN": [
+    {
+     "visa": null,
+     "min_income": null,
+     "min_income_text": "No digital-nomad visa (e-visa and extensions only)",
+     "duration_months": 3,
+     "tax": "territorial",
+     "status": "none",
+     "source_url": null,
+     "verified": null
+    }
+   ],
+   "ZA": [
+    {
+     "visa": "Remote Work Visa",
+     "min_income": {
+      "amount": 650796,
+      "currency": "ZAR",
+      "per": "year"
+     },
+     "min_income_text": "ZAR 650,796 a year gross",
+     "duration_months": 36,
+     "tax": "local_rates",
+     "status": "income",
+     "source_url": "https://www.dha.gov.za/images/notices/8october24/Remote_Work_Visa_-_requirements_-_9_Oct_2024.pdf",
+     "verified": null
+    }
+   ]
+  },
+  "not_listed": [
+   "AR",
+   "AT",
+   "CH",
+   "DE",
+   "GB",
+   "GE",
+   "HK",
+   "PL",
+   "RS",
+   "SG",
+   "US"
+  ],
+  "licence_note": "Source-specific terms. CC BY 4.0 covers only WhereNext original fields."
+ }
+}

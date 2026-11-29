@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#030305">
+<meta name="description" content="Type what you've invested. See your FIRE score, your number, how far off you are, and where in the world you could stop working today. Nothing you type leaves your browser.">
+<meta property="og:title" content="When can I FIRE?">
+<meta property="og:description" content="A free departures board for financial independence: type what you've invested and see where in the world you could stop working, and when. No sign-up, nothing leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alirghase.github.io/when-can-i-fire/">
+<meta property="og:image" content="https://alirghase.github.io/when-can-i-fire/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="When can I FIRE? A departures board of cities and the year you could stop working there.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When can I FIRE?">
+<meta name="twitter:description" content="Type what you've invested. See where in the world you could stop working, and when. Free, no sign-up, nothing leaves your browser.">
+<meta name="twitter:image" content="https://alirghase.github.io/when-can-i-fire/og.png">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>When can I FIRE?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff7a1a'/%3E%3Cpath d='M16 7c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <div class="brand"><span class="tile solid t-orange" data-icon="flame" data-size="18"></span><span>When can I <abbr class="fire" tabindex="0" data-tip="Financial Independence, Retire Early: enough invested to live off it for good, so work becomes optional">FIRE</abbr>?</span></div>
+  <div class="bar-r"><span class="chip t-green"><span data-icon="lock" data-size="15"></span><span class="long">Nothing you type leaves this page</span><span class="short">Private</span></span><button type="button" class="live-btn" id="liveBtn"><i class="dot"></i>Live tracker</button></div>
+</div></div>
+
+<main class="wrap">
+  <header class="hero">
+    <h1 class="flap-h1" aria-label="When can I FIRE?"><span class="fw" data-flap="WHEN"></span> <span class="fw" data-flap="CAN"></span> <span class="fw" data-flap="I"></span> <abbr class="fire fw" tabindex="0" data-tip="Financial Independence, Retire Early: enough invested to live off it for good, so work becomes optional" data-flap="FIRE?"></abbr></h1>
+    <p class="lede">Type how much you've invested in total. See when work becomes optional, and where in the world you could <strong>stop</strong> today while your money works for you.</p>
+  </header>
+
+  <section class="panel ask" aria-label="Your numbers">
+    <div class="cur-seg seg" id="curSeg" role="radiogroup" aria-label="Currency"><button type="button" role="radio" data-v="GBP">£</button><button type="button" role="radio" data-v="USD">$</button><button type="button" role="radio" data-v="EUR">€</button></div>
+    <label for="pot" class="lab lab-hero">Net worth</label>
+    <div class="money big"><span aria-hidden="true" class="cur-sym">£</span><input id="pot" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+    <div class="quick" id="quick" aria-label="Quick amounts"></div>
+    <div class="ask-row">
+      <div><label for="monthly" class="lab"><span data-icon="coins" data-size="15"></span>Adding each month</label><div class="money"><span aria-hidden="true" class="cur-sym">£</span><input id="monthly" inputmode="decimal" autocomplete="off"></div></div>
+      <div><span class="lab" id="hhLab"><span data-icon="users" data-size="15"></span>Who's going</span><div class="seg" id="hh" role="radiogroup" aria-labelledby="hhLab">
+        <button type="button" role="radio" data-v="single"></button><button type="button" role="radio" data-v="couple"></button><button type="button" role="radio" data-v="family"></button></div></div>
+      <div><label for="home" class="lab"><span data-icon="house" data-size="15"></span>You live in</label><select id="home"></select></div>
+    </div>
+    <details class="more-you" id="moreYou">
+      <summary><span data-icon="sliders-horizontal" data-size="15"></span>Make it yours<span class="my-sum" id="mySum">your own spending, lifestyle and age</span></summary>
+      <div class="ask-row my-row">
+        <div><label for="spend" class="lab"><span data-icon="receipt" data-size="15"></span>Your yearly spending</label><div class="money"><span aria-hidden="true" class="cur-sym">£</span><input id="spend" inputmode="decimal" autocomplete="off" placeholder="Typical"></div><small class="hint">Leave empty to use typical costs. We translate it to local prices everywhere.</small></div>
+        <div><span class="lab" id="lifeLab"><span data-icon="gem" data-size="15"></span>Lifestyle</span><div class="seg" id="life" role="radiogroup" aria-labelledby="lifeLab"><button type="button" role="radio" data-v="lean">Lean</button><button type="button" role="radio" data-v="regular">Regular</button><button type="button" role="radio" data-v="fat">Fat</button></div><small class="hint" id="lifeHint"></small></div>
+        <div><label for="age" class="lab"><span data-icon="cake" data-size="15"></span>Your age</label><div class="money"><input id="age" inputmode="numeric" autocomplete="off" placeholder="Optional"></div><small class="hint">For Coast FIRE, pensions and how you compare.</small></div>
+      </div>
+    </details>
+    <p class="ask-note">All figures are in today's money. Money only: visas, healthcare and tax abroad aren't included.</p>
+  </section>
+
+  <section class="panel board" aria-labelledby="bK">
+    <div class="b-top">
+      <div class="b-title" id="bK"><span class="b-plane" data-icon="plane" data-size="22"></span><span class="b-word" data-flap="DEPARTURES"></span></div>
+      <div class="b-right"><span class="b-clock num" id="bClock" aria-hidden="true"></span>
+        <div class="seg b-mode" id="bMode" role="radiogroup" aria-label="How you'd live"><button type="button" role="radio" data-v="local" aria-checked="true">Like a local</button><button type="button" role="radio" data-v="expat" aria-checked="false">Expat-style</button></div></div>
+    </div>
+    <p class="b-sub" id="bSub"></p>
+    <p class="b-how" id="bHow"></p>
+    <div class="cmp" id="cmp" hidden></div>
+    <div class="b-table" role="table" aria-label="Destinations and when you could stop working there">
+      <div class="b-row b-head" role="row"><span role="columnheader" class="b-yh">Work optional from</span><span role="columnheader">City</span><span role="columnheader" class="b-pm">Per month</span><span role="columnheader" class="b-lasts">Pot lasts</span><span role="columnheader" class="b-sth">Status</span></div>
+      <div id="bRows" role="rowgroup"></div>
+    </div>
+    <div class="b-foot"><button type="button" class="cd-more" id="bMore"></button></div>
+  </section>
+
+  <div class="duo">
+    <section class="panel bank" aria-labelledby="fbK">
+      <div class="k" id="fbK"><span class="tile sm t-teal" data-icon="hourglass" data-size="16"></span>Your pot already buys</div>
+      <p class="k-sub">How long your pot alone would pay for life there if you stopped working today and spent it, with no growth.</p>
+      <div class="fb-list" id="fbList"></div>
+      <p class="fb-add" id="fbAdd"></p>
+    </section>
+    <section class="panel stand" aria-labelledby="wsK">
+      <div class="k" id="wsK"><span class="tile sm t-pink" data-icon="users" data-size="16"></span>Where you stand</div>
+      <p class="k-sub">Your pot compared with UK households of your age.</p>
+      <div class="seg ws-age" id="wsAge" role="radiogroup" aria-label="Your age"></div>
+      <div class="ws-body" id="wsBody"></div>
+    </section>
+  </div>
+
+  <div class="answers">
+    <section class="panel score" aria-labelledby="scoreK">
+      <div class="k" id="scoreK"><span class="tile sm t-orange" data-icon="flame" data-size="16"></span><span>Your <abbr class="fire" tabindex="0" data-tip="Financial Independence, Retire Early: enough invested to live off it for good, so work becomes optional">FIRE</abbr> score</span></div>
+      <p class="k-sub">How much of your number you already have, out of 100.</p>
+      <div class="ring-wrap" id="ringWrap"><svg class="sring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" id="scoreArc"/></svg><div class="charge" aria-hidden="true"><i class="wave"></i><i class="wave w2"></i><span class="sparks" id="sparks"></span></div>
+        <div class="ring-n"><b class="num" id="scoreN">0</b><small>out of 100</small></div></div>
+      <div class="lvl" id="scoreLvl"></div><div class="full-msg" id="fullMsg" role="status" aria-live="polite"></div>
+      <p class="muted" id="scoreWhy"></p>
+      <button type="button" class="btn" id="shareBtn"><span data-icon="share-2" data-size="16"></span>Share my cards</button>
+      <div class="muted" id="shareMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel number" aria-labelledby="numK">
+      <div class="k" id="numK"><span class="tile sm t-violet" data-icon="target" data-size="16"></span>Your number</div>
+      <p class="k-sub">The pot you need to stop working for good. Pick where you would live.</p>
+      <div class="num-for" id="numFor" role="radiogroup" aria-label="Your number is for"></div>
+      <div class="num-try" id="numTry"></div>
+      <div class="num-big num" id="numBig"></div>
+      <p class="num-sub" id="numSub"></p>
+      <div class="bar-p" aria-hidden="true"><i id="numFill"></i></div>
+      <div class="num-row"><b class="num" id="numPct"></b><span id="numGo"></span></div>
+      <div class="num-when" id="numWhen"></div>
+      <div class="rate"><label for="rate">Take out <b id="rateOut"></b> a year</label><input type="range" id="rate" min="3" max="4" step="0.1" value="4">
+        <div class="ends"><span>3%, safer</span><button type="button" class="why-btn" id="whyBtn"><span data-icon="info" data-size="14"></span>4%, the classic rule: why?</button></div><div class="swr" id="swr"></div></div>
+    </section>
+  </div>
+
+  <section class="panel ways" aria-labelledby="owK">
+    <div class="k" id="owK"><span class="tile sm t-violet" data-icon="milestone" data-size="16"></span>Other ways to get there</div>
+    <p class="k-sub">You don't have to wait for the full number. Three shortcuts FIRE people use.</p>
+    <div class="ow-grid" id="owGrid"></div>
+  </section>
+
+  <section class="panel mapcard" aria-labelledby="mapK">
+    <div class="k" id="mapK"><span class="tile sm t-green" data-icon="earth" data-size="16"></span>Where could you retire today?</div>
+    <div class="where-line" id="whereLine" aria-live="polite"></div>
+    <div class="where-chips" id="whereChips"></div>
+    <div class="map-box"><div class="map-cue" id="mapCue" aria-hidden="true"><span data-icon="mouse-pointer-click" data-size="18"></span>Tap a country, or zoom in for cities</div><svg id="map" viewBox="0 0 960 470" role="img" aria-label="World map"></svg>
+      <div class="map-tools"><button type="button" class="mt" id="zIn" aria-label="Zoom in">+</button><button type="button" class="mt" id="zOut" aria-label="Zoom out">−</button><button type="button" class="mt wide" id="zReset" hidden>Whole world</button></div></div>
+    <div class="map-foot"><div class="legend" id="legend"></div><span class="muted">Tap a country to see its costs up close. Zoom in to see cities.</span></div>
+  </section>
+
+  <div id="endMark" aria-hidden="true"></div>
+
+  <details class="notes">
+    <summary>How it's worked out</summary>
+    <div class="steps" id="steps" aria-roledescription="carousel" aria-label="How it's worked out">
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 1 of 6" data-i="0">
+        <div class="step-n">Step 1 of 6</div>
+        <h3><span class="tile t-teal" data-icon="flame" data-size="20"></span>What FIRE means</h3>
+        <p><b>F</b>inancial <b>I</b>ndependence, <b>R</b>etire <b>E</b>arly. You have enough invested that what you take out each year pays your living costs, for good. Work becomes optional.</p>
+      </article>
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 2 of 6" data-i="1" hidden>
+        <div class="step-n">Step 2 of 6</div>
+        <h3><span class="tile t-teal" data-icon="target" data-size="20"></span>Your number</h3>
+        <p>A year of living costs divided by the share you take out each year. At 4% that is 25 times a year of costs. Typical costs are for one person (a couple 1.5 times, a family 2 times); under "Make it yours" you can use your own spending instead, and we translate it to local prices everywhere.</p>
+      </article>
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 3 of 6" data-i="2" hidden>
+        <div class="step-n">Step 3 of 6</div>
+        <h3><span class="tile t-teal" data-icon="layers" data-size="20"></span>Living costs</h3>
+        <p>For each country, the middle of up to four open estimates: WhereNext, World Bank prices, Eurostat prices, and real local rent and bills. Price figures that clash with a country's income (usually because its official exchange rate is unrealistic) are left out. Tap a country to see them side by side. Zoom in for cities: living like a local comes from city prices, and expat-style from the UN's price index for its own staff, which assumes an international lifestyle.</p>
+      </article>
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 4 of 6" data-i="3" hidden>
+        <div class="step-n">Step 4 of 6</div>
+        <h3><span class="tile t-teal" data-icon="gauge" data-size="20"></span>Your FIRE score</h3>
+        <p>How much of your number you have, out of 100, for where you live. 100 means your pot could pay your costs for good, at the rate you chose.</p>
+      </article>
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 5 of 6" data-i="4" hidden>
+        <div class="step-n">Step 5 of 6</div>
+        <h3><span class="tile t-teal" data-icon="hourglass" data-size="20"></span>When you get there</h3>
+        <p>Your pot grows 4% a year above inflation, plus what you add each month: an assumption, not a promise. "Lasted in US history" comes from US stocks since 1871 (Shiller data); other countries did worse.</p>
+      </article>
+      <article class="step" role="group" aria-roledescription="slide" aria-label="Step 6 of 6" data-i="5" hidden>
+        <div class="step-n">Step 6 of 6</div>
+        <h3><span class="tile t-teal" data-icon="shield" data-size="20"></span>The small print</h3>
+        <p>Money only: not residency or tax rules, and an ISA is often taxed once you live abroad. Not financial, tax or immigration advice. No cookies, no tracking: your numbers stay in this browser.</p>
+      </article>
+      <div class="step-nav">
+        <button type="button" class="step-btn" id="stepPrev" aria-label="Previous step"><span data-icon="chevron-left" data-size="18"></span></button>
+        <div class="step-dots" id="stepDots" role="tablist"><button type="button" role="tab" aria-label="Step 1: What FIRE means" data-i="0"></button><button type="button" role="tab" aria-label="Step 2: Your number" data-i="1"></button><button type="button" role="tab" aria-label="Step 3: Living costs" data-i="2"></button><button type="button" role="tab" aria-label="Step 4: Your FIRE score" data-i="3"></button><button type="button" role="tab" aria-label="Step 5: When you get there" data-i="4"></button><button type="button" role="tab" aria-label="Step 6: The small print" data-i="5"></button></div>
+        <button type="button" class="step-btn" id="stepNext" aria-label="Next step"><span data-icon="chevron-right" data-size="18"></span></button>
+      </div>
+    </div>
+    <p id="srcLine"></p>
+  </details>
+
+  <footer class="site-foot">
+    <p><b>Free and open source.</b> No sign-up, no cookies, no tracking: everything runs in your browser.</p>
+    <p><a href="https://github.com/alirghase/when-can-i-fire" rel="noopener" target="_blank"><span data-icon="github" data-size="15"></span>Code on GitHub</a><a href="https://github.com/alirghase/when-can-i-fire/issues/new" rel="noopener" target="_blank"><span data-icon="message-square" data-size="15"></span>Feedback or a bug? Tell us</a></p>
+    <p class="muted">Not financial, tax or immigration advice.</p>
+  </footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<dialog class="cdlg" id="cdlg" aria-labelledby="cName">
+  <div class="cd-in">
+    <div class="cd-h"><span class="cd-flag" id="cFlag" aria-hidden="true"></span><div><h2 id="cName"></h2><p id="cSub"></p></div>
+      <button type="button" class="cd-x" id="cClose" aria-label="Back to the map">×</button></div>
+    <div class="cd-hero" id="cHero"></div>
+    <div class="cd-sec" id="cCost"></div>
+    <div class="cd-sec" id="cCities"></div>
+    <div class="cd-sec" id="cCompare"></div>
+    <div class="cd-sec" id="cFacts"></div>
+    <div class="cd-f"><button type="button" class="btn" id="cSet"></button><button type="button" class="btn ghost" id="cBack">Back to the map</button></div>
+    <p class="cd-src" id="cSrc"></p>
+  </div>
+</dialog>
+
+<dialog class="cdlg wdlg" id="wdlg" aria-labelledby="wT">
+  <div class="cd-in">
+    <div class="cd-h"><span class="tile t-violet" data-icon="target" data-size="22"></span><div><h2 id="wT">Why <span id="wRateT">4%</span>?</h2><p>The thinking behind the rate you take out</p></div>
+      <button type="button" class="cd-x" id="wClose" aria-label="Close">×</button></div>
+    <div class="cd-sec">
+      <div class="cd-k"><span data-icon="calculator" data-size="15"></span>The rule</div>
+      <div class="w-eq" id="wEq"></div>
+      <p class="cd-note" id="wEqNote"></p>
+    </div>
+    <div class="cd-sec">
+      <div class="cd-k"><span data-icon="chart-line" data-size="15"></span>Would it have lasted? Every 40-year retirement since 1871</div>
+      <div class="w-stat" id="wStat"></div>
+      <div class="w-chart"><svg id="wChart" viewBox="0 0 640 300" role="img" aria-labelledby="wStat"></svg><div class="w-tip" id="wTip" hidden></div></div>
+      <div class="w-legend"><span><i class="ok"></i>Money lasted</span><span><i class="bad"></i>Ran out</span><span><i class="hi"></i>Worst start</span></div>
+      <div class="rate w-rate"><label for="wRate">Try another rate: <b id="wRateOut"></b> a year</label><input type="range" id="wRate" min="3" max="4" step="0.1"></div>
+      <p class="cd-note">Each line is someone who retired in January of one year with your pot, took the same amount every year (rising with prices) and kept the rest in US shares. Hover or tap a line to see its year.</p>
+    </div>
+    <div class="cd-sec">
+      <div class="cd-k"><span data-icon="info" data-size="15"></span>Good to know</div>
+      <div class="cd-facts" id="wFacts"></div>
+    </div>
+    <div class="cd-f"><button type="button" class="btn" id="wDone">Got it</button></div>
+    <p class="cd-src">Returns: Robert Shiller's US stock market data, 1871 to 2023 (public domain), after US inflation, no fees or tax. Past periods, not a forecast.</p>
+  </div>
+</dialog>
+
+<dialog class="cdlg sdlg" id="sdlg" aria-labelledby="sT">
+  <div class="cd-in">
+    <div class="cd-h"><span class="tile t-orange" data-icon="share-2" data-size="22"></span><div><h2 id="sT">Share your journey</h2><p>Four cards for your story. Your amount is never on them.</p></div>
+      <button type="button" class="cd-x" id="sClose" aria-label="Close">×</button></div>
+    <div class="s-cards" id="sCards"></div>
+    <div class="cd-f"><button type="button" class="btn" id="sShare"><span data-icon="share-2" data-size="16"></span>Share</button><button type="button" class="btn ghost" id="sSave"><span data-icon="download" data-size="16"></span>Save images</button></div>
+    <p class="muted" id="sMsg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="ldlg" id="ldlg" aria-labelledby="lT">
+  <div class="ld-in">
+    <button type="button" class="cd-x ld-x" id="lClose" aria-label="Close">×</button>
+    <div class="ld-mock" aria-hidden="true">
+      <div class="lm-top"><span>Net worth <em class="lm-ex">example</em></span><span class="lm-live"><i class="dot"></i>Live</span></div>
+      <div class="lm-big num" id="lmBig">£52,400</div>
+      <div class="lm-delta" id="lmDelta">+£312 today</div>
+      <svg class="lm-spark" viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="lmG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38f0ff" stop-opacity=".35"/><stop offset="1" stop-color="#38f0ff" stop-opacity="0"/></linearGradient></defs><path id="lmArea" fill="url(#lmG)"/><path id="lmLine" fill="none" stroke="url(#lmS)" stroke-width="2.5" stroke-linecap="round"/><linearGradient id="lmS" x1="0" x2="1"><stop offset="0" stop-color="#38f0ff"/><stop offset="1" stop-color="#8f7bff"/></linearGradient></svg>
+      <div class="lm-chips"><span>ISA <b class="num">£38,500</b></span><span>Invest <b class="num">£13,900</b></span><span>FIRE <b class="num">7</b></span></div>
+    </div>
+    <h2 id="lT">Want a live tracker? <span class="soon">Coming soon</span></h2>
+    <p class="ld-lede">We're building a separate, free app for this: connect your Trading 212 and watch your net worth and FIRE score update through the day, on your own computer. Tell us you want it and we'll let you know when it's out.</p>
+    <div class="ld-feats">
+      <div><span data-icon="zap" data-size="17"></span><b>Live net worth</b><small>ISA and Invest together, after tax</small></div>
+      <div><span data-icon="chart-line" data-size="17"></span><b>Your pot over time</b><small>What you paid in against what it's worth</small></div>
+      <div><span data-icon="flame" data-size="17"></span><b>A live FIRE score</b><small>It moves with the market</small></div>
+      <div><span data-icon="earth" data-size="17"></span><b>Where you could retire</b><small>Updated as your pot grows</small></div>
+    </div>
+    <div class="ld-how">
+      <div class="cd-k"><span data-icon="key-round" data-size="15"></span>How connecting will work</div>
+      <ol>
+        <li><b>In Trading 212</b><span>Settings → API (Beta) → Generate API key. One key per account (ISA, Invest).</span></li>
+        <li><b>Tick read-only permissions</b><span>Account data, Portfolio and the three History ones. Leave “Orders – Execute” off, so the key can't trade or withdraw.</span></li>
+        <li><b>Paste the key and secret</b><span>Your tracker fills in within seconds and keeps itself up to date.</span></li>
+      </ol>
+      <p class="ld-priv"><span data-icon="lock" data-size="14"></span>Read-only by design. Your key stays on your computer and is never sent anywhere except Trading 212.</p>
+    </div>
+    <div class="ld-f"><a class="btn" id="lGo" href="https://github.com/alirghase/when-can-i-fire/issues/new?title=Live%20tracker%3A%20count%20me%20in&body=I%27d%20use%20the%20live%20tracker%20app.%20Broker%3A%20" rel="noopener" target="_blank"><span data-icon="bell" data-size="16"></span>I want this</a><button type="button" class="btn ghost" id="lLater">Not now</button></div>
+    <p class="ld-msg" id="lMsg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/share-icons.js"></script>
+<script src="calc.js"></script>
+<script src="data/map.js"></script>
+<script src="data/cost-of-living.js"></script>
+<script src="data/fx.js"></script>
+<script src="data/hubs.js"></script>
+<script src="data/extras.js"></script>
+<script src="data/swr-returns.js"></script>
+<script src="data/cities.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
