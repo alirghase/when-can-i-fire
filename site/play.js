@@ -31,7 +31,15 @@
   };
   const stored = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })();
   const S = Object.assign({}, DEF, stored || {}, fromHash());
-  if (!HH[S.hh]) S.hh = 'single';
+  // anything from a link or an old browser memory is checked: a known household and country, a rate the slider allows
+  // (3 to 4%), and amounts that are numbers of zero or more. Run on load and whenever the link changes.
+  const clean = () => {
+    if (!HH[S.hh]) S.hh = 'single';
+    if (!col.rows.some(r => r.code === S.home)) S.home = 'GB';
+    S.rate = Math.round(Math.min(4, Math.max(3, +S.rate || 4)) * 10) / 10;
+    S.pot = Math.max(0, +S.pot || 0); S.monthly = Math.max(0, +S.monthly || 0);
+  };
+  clean();
   // first visit: guess home from the browser's language region (en-US -> US), and the currency from home
   const CUR = { GBP: ['£', 'en-GB'], USD: ['$', 'en-US'], EUR: ['€', 'en-IE'] };
   const EURO = new Set(['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES', 'BG']);
@@ -41,7 +49,6 @@
     if (reg) S.home = reg;
   }
   if (!CUR[S.cur]) S.cur = curFor(S.home);
-  S.rate = Math.min(4, Math.max(3, +S.rate || 4));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
 
   // amounts are kept in pounds inside; shown (and typed) in the chosen currency at the ECB rate
@@ -55,6 +62,8 @@
   const theName = (code, name) => code === 'GB' ? 'the UK' : code === 'US' ? 'the US' : code === 'AE' ? 'the UAE' : code === 'NL' ? 'the Netherlands' : name;
   const pct = n => { const v = n * 100; if (!(v > 0)) return '0%'; if (v < 0.1) return '<0.1%'; if (v >= 99 && v < 100) return '99%'; return (v >= 10 ? v.toFixed(0) : v.toFixed(1)) + '%'; };
   const trim = n => (+(+n).toFixed(2)).toString();
+  // a success rate, rounded down to 0.1% so 99.7% never shows as 100% (the same rule as calc.js and the "Why 4%?" screen)
+  const swrPct = s => (s >= 1 ? 100 : Math.floor(s * 1000) / 10) + '%';
   function parseMoney(v) {
     const s = String(v == null ? '' : v).trim().toLowerCase().replace(/[£$€,\s]/g, '');
     if (!s) return null;
@@ -82,6 +91,8 @@
     return { code, key, city: c, mode, country: name, monthly, annual, coverage: pot * rate / annual, isCity: true };
   }
   const placeLabel = p => p.isCity ? p.country + (p.mode === 'expat' ? ' (expat)' : '') : short(p.code);
+  // the split-flap board and the boarding pass only have plain letters: "Reykjavík" becomes "Reykjavik", not "Reykjavk"
+  const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
   // ---------- map ----------
   const feat = topojson.feature(world.topology, world.topology.objects.countries).features.filter(f => f.id !== '010');
@@ -200,7 +211,7 @@
       flapSet(r.children[0], p.dep, 4, i * 30);
       r.querySelector('.b-flag').textContent = flag(p.code);
       const cb = r.querySelector('.b-cmp'), on = (S.cmp || []).includes(p.key); cb.innerHTML = I(on ? 'check' : 'plus', 14); cb.setAttribute('aria-pressed', on); cb.setAttribute('aria-label', (on ? 'Remove ' : 'Compare ') + p.country); cb.title = on ? 'In comparison' : 'Compare';
-      flapSet(r.querySelector('.b-city'), p.country.replace(/[^A-Za-z .-]/g, ''), narrow ? 10 : 16, i * 30);
+      flapSet(r.querySelector('.b-city'), plain(p.country).replace(/[^A-Za-z .-]/g, ''), narrow ? 10 : 16, i * 30);
       r.children[2].textContent = money(p.monthly);
       r.children[3].textContent = lastsText(p.lasts);
       flapSet(r.children[4], STATUS[p.st][0], narrow ? 0 : 10, i * 30 + 120);
@@ -208,7 +219,7 @@
     $('bMore').textContent = rows.length > boardShown ? `Show more (${rows.length - boardShown} to go)` : rows.length > 10 ? 'Show fewer' : '';
     $('bMore').hidden = rows.length <= 10;
   }
-  $('bMore').onclick = () => { boardShown = boardShown >= 200 || $('bMore').textContent === 'Show fewer' ? 10 : boardShown + 15; render(); };
+  $('bMore').onclick = () => { boardShown = $('bMore').textContent === 'Show fewer' ? 10 : boardShown + 15; render(); };
   $('bMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.board = b.dataset.v; boardShown = 10; save(); render(); });
   const tickClock = () => { const d = new Date(); $('bClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   tickClock(); setInterval(tickClock, 15000);
@@ -336,6 +347,7 @@
 
   function render() {
     const life = (LIFE[S.life] || LIFE.regular)[0], h = { type: S.hh, lifestyle: life, rate: S.rate / 100 }, pot = Math.max(0, S.pot || 0);
+    if (+$('rate').value !== S.rate) $('rate').value = S.rate; // the "Why 4%?" slider and shared links change the rate too
     fillRange($('rate'));
     segSet($('hh'), S.hh);
     $('rateOut').textContent = trim(S.rate) + '%';
@@ -381,7 +393,7 @@
       : yt.status === 'on-track' ? `<span class="tile sm t-blue">${I('calendar', 15)}</span><span>Adding ${money(S.monthly || 0)} a month: <b>${esc(yt.label)}</b>, around <b>${yr}</b></span>`
       : `<span class="tile sm t-orange">${I('hourglass', 15)}</span><span>${(S.monthly || 0) > 0 ? 'More than 100 years at this pace.' : 'Add a monthly amount to see when.'}</span>`;
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
-    $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${Math.round(sw.success * 100)}%</b> of US history since 1871` : '';
+    $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';
 
     // FIRE score (at home: the honest "never have to work again where I live")
     const homeNum = Calc.number({ spend: home.annual, rate: h.rate }), score = Math.round(100 * (Calc.progress(pot, homeNum) || 0));
@@ -556,13 +568,16 @@
       $('cCities').querySelectorAll('.cy-t[data-k]').forEach(b => b.onclick = () => { S.place = S.place === b.dataset.k ? null : b.dataset.k; save(); render(); });
       const sel = $('cCities').querySelector('[role=tab][aria-selected=true]'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else $('cCities').innerHTML = `<div class="cd-k">${I('map-pin', 15)}Cities</div><p class="cd-note">No city-level prices for ${esc(p.country)} yet: the monthly cost above is the country average.</p>`;
-    // compared with home
-    const pr = X.prices && X.prices.countries && X.prices.countries[code], home = cur.home;
+    // compared with your home country. The price levels are stored relative to the UK (UK = 1), so any home works as a ratio.
+    const PC = (X.prices && X.prices.countries) || {}, pr = PC[code], home = cur.home, ph = home ? PC[home.code] : null;
     const bars = [];
-    if (pr && pr.vs_home != null && code !== 'GB') bars.push(['Everyday prices', pr.vs_home]);
-    if (pr && pr.eu && code !== 'GB') { const H = (X.prices.countries.GB || {}).eu || null; if (pr.eu.food && H && H.food) bars.push(['Food', pr.eu.food / H.food]); if (pr.eu.housing && H && H.housing) bars.push(['Housing', pr.eu.housing / H.housing]); if (pr.eu.restaurants_hotels && H && H.restaurants_hotels) bars.push(['Eating out', pr.eu.restaurants_hotels / H.restaurants_hotels]); }
-    if (!bars.length && home && home.code !== code) bars.push(['Living costs', p.monthly / home.monthly]);
-    $('cCompare').innerHTML = bars.length && !(home && home.code === code) ? `<div class="cd-k">${I('scale', 15)}Compared with the UK</div><div class="cd-cmp">${bars.map(([w, r]) => `<div class="cd-c"><span>${w}</span><span class="cd-cbar"><i class="${r <= 1 ? 'lo' : 'hi'}" style="width:${Math.min(100, r * 50)}%"></i><em></em></span><b class="num ${r <= 1 ? 'lo' : 'hi'}">${r <= 1 ? Math.round((1 - r) * 100) + '% cheaper' : Math.round((r - 1) * 100) + '% dearer'}</b></div>`).join('')}</div>` : '';
+    if (home && home.code !== code) {
+      if (pr && pr.vs_home > 0 && ph && ph.vs_home > 0) bars.push(['Everyday prices', pr.vs_home / ph.vs_home]);
+      const E = pr && pr.eu, H = ph && ph.eu;
+      if (E && H) [['food', 'Food'], ['housing', 'Housing'], ['restaurants_hotels', 'Eating out']].forEach(([k, w]) => { if (E[k] && H[k]) bars.push([w, E[k] / H[k]]); });
+      if (!bars.length && home.monthly > 0) bars.push(['Living costs', p.monthly / home.monthly]);
+    }
+    $('cCompare').innerHTML = bars.length ? `<div class="cd-k">${I('scale', 15)}Compared with ${esc(theName(home.code, home.country))}</div><div class="cd-cmp">${bars.map(([w, r]) => `<div class="cd-c"><span>${w}</span><span class="cd-cbar"><i class="${r <= 1 ? 'lo' : 'hi'}" style="width:${Math.min(100, r * 50)}%"></i><em></em></span><b class="num ${r <= 1 ? 'lo' : 'hi'}">${r <= 1 ? Math.round((1 - r) * 100) + '% cheaper' : Math.round((r - 1) * 100) + '% dearer'}</b></div>`).join('')}</div>` : '';
     // facts
     const facts = [], nv = X.nomad && X.nomad.countries && X.nomad.countries[code], tx = X.tax && X.tax.countries && X.tax.countries[code], sf = X.safety && X.safety.countries && X.safety.countries[code];
     if (nv && nv[0]) facts.push(['violet', 'briefcase-business', nv[0].visa, nv[0].min_income_text || (nv[0].duration_months ? nv[0].duration_months + ' months' : '')]);
@@ -672,7 +687,7 @@
   $('numFor').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.place = b.dataset.c === S.home ? null : b.dataset.c; save(); render(); });
   $('whereChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; openCountry(b.dataset.c); });
   addEventListener('scroll', () => { $('tip').style.display = 'none'; }, { passive: true });
-  addEventListener('hashchange', () => { Object.assign(S, fromHash()); showPot(); render(); });
+  addEventListener('hashchange', () => { Object.assign(S, fromHash()); clean(); homeSel.value = S.home; showPot(); showMon(); render(); });
 
   // ---------- share cards: four story-sized images (1080 x 1920), never with an amount on them ----------
   const CW = 1080, CH = 1920, EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
@@ -716,7 +731,7 @@
   function cardPass(ctx) {
     const rows = boardRows(cur.by, cur.pot, cur.h.rate, boardMode());
     const pick = (S.place && S.place.includes('|') && rows.find(r => r.key === S.place)) || rows.find(r => r.st !== 'now') || rows[0];
-    const homeCap = CITY.find(c => c.code === S.home && c.capital), from = (homeCap ? homeCap.city : short(S.home)).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+    const homeCap = CITY.find(c => c.code === S.home && c.capital), from = plain(homeCap ? homeCap.city : short(S.home)).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
     cardBase(ctx, 'rgba(255,200,61,0.18)');
     flapDraw(ctx, 'BOARDING PASS', CW / 2, 280, 62, '#ffc83d', 'center');
     const x = 90, y = 440, w = CW - 180, h = 1060;
@@ -724,7 +739,7 @@
     ctx.fillStyle = '#050507'; ctx.beginPath(); ctx.arc(x, y + 700, 44, 0, Math.PI * 2); ctx.arc(x + w, y + 700, 44, 0, Math.PI * 2); ctx.fill();
     ctx.setLineDash([16, 14]); ctx.strokeStyle = 'rgba(5,5,7,0.25)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 60, y + 700); ctx.lineTo(x + w - 60, y + 700); ctx.stroke(); ctx.setLineDash([]);
     if (!pick) return;
-    const to = pick.country.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+    const to = plain(pick.country).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
     ctx.textAlign = 'left'; ctx.fillStyle = '#0b0c10'; ctx.font = '800 130px Unbounded'; ctx.fillText(from, x + 60, y + 220);
     ctx.textAlign = 'right'; ctx.fillText(to, x + w - 60, y + 220);
     ctx.fillStyle = 'rgba(11,12,16,0.55)'; ctx.font = '500 40px "Space Grotesk"'; ctx.textAlign = 'left'; ctx.fillText(homeCap ? homeCap.city : short(S.home), x + 64, y + 300);
@@ -854,7 +869,7 @@
       ['violet', 'flag', 'Where 4% comes from', 'William Bengen (1994) and the Trinity study (1998) tested real US retirements and found 4% lasted 30 years in nearly all of them.'],
       ['red', 'triangle-alert', worst.died != null ? `Worst start: ${worst.year}` : `Toughest start: ${worst.year}`, worst.died != null ? `Retiring then, the money ran out after ${Math.floor(worst.died)} years. Bad early years hurt most, because you sell low to live.` : `Even the hardest start year ended with ${money(pot * worst.end)} left after ${WY} years.`],
       ['orange', 'globe', 'US history was kind', 'The US was one of the best markets of the last 150 years. Across 17 countries, 4% would always have lasted in only 4 (Pfau, 2010).'],
-      ['green', 'shield', 'Safer moves', `Take a little less, or spend less after a bad year. At 3.5%, ${sw35 ? Math.floor(sw35.success * 1000) / 10 : 99.7}% of 40-year US retirements lasted${sw && rate !== 0.035 ? ` (vs ${Math.floor(sw.success * 1000) / 10}% at ${trim(S.rate)}%, counting every month as a start)` : ''}.`]];
+      ['green', 'shield', 'Safer moves', `Take a little less, or spend less after a bad year. At 3.5%, ${sw35 ? swrPct(sw35.success) : '99.7%'} of 40-year US retirements lasted${sw && rate !== 0.035 ? ` (vs ${swrPct(sw.success)} at ${trim(S.rate)}%, counting every month as a start)` : ''}.`]];
     $('wFacts').innerHTML = facts.map(([hue, ic, a, b]) => `<div class="cd-fact t-${hue}"><span class="tile sm t-${hue}">${I(ic, 15)}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('');
   }
   const openWhy = () => { if (!RET) return; if (!$('wdlg').open) $('wdlg').showModal(); drawWhy(); };

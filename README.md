@@ -10,7 +10,7 @@ No sign-up, no cookies, no tracking. The page makes no network requests: everyth
 
 ## What it shows
 
-- **Departures board:** 240 cities, with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
+- **Departures board:** 229 cities (88 priced like a local, 168 expat-style), with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
 - **Your number and FIRE score:** the pot you need (yearly costs ÷ the rate you take out) and how much of it you have.
 - **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, and £, $ or €.
 - **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
