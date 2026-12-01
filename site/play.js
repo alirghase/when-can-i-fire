@@ -492,6 +492,9 @@
   const SRC = { wherenext: 'WhereNext estimate', worldbank: 'World Bank prices', eurostat: 'Eurostat prices', cities: 'Local rent and bills', income: 'Estimated from income' };
   const AGREE = { close: ['Sources agree', 'ok'], rough: ['Roughly agree', 'mid'], wide: ['Sources differ', 'far'] };
   function costBlock(p) {
+    // the UK is the baseline every other country is priced against, so its "sources" are one figure, not four that agree
+    if (p.code === 'GB') return `<div class="cd-k">${I('layers', 15)}Monthly cost: the baseline</div>
+      <p class="cd-note">Every other country is priced against the UK. This figure is WhereNext's, from World Bank price levels. Checked against the ONS: a one-person household spent ${money(1937)} a month in April 2024 to March 2025 (all homes, owners included), and renting a one-bedroom (${money(1145)} a month in October 2026) puts a renter nearer ${money(2700)}.</p>`;
     const est = p.est || {}, keys = Object.keys(SRC).filter(k => est[k] > 0);
     if (!keys.length || !(p.monthly_usd > 0)) return '';
     const k = p.monthly / p.monthly_usd, g = v => v * k; // USD a month -> pounds a month for this household
