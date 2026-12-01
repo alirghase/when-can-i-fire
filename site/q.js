@@ -23,7 +23,7 @@
 
   box.innerHTML = `<div class="q-in">
       <div class="q-row">${seg('qCur', 'Currency', Object.keys(CUR).map(c => [c, CUR[c][0]]), S.cur)}${seg('qHh', 'Household', Object.keys(HH).map(h => [h, HH[h][0]]), S.hh)}</div>
-      <div class="q-row"><div><label class="lab" for="qPot">Invested so far</label><div class="money"><span class="cur-sym" aria-hidden="true"></span><input id="qPot" inputmode="decimal" autocomplete="off" spellcheck="false"></div></div>
+      <div class="q-row"><div><label class="lab" for="qPot">Investment value</label><div class="money"><span class="cur-sym" aria-hidden="true"></span><input id="qPot" inputmode="decimal" autocomplete="off" spellcheck="false"></div></div>
         <div><label class="lab" for="qMon">Adding each month</label><div class="money"><span class="cur-sym" aria-hidden="true"></span><input id="qMon" inputmode="decimal" autocomplete="off"></div></div></div>
     </div>
     <div class="q-out" id="qOut" aria-live="polite"></div>`;
