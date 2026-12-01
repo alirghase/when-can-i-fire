@@ -739,3 +739,18 @@ a.btn{text-decoration:none}
 }
 /* "Why 4%?" on the smallest phones: the three-part sum stacks instead of squeezing past the edge */
 @media (max-width:340px){.w-eq{grid-template-columns:1fr}.w-op{text-align:center;line-height:1}}
+
+/* ---------- Subtraction pass (Dec 2026): same look, less noise. Only removes or quietens; nothing new. ---------- */
+/* small icons that decorate without meaning anything: input labels, household buttons, map legend */
+.ask-in .lab>span[data-icon]{display:none}
+#hh button svg{display:none}
+.legend .sw{width:12px;height:12px;border-radius:50%;box-shadow:none}
+.legend .sw .ico,.legend .sw svg{display:none}
+/* the board repeated the answer card and explained its own columns; the clock marked nothing */
+.board .b-sub,.board .b-how,.b-clock{display:none}
+.board .b-top{margin-bottom:12px}
+/* one quiet primary button instead of a glowing gradient */
+.btn{background:#f4f1e6;color:#0b0c10;box-shadow:none}
+.btn:hover{background:#fff;box-shadow:none;filter:none}
+/* phones: the brand gets the room; privacy is said in the footer */
+@media (max-width:560px){.bar-r .chip{display:none}}

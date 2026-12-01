@@ -72,7 +72,7 @@
   }
   const fillRange = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
 
-  // ---------- the FIRE score: how much of your number you have, out of 100, with a level name ----------
+  // ---------- level names for a score out of 100 (no longer shown; the page and cards use "% of your number") ----------
   const LEVELS = [[0, 'Fresh start', 'sprout'], [5, 'Warming up', 'flame'], [15, 'Building', 'leaf'], [30, 'Momentum', 'rocket'],
     [50, 'Halfway hero', 'mountain'], [75, 'Almost FIRE', 'sun'], [100, 'FIRE', 'tree-palm']];
   const levelOf = s => LEVELS.reduce((a, l) => s >= l[0] ? l : a, LEVELS[0]);
@@ -391,6 +391,7 @@
     const yr = yt.status === 'on-track' ? new Date().getFullYear() + Math.ceil(yt.months / 12) : null;
     // the answer in one line, for the place you picked (home unless you chose another)
     const inWhere = at.isCity ? at.country : theName(at.code, at.country);
+    Object.assign(cur, { prog, yt, yr, inWhere }); // the share cards use the same answer as the page
     $('ansBig').innerHTML = yt.status === 'reached' ? `You could stop working <span class="yr">now</span> in ${esc(inWhere)}.`
       : yt.status === 'on-track' ? `Work becomes optional around <span class="yr">${yr}</span> in ${esc(inWhere)}.`
       : (S.monthly || 0) > 0 ? `At this pace, work stays a must in ${esc(inWhere)} for 100+ years.`
@@ -404,9 +405,6 @@
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';
 
-    // the FIRE score (how much of your number you have at home, out of 100) now lives only on the share cards
-    const homeNum = Calc.number({ spend: home.annual, rate: h.rate }), score = Math.round(100 * (Calc.progress(pot, homeNum) || 0));
-    lastScore = score;
     const freeNow = places.filter(p => p.coverage >= 1);
 
     const cols = [0, 1, 2, 3, 4].map(i => css('--ramp' + i)), nod = css('--nodata');
@@ -712,16 +710,25 @@
     });
   }
   function textC(ctx, t, y, font, color, x) { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, x == null ? CW / 2 : x, y); }
-  function cardScore(ctx) {
-    const score = lastScore || 0, lv = levelOf(score), c = colAt(score);
-    cardBase(ctx, `hsla(${hueAt(score)},100%,55%,0.22)`);
-    flapDraw(ctx, 'MY FIRE SCORE', CW / 2, 300, 62, '#f4f1e6', 'center', 'FIRE');
-    ctx.lineCap = 'round'; ctx.lineWidth = 56; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.arc(CW / 2, 900, 320, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(CW / 2, 900, 320, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, score / 100)); ctx.stroke(); ctx.shadowBlur = 0;
-    textC(ctx, String(score), 990, '800 270px Unbounded', '#ffffff');
-    textC(ctx, 'out of 100', 1080, '500 46px "Space Grotesk"', 'rgba(255,255,255,0.55)');
-    textC(ctx, lv[1], 1420, '800 92px Unbounded', c);
-    textC(ctx, score >= 100 ? 'My money could pay my way for good.' : `I'm ${score}% of the way to never having to work.`, 1530, '500 44px "Space Grotesk"', 'rgba(255,255,255,0.75)');
+  // text that shrinks until it fits the card (long place names)
+  function textFit(ctx, t, y, weight, size, family, color, maxW) {
+    let s = size; ctx.font = `${weight} ${s}px ${family}`;
+    while (s > 30 && ctx.measureText(t).width > maxW) { s -= 4; ctx.font = `${weight} ${s}px ${family}`; }
+    textC(ctx, t, y, ctx.font, color);
+  }
+  // card 1, the page's answer: the year work becomes optional where you picked, and how much of your number you have
+  // (the ring). Never an amount.
+  function cardWhen(ctx) {
+    const k = Math.min(1, Math.max(0, (cur && cur.prog) || 0)), c = colAt(k * 100), yt = cur && cur.yt;
+    const now = yt && yt.status === 'reached', yr = cur && cur.yr, where = (cur && cur.inWhere) || 'the UK';
+    cardBase(ctx, `hsla(${hueAt(k * 100)},100%,55%,0.22)`);
+    flapDraw(ctx, 'WORK OPTIONAL', CW / 2, 300, 62, '#f4f1e6', 'center');
+    ctx.lineCap = 'round'; ctx.lineWidth = 56; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, 0, Math.PI * 2); ctx.stroke();
+    if (k > 0) { ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); ctx.shadowBlur = 0; }
+    textC(ctx, now ? 'NOW' : yr ? 'around' : 'at this pace', now ? 930 : 760, now ? '800 180px Unbounded' : '500 46px "Space Grotesk"', now ? '#2dffc4' : 'rgba(255,255,255,0.55)');
+    if (!now) textC(ctx, yr ? String(yr) : '100+ yrs', 950, `800 ${yr ? 230 : 150}px Unbounded`, '#ffffff');
+    textFit(ctx, 'in ' + where, 1360, 800, 84, 'Unbounded', '#38f0ff', CW - 160);
+    textC(ctx, now ? 'My money could pay my way there for good.' : `I have ${pct(k)} of my number.`, 1480, '500 46px "Space Grotesk"', 'rgba(255,255,255,0.75)');
   }
   function cardPass(ctx) {
     const rows = boardRows(cur.by, cur.pot, cur.h.rate, boardMode());
@@ -780,12 +787,12 @@
       rr(ctx, 110, y + 50, Math.max(26, (CW - 220) * l.yrs / max), 26, 13); const g = ctx.createLinearGradient(110, 0, CW - 110, 0); g.addColorStop(0, '#2dffc4'); g.addColorStop(1, '#38f0ff'); ctx.fillStyle = g; ctx.fill(); });
     textC(ctx, 'If I stopped today and spent it all.', 1640, '500 44px "Space Grotesk"', 'rgba(255,255,255,0.75)');
   }
-  const CARDS = [['score', cardScore], ['pass', cardPass], ['where', cardWhere], ['time', cardTime]];
+  const CARDS = [['when', cardWhen], ['pass', cardPass], ['where', cardWhere], ['time', cardTime]];
   let cardCanvases = [];
   async function buildCards() {
     try { await Promise.all(['800 100px Unbounded', '700 100px Unbounded', '700 40px "B612 Mono"', '500 40px "Space Grotesk"', '700 40px "Space Grotesk"'].map(f => document.fonts.load(f))); } catch (e) { /* fall back */ }
     cardCanvases = CARDS.map(([id, draw]) => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; c.dataset.id = id; draw(c.getContext('2d')); return c; });
-    $('sCards').replaceChildren(...cardCanvases.map((c, i) => { const f = document.createElement('figure'); f.className = 's-card'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', ['FIRE score', 'Boarding pass', 'Where I could stop', 'Time my pot buys'][i] + ' card'); f.appendChild(c); return f; }));
+    $('sCards').replaceChildren(...cardCanvases.map((c, i) => { const f = document.createElement('figure'); f.className = 's-card'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', ['When work is optional', 'Boarding pass', 'Where I could stop', 'Time my pot buys'][i] + ' card'); f.appendChild(c); return f; }));
   }
   const blobOf = c => new Promise(res => c.toBlob(res, 'image/png'));
   $('shareBtn').onclick = async () => { $('sMsg').textContent = ''; if (!$('sdlg').open) $('sdlg').showModal(); await buildCards(); };
@@ -796,7 +803,8 @@
     $('sMsg').textContent = 'Saved four images.';
   };
   $('sShare').onclick = async () => {
-    const url = location.href.split('#')[0] + '#' + hashOf(true), text = `My FIRE score is ${lastScore || 0}/100. When can you FIRE?`;
+    const url = location.href.split('#')[0] + '#' + hashOf(true), text = cur && cur.yt && cur.yt.status === 'reached' ? `My money could pay my way in ${cur.inWhere} for good. When can you FIRE?`
+      : cur && cur.yr ? `Work becomes optional for me around ${cur.yr}. When can you FIRE?` : 'When can you FIRE?';
     try {
       const files = await Promise.all(cardCanvases.map(async c => new File([await blobOf(c)], `when-can-i-fire-${c.dataset.id}.png`, { type: 'image/png' })));
       if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, text, url }); return; }

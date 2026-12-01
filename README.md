@@ -16,7 +16,7 @@ No sign-up, no cookies, no tracking. The page makes no network requests: everyth
 - **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
 - **Why 4%?:** every 40-year US retirement since 1871 at your rate.
 - **A month in a city:** what your pot pays for in rent, bills and the rest.
-- **Share cards:** four images for your story, including your FIRE score out of 100, without your amount on them.
+- **Share cards:** four images for your story (when work becomes optional, a boarding pass, where you could stop, and the time your pot buys), never with your amount on them.
 - **More detail,** closed until you open it: how long your pot already lasts, how you compare with UK households your age, other ways to get there, why 4%, and how it's worked out.
 
 ## Where the numbers come from
