@@ -80,6 +80,16 @@
   // ---------- cities: living like a local, or expat-style; a city can be "your number" (key "TH|Bangkok|local") ----------
   const CITY = ((window.FREEDOM_CITIES && window.FREEDOM_CITIES.rows) || []).filter(c => !HIDDEN.has(c.code));
   const citiesOf = code => CITY.filter(c => c.code === code);
+  // ---------- where living is sensible (the same rule as the live tracker) ----------
+  // Left out of every suggestion (the boards, "sooner elsewhere", quick picks, share cards, unlock toasts): countries the UK
+  // Foreign Office advises against all (or all but essential) travel to as a whole, and cities the UN rates D or E for hardship.
+  // A country with no named city also counts as unsafe when one of its rated cities is E. The map still shows the data.
+  const LIV = (window.FREEDOM_EXTRAS || {}).livable || {};
+  const AVOID = new Set(Object.entries((LIV.fcdo || {}).countries || {})
+    .filter(([, v]) => (v || []).some(s => s === 'avoid_all_travel_to_whole_country' || s === 'avoid_all_but_essential_travel_to_whole_country')).map(([k]) => k));
+  const HARD = (LIV.icsc || {}).cities || {};
+  const HARD_E = new Set(Object.entries(HARD).filter(([, r]) => r === 'E').map(([k]) => k.split('|')[0]));
+  const sensible = (code, city) => !AVOID.has(code) && (city ? !/^[DE]$/.test(HARD[code + '|' + city] || '') : !HARD_E.has(code));
   const cityKey = (c, mode) => `${c.code}|${c.city}|${mode}`;
   function placeOf(key, by, pot, rate) {
     if (!key) return null;
@@ -179,13 +189,16 @@
     return { yrs, st, dep: yrs === 0 ? 'NOW' : yrs < Infinity ? String(YEAR + Math.ceil(yrs)) : '----', lasts: pot / p.annual };
   }
   function boardRows(by, pot, rate, mode) {
-    return CITY.filter(c => by[c.code] && (mode === 'expat' ? c.expat_usd : c.local_usd))
+    return CITY.filter(c => by[c.code] && (mode === 'expat' ? c.expat_usd : c.local_usd) && sensible(c.code, c.city))
       .map(c => placeOf(cityKey(c, mode), by, pot, rate)).filter(Boolean)
       .map(p => Object.assign(p, journey(p, pot, rate)))
       .sort((a, b) => a.yrs - b.yrs || a.monthly - b.monthly);
   }
   function drawBoard(by, pot, h) {
-    const mode = boardMode(), rows = boardRows(by, pot, h.rate, mode), now = rows.filter(r => r.st === 'now').length;
+    // one city per country (its soonest, then cheapest): the board reads as a spread of places, not one region's cities.
+    // The other cities are a tap away on the country screen.
+    const mode = boardMode(), rows = boardRows(by, pot, h.rate, mode).filter((r, i, a) => a.findIndex(q => q.code === r.code) === i), now = rows.filter(r => r.st === 'now').length;
+    const homeP = by[S.home], homeYrs = homeP ? journey(homeP, pot, h.rate).yrs : Infinity;
     $('bMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === mode));
     const first = rows.find(r => r.st !== 'now' && r.st !== 'never'), who = HH[S.hh], addTxt = S.monthly > 0 ? `adding ${money(S.monthly)} a month` : 'adding nothing more';
     const life = mode === 'expat' ? 'an expat-style life' : S.spend > 0 ? 'your own spending, at local prices,' : `life like a local for ${who}`;
@@ -196,7 +209,7 @@
     const box = $('bRows'), shown = rows.slice(0, boardShown);
     while (box.children.length < shown.length) {
       const r = document.createElement('div'); r.className = 'b-row'; r.setAttribute('role', 'row'); r.tabIndex = 0;
-      r.innerHTML = '<span class="b-dep flaps" role="cell"></span><span class="b-dest" role="cell"><span class="b-flag"></span><span class="flaps b-city"></span><button type="button" class="b-cmp"></button></span><span class="b-pm" role="cell"></span><span class="b-lasts" role="cell"></span><span class="b-st flaps" role="cell"></span>';
+      r.innerHTML = '<span class="b-dep flaps" role="cell"></span><span class="b-dest" role="cell"><span class="b-flag"></span><span class="b-nm"><span class="b-city"></span><small class="b-why"></small></span><button type="button" class="b-cmp"></button></span><span class="b-pm" role="cell"></span><span class="b-lasts" role="cell"></span><span class="b-st flaps" role="cell"></span>';
       r.onclick = () => { if (r._p) openCountry(r._p.code, null, r._p.city.city); };
       r.querySelector('.b-cmp').onclick = e => { e.stopPropagation(); if (r._p) toggleCompare(r._p.key); };
       r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.onclick(); } };
@@ -211,7 +224,15 @@
       flapSet(r.children[0], p.dep, 4, i * 30);
       r.querySelector('.b-flag').textContent = flag(p.code);
       const cb = r.querySelector('.b-cmp'), on = (S.cmp || []).includes(p.key); cb.innerHTML = I(on ? 'check' : 'plus', 14); cb.setAttribute('aria-pressed', on); cb.setAttribute('aria-label', (on ? 'Remove ' : 'Compare ') + p.country); cb.title = on ? 'In comparison' : 'Compare';
-      flapSet(r.querySelector('.b-city'), plain(p.country).replace(/[^A-Za-z .-]/g, ''), narrow ? 10 : 16, i * 30);
+      // tiles only for the letters there are, one group per word, so long names wrap between words instead of being cut
+      const cityEl = r.querySelector('.b-city'), words = plain(p.country).replace(/[^A-Za-z .-]/g, '').split(/\s+/).filter(Boolean);
+      while (cityEl.children.length < words.length) { const w = document.createElement('span'); w.className = 'flaps b-w'; cityEl.appendChild(w); }
+      while (cityEl.children.length > words.length) cityEl.lastChild.remove();
+      words.forEach((w, j) => flapSet(cityEl.children[j], w, 0, i * 30 + j * 60));
+      // the country, and how much sooner than where you live
+      const gain = isFinite(homeYrs) && p.yrs < homeYrs ? Math.ceil(homeYrs) - Math.ceil(p.yrs) : 0;
+      const note = p.code === S.home ? 'where you live' : p.st === 'now' ? 'you could stop now' : gain > 0 ? `${gain} ${gain === 1 ? 'yr' : 'yrs'} sooner` : '';
+      r.querySelector('.b-why').innerHTML = `<span>${esc(nameOf(p.code))}</span>${note ? `<span class="g"><i> · </i>${note}</span>` : ''}`; // on phones the note gets its own line
       r.children[2].textContent = money(p.monthly);
       r.children[3].textContent = lastsText(p.lasts);
       flapSet(r.children[4], STATUS[p.st][0], narrow ? 0 : 10, i * 30 + 120);
@@ -264,7 +285,7 @@
   function unlockCheck(places, pot) {
     const now = new Set(places.filter(p => p.coverage >= 1).map(p => p.code));
     if (coveredBefore && pot > (unlockCheck.pot || 0)) {
-      const fresh = places.filter(p => now.has(p.code) && !coveredBefore.has(p.code)).sort((a, b) => b.annual - a.annual);
+      const fresh = places.filter(p => now.has(p.code) && !coveredBefore.has(p.code) && sensible(p.code)).sort((a, b) => b.annual - a.annual);
       if (fresh.length) {
         toast(`${I('lock-open', 16)}<span><b>${fresh.length === 1 ? 'New country unlocked' : fresh.length + ' new countries unlocked'}</b>${fresh.slice(0, 3).map(p => flag(p.code) + ' ' + esc(p.country)).join(', ')}${fresh.length > 3 ? ' and more' : ''}</span>`);
         paths.filter(d => fresh.some(p => p.code === codeOf(d))).classed('unlock', false).each(function () { void this.getBBox(); }).classed('unlock', true);
@@ -370,7 +391,7 @@
       '';
     // quick picks: well-known places with city prices, each showing what a month there costs you
     const hubNames = (window.FREEDOM_HUBS || []).map(x => x.code + '|' + x.city);
-    const picks = CITY.filter(c => c.local_usd && by[c.code] && c.code !== home.code && hubNames.includes(c.code + '|' + c.city))
+    const picks = CITY.filter(c => c.local_usd && by[c.code] && c.code !== home.code && sensible(c.code, c.city) && hubNames.includes(c.code + '|' + c.city))
       .map(c => placeOf(cityKey(c, 'local'), by, pot, h.rate)).filter(p => p && p.key !== at.key)
       .sort((a, b) => hubNames.indexOf(a.code + '|' + a.country) - hubNames.indexOf(b.code + '|' + b.country))
       .filter((p, i, a) => a.findIndex(q => q.code === p.code) === i); // one per country
@@ -421,7 +442,7 @@
     paths.on('mousemove', tip).on('mouseleave', () => { $('tip').style.display = 'none'; })
       .on('click', (ev, d) => { const c = codeOf(d); if (by[c]) { $('tip').style.display = 'none'; openCountry(c, d); } });
 
-    $('srcLine').innerHTML = `Data: <a href="${esc(col.url)}" rel="noopener" target="_blank">${esc(col.source)}</a> (${esc(col.licence)}, ${esc(col.fetched)}), World Bank and Eurostat price levels (CC BY 4.0${col.blend && col.blend.prices_checked ? ', ' + esc(col.blend.prices_checked) : ''}), WhereNext city prices (CC BY 4.0), BEA metro price levels (public domain), UN ICSC staff price index (December 2025), ONS Wealth and Assets Survey (2020 to 2022); exchange rates from ${esc(fx.source)}; map from Natural Earth (public domain).`;
+    $('srcLine').innerHTML = `Data: <a href="${esc(col.url)}" rel="noopener" target="_blank">${esc(col.source)}</a> (${esc(col.licence)}, ${esc(col.fetched)}), World Bank and Eurostat price levels (CC BY 4.0${col.blend && col.blend.prices_checked ? ', ' + esc(col.blend.prices_checked) : ''}), WhereNext city prices (CC BY 4.0), BEA metro price levels (public domain), UN ICSC staff price index (December 2025), ONS Wealth and Assets Survey (2020 to 2022); exchange rates from ${esc(fx.source)}; map from Natural Earth (public domain); places left out of suggestions: UK Foreign Office travel advice (Open Government Licence, ${esc((LIV.fcdo || {}).checked || '')}) and the UN ICSC hardship classification of cities.`;
     drawBoard(by, pot, h); drawCompare(by, pot, h); drawBank(by, pot, h, home, at); drawStand(pot); drawWays(pot, h, at, yt); unlockCheck(places, pot); drawMine(life);
     if (openCode) fillCountry();
     try { history.replaceState(null, '', '#' + hashOf()); } catch (e) { /* file:// */ }
@@ -583,6 +604,8 @@
     const facts = [], nv = X.nomad && X.nomad.countries && X.nomad.countries[code], tx = X.tax && X.tax.countries && X.tax.countries[code], sf = X.safety && X.safety.countries && X.safety.countries[code];
     if (nv && nv[0]) facts.push(['violet', 'briefcase-business', nv[0].visa, nv[0].min_income_text || (nv[0].duration_months ? nv[0].duration_months + ' months' : '')]);
     if (tx && TAXW[tx.foreign_gains]) facts.push([TAXW[tx.foreign_gains][0], 'landmark', TAXW[tx.foreign_gains][1], tx.summary || '']);
+    if (AVOID.has(code)) facts.unshift(['orange', 'triangle-alert', 'The UK advises against travel here', `UK Foreign Office travel advice, ${(LIV.fcdo || {}).checked || ''}. Left out of suggestions on this page.`]);
+    else if (!sensible(code)) facts.unshift(['orange', 'triangle-alert', 'Among the hardest places to live', 'UN hardship rating E for its rated city. Left out of suggestions on this page.']);
     if (sf && sf.stability) facts.push([sf.stability.value >= 60 ? 'green' : sf.stability.value >= 35 ? 'yellow' : 'orange', 'shield', `Stability ${Math.round(sf.stability.value)}/100`, sf.rule_of_law ? `Rule of law ${Math.round(sf.rule_of_law.value)}/100 (World Bank, ${sf.stability.year})` : '']);
     $('cFacts').innerHTML = facts.length ? `<div class="cd-k">${I('info', 15)}Good to know</div><div class="cd-facts">${facts.map(([hue, ic, a, b]) => `<div class="cd-fact t-${hue}"><span class="tile sm t-${hue}">${I(ic, 15)}</span><div><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div></div>`).join('')}</div>` : '';
     const isNum = (S.place || S.home) === code;
@@ -761,7 +784,7 @@
   }
   function cardWhere(ctx) {
     const rows = boardRows(cur.by, cur.pot, cur.h.rate, 'local'), now = rows.filter(r => r.st === 'now');
-    const countries = Object.values(cur.by).filter(p => p.coverage >= 1).length;
+    const countries = Object.values(cur.by).filter(p => p.coverage >= 1 && sensible(p.code)).length;
     cardBase(ctx, 'rgba(45,255,196,0.2)');
     flapDraw(ctx, countries ? 'I COULD STOP' : 'NEXT STOP', CW / 2, 300, 62, '#f4f1e6', 'center');
     if (countries) {

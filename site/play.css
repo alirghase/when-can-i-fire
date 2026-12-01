@@ -754,3 +754,16 @@ a.btn{text-decoration:none}
 .btn:hover{background:#fff;box-shadow:none;filter:none}
 /* phones: the brand gets the room; privacy is said in the footer */
 @media (max-width:560px){.bar-r .chip{display:none}}
+
+/* Departures board (Dec 2026): one city per country, the country and "yrs sooner" under the name, tiles only for the
+   letters there are (long names wrap between words), and quieter compare buttons */
+.b-nm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.b-city{display:flex;flex-wrap:wrap;gap:3px .45em}
+.b-why{font:500 12.5px/1.3 var(--font);letter-spacing:0;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-go .b-why{color:#2dffc4}
+.b-cmp{opacity:0;transition:opacity .15s}
+.b-row:hover .b-cmp,.b-row:focus-within .b-cmp,.b-cmp[aria-pressed=true]{opacity:1}
+@media (hover:none){.b-cmp{opacity:.55;border-color:transparent;background:none}.b-cmp[aria-pressed=true]{opacity:1;background:var(--amber);border-color:var(--amber)}}
+@media (prefers-reduced-motion:reduce){.b-cmp{transition:none}}
+.b-why i{font-style:normal}
+@media (max-width:560px){.b-why .g{display:block}.b-why i{display:none}}

@@ -1,0 +1,149 @@
+{
+ "about": "Two cross-checks on where living is sensible, used to leave cities out of 'What it pays for'. A city is left out when the UK Foreign Office (FCDO) advises against all travel, or all but essential travel, to its whole country, or when the UN rates the city D or E for hardship. A city rated C is kept with a note.",
+ "fcdo": {
+  "checked": "2026-11-29",
+  "note": "Snapshot of the countries the FCDO advises against all travel (or all but essential travel) to as a whole, read from GOV.UK on 29 November 2026. The server refreshes it daily (plugins/travel_advice.py).",
+  "source": {
+   "name": "UK Foreign, Commonwealth & Development Office travel advice",
+   "url": "https://www.gov.uk/foreign-travel-advice",
+   "licence": "Open Government Licence v3.0"
+  },
+  "countries": {
+   "AF": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "BF": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "BY": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "HT": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "IR": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "ML": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "NE": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "RU": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "SS": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "SY": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "YE": [
+    "avoid_all_travel_to_whole_country"
+   ],
+   "KP": [
+    "avoid_all_but_essential_travel_to_whole_country"
+   ],
+   "CU": [
+    "avoid_all_but_essential_travel_to_whole_country"
+   ]
+  }
+ },
+ "icsc": {
+  "effective": "2025-07-01",
+  "note": "UN hardship classification of duty stations: A (least hard) to E (hardest), from ratings of safety, health, local conditions, isolation, climate and housing. Cities not on the list (most of Europe, North America, Japan, Australia...) are headquarters-type stations with no hardship rating.",
+  "source": {
+   "name": "UN International Civil Service Commission, hardship classification (ICSC/CIRC/HC/36)",
+   "url": "https://icsc.un.org/Home/GetDataFile/8596",
+   "licence": "UN public document"
+  },
+  "cities": {
+   "AF|Kabul": "E",
+   "AO|Luanda": "B",
+   "BD|Dhaka": "C",
+   "BF|Ouagadougou": "D",
+   "BI|Bujumbura": "C",
+   "BJ|Cotonou": "B",
+   "BT|Thimphu": "C",
+   "CD|Kinshasa": "C",
+   "CF|Bangui": "D",
+   "CG|Brazzaville": "B",
+   "CI|Abidjan": "B",
+   "CM|Yaounde": "B",
+   "CO|Bogota": "A",
+   "CO|Medellin": "A",
+   "DJ|Djibouti": "C",
+   "DZ|Algiers": "A",
+   "EG|Cairo": "A",
+   "ER|Asmara": "D",
+   "ET|Addis Ababa": "B",
+   "FJ|Suva": "B",
+   "FM|Palikir": "C",
+   "GE|Tbilisi": "A",
+   "GH|Accra": "B",
+   "GM|Banjul": "B",
+   "GN|Conakry": "C",
+   "GQ|Malabo": "C",
+   "GT|Guatemala City": "A",
+   "GW|Bissau": "E",
+   "HN|Tegucigalpa": "B",
+   "HT|Port-au-Prince": "E",
+   "ID|Jakarta": "A",
+   "IN|New Delhi": "B",
+   "IQ|Baghdad": "E",
+   "IR|Tehran": "B",
+   "JO|Amman": "A",
+   "KE|Nairobi": "B",
+   "KG|Bishkek": "B",
+   "KH|Phnom Penh": "B",
+   "KI|Tarawa": "D",
+   "KM|Moroni": "D",
+   "LA|Vientiane": "B",
+   "LB|Beirut": "C",
+   "LK|Colombo": "C",
+   "LR|Monrovia": "C",
+   "LS|Maseru": "C",
+   "LY|Tripoli": "E",
+   "MG|Antananarivo": "B",
+   "ML|Bamako": "D",
+   "MM|Yangon": "D",
+   "MN|Ulaanbaatar": "B",
+   "MR|Nouakchott": "D",
+   "MV|Male": "B",
+   "MW|Lilongwe": "B",
+   "MX|Mexico City": "A",
+   "MZ|Maputo": "B",
+   "NE|Niamey": "E",
+   "NG|Abuja": "B",
+   "NP|Kathmandu": "B",
+   "PG|Port Moresby": "D",
+   "PH|Manila": "A",
+   "PK|Islamabad": "B",
+   "RS|Belgrade": "A",
+   "RW|Kigali": "A",
+   "SB|Honiara": "D",
+   "SD|Khartoum": "E",
+   "SL|Freetown": "C",
+   "SN|Dakar": "A",
+   "SR|Paramaribo": "B",
+   "SS|Juba": "E",
+   "ST|Sao Tome": "D",
+   "SY|Damascus": "E",
+   "TD|N'Djamena": "D",
+   "TG|Lome": "A",
+   "TJ|Dushanbe": "B",
+   "TL|Dili": "C",
+   "TN|Tunis": "A",
+   "TO|Nuku'alofa": "B",
+   "TR|Ankara": "A",
+   "TZ|Dar es Salaam": "B",
+   "UA|Kyiv": "D",
+   "UG|Kampala": "B",
+   "UZ|Tashkent": "B",
+   "VU|Port Vila": "B",
+   "WS|Apia": "B",
+   "ZM|Lusaka": "B"
+  }
+ }
+}

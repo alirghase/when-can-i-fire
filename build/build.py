@@ -84,6 +84,11 @@ for key, name in (("prices", "data-prices.json"), ("tax", "data-tax.json"), ("no
         extra[key] = {"countries": d["data"].get("countries", {}), "source": src if isinstance(src, str) else (src or {}).get("name"), "checked": d.get("checked")}
         if key == "tax":
             extra[key]["legend"] = d["data"].get("legend", {})
+# Where living is sensible: UK FCDO travel advice (Open Government Licence) and the UN ICSC hardship classification of cities,
+# a dated snapshot shared with the live tracker. Used to leave unsafe places out of suggestions; the map still shows them.
+liv = load("livability.json")
+if liv:
+    extra["livable"] = {"fcdo": liv["fcdo"], "icsc": liv["icsc"]}
 ci = load("city-price-index.json")
 if ci:
     extra["metros"] = {"countries": ci["countries"], "year": ci["year"], "source": ci["source"]["name"], "url": ci["source"]["url"], "licence": ci["source"]["licence"]}

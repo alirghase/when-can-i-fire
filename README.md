@@ -34,6 +34,7 @@ All sources are open, and each figure says where it came from on the page.
 | Withdrawal history | Robert Shiller's US market data, 1871 to 2023 | Public domain |
 | UK wealth by age | ONS Wealth and Assets Survey, 2020 to 2022 | Open Government Licence |
 | Map and city locations | Natural Earth | Public domain |
+| Places left out of suggestions | UK Foreign Office travel advice (countries the UK advises against all, or all but essential, travel to; snapshot 29 Nov 2026) and the UN ICSC hardship classification of cities (D and E) | Open Government Licence v3.0; quoted with attribution |
 
 ## Limits
 
