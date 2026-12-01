@@ -767,3 +767,5 @@ a.btn{text-decoration:none}
 @media (prefers-reduced-motion:reduce){.b-cmp{transition:none}}
 .b-why i{font-style:normal}
 @media (max-width:560px){.b-why .g{display:block}.b-why i{display:none}}
+/* the board's "Per month" header says whose costs they are */
+.b-head .b-pm small{display:block;margin-top:2px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink2);white-space:nowrap}

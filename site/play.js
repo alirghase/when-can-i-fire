@@ -200,6 +200,9 @@
     const mode = boardMode(), rows = boardRows(by, pot, h.rate, mode).filter((r, i, a) => a.findIndex(q => q.code === r.code) === i), now = rows.filter(r => r.st === 'now').length;
     const homeP = by[S.home], homeYrs = homeP ? journey(homeP, pot, h.rate).yrs : Infinity;
     $('bMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === mode));
+    // say whose costs these are: your own spending (at local prices) when you've entered it, otherwise the household you picked
+    const pmHead = document.querySelector('.b-head .b-pm');
+    if (pmHead) pmHead.innerHTML = `Per month<small>${S.spend > 0 ? 'your spending' : HH[S.hh]}</small>`;
     const first = rows.find(r => r.st !== 'now' && r.st !== 'never'), who = HH[S.hh], addTxt = S.monthly > 0 ? `adding ${money(S.monthly)} a month` : 'adding nothing more';
     const life = mode === 'expat' ? 'an expat-style life' : S.spend > 0 ? 'your own spending, at local prices,' : `life like a local for ${who}`;
     $('bSub').innerHTML = now
