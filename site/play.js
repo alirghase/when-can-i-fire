@@ -751,8 +751,13 @@
     flapDraw(ctx, 'WORK OPTIONAL', CW / 2, 300, 62, '#f4f1e6', 'center');
     ctx.lineCap = 'round'; ctx.lineWidth = 56; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, 0, Math.PI * 2); ctx.stroke();
     if (k > 0) { ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); ctx.shadowBlur = 0; }
-    textC(ctx, now ? 'NOW' : yr ? 'around' : 'at this pace', now ? 930 : 760, now ? '800 180px Unbounded' : '500 46px "Space Grotesk"', now ? '#2dffc4' : 'rgba(255,255,255,0.55)');
-    if (!now) textC(ctx, yr ? String(yr) : '100+ yrs', 950, `800 ${yr ? 230 : 150}px Unbounded`, '#ffffff');
+    // inside the ring, in the board's own language: a gold split-flap "DEPARTS", the year sized to sit inside the ring, and
+    // how far away it is (the ring's inside is about 530px wide)
+    flapDraw(ctx, 'DEPARTS', CW / 2, 745, 40, '#ffc83d', 'center');
+    const yrsAway = yt && yt.status === 'on-track' ? Math.ceil(yt.months / 12) : null;
+    if (now) textFit(ctx, 'NOW', 925, 800, 150, 'Unbounded', '#2dffc4', 480);
+    else textFit(ctx, yr ? String(yr) : '100+', 925, 800, 150, 'Unbounded', '#ffffff', 480);
+    textC(ctx, now ? 'from today' : yrsAway ? `in ${yrsAway} ${yrsAway === 1 ? 'year' : 'years'}` : 'years at this pace', 1000, '500 40px "Space Grotesk"', 'rgba(255,255,255,0.6)');
     textFit(ctx, 'in ' + where, 1360, 800, 84, 'Unbounded', '#38f0ff', CW - 160);
     textC(ctx, now ? 'My money could pay my way there for good.' : `I have ${pct(k)} of my number.`, 1480, '500 46px "Space Grotesk"', 'rgba(255,255,255,0.75)');
   }
