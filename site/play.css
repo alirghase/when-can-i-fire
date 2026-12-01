@@ -712,3 +712,30 @@ a.btn{text-decoration:none}
   .more-detail>summary{padding:16px 18px}
 }
 @media (prefers-reduced-motion:reduce){.more-detail>summary::after{transition:none}}
+
+/* small phones: the top bar gives way instead of widening the page (it pushed the page to 357px on a 320px screen) */
+.bar .wrap{min-width:0}
+.brand{min-width:0}
+.brand>span:last-child{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.live-btn .lt{display:none}.brand{font-size:14px}.bar .wrap{padding:0 14px}}
+@media (max-width:340px){.brand>span:last-child{display:none}}
+/* small phones (up to 400px): keep the title on one line, drop small icons, household and currency share a row,
+   so the answer starts as high as possible */
+@media (max-width:400px){
+  .hero.small{padding:14px 0 8px}
+  .hero.small h1.flap-h1{font-size:clamp(18px,7vw,30px);flex-wrap:nowrap;gap:.22em .26em;margin-bottom:6px}
+  .hero.small .lede{font-size:14px;line-height:1.4}
+  .ask{padding:16px}
+  .ask-in{gap:8px}
+  .ask-in .lab{font-size:12px;white-space:nowrap;margin-bottom:6px}
+  .ask-in .lab>span[data-icon]{display:none}
+  .ask-in .money{padding:0 10px}
+  .ask-sub{gap:8px;margin-top:10px}
+  .ask-sub #hh{flex:1 1 100%;min-width:0}
+  .ask-sub .cur-seg{flex:none}
+  .ask-sub .seg button{padding:6px 7px;font-size:12.5px;white-space:nowrap}
+  #hh button svg{display:none}
+  .ask .more-you{margin-top:10px;padding-top:10px}
+}
+/* "Why 4%?" on the smallest phones: the three-part sum stacks instead of squeezing past the edge */
+@media (max-width:340px){.w-eq{grid-template-columns:1fr}.w-op{text-align:center;line-height:1}}
