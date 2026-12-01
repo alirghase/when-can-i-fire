@@ -6,7 +6,7 @@ FIRE means Financial Independence, Retire Early: having enough invested that wor
 
 ![When can I FIRE?](site/og.png)
 
-No sign-up, no cookies, no tracking. The page makes no network requests: everything you type stays in your browser.
+No sign-up, no cookies. The only network request is a [GoatCounter](https://www.goatcounter.com) page-view count (page address, referrer, country, screen size). Everything you type stays in your browser: it sits after the `#` in the address, which is never sent.
 
 ## What it shows
 
