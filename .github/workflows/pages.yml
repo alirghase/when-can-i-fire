@@ -23,6 +23,14 @@ jobs:
       - name: No unwritten drafts
         run: |
           if grep -rl "WRITE:" site/; then echo "::error::Unwritten WRITE: parts in the files above. Write them before publishing."; exit 1; fi
+      # Version stamps: GitHub Pages lets browsers keep files for 10 minutes, so after a deploy a visitor could get the new page
+      # with an old cached script or stylesheet. Each local .js/.css link in the published copy gets ?v=<commit>, so a new page
+      # always fetches its own files. Only the published copy changes; the repository and local testing keep plain links.
+      - name: Version stamps on file links
+        run: |
+          v="${GITHUB_SHA::7}"
+          find site -name '*.html' -print0 | xargs -0 perl -pi -e 's#\b(src|href)="((?:\.\./)?[\w./-]+\.(?:js|css))"#$1="$2?v='"$v"'"#g'
+          echo "stamped with $v:"; grep -o -E '(src|href)="[^"]+\?v=[0-9a-f]+"' site/index.html | head -20
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
