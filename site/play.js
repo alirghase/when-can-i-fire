@@ -389,25 +389,25 @@
     $('numGo').textContent = prog >= 1 ? 'You have your number' : `${money(number - pot)} to go`;
     const yt = Calc.yearsToNumber(pot, number, S.monthly || 0, 0.04);
     const yr = yt.status === 'on-track' ? new Date().getFullYear() + Math.ceil(yt.months / 12) : null;
-    $('numWhen').innerHTML = yt.status === 'reached' ? `<span class="tile sm t-green">${I('party-popper', 15)}</span><span><b>You could FIRE now.</b></span>`
-      : yt.status === 'on-track' ? `<span class="tile sm t-blue">${I('calendar', 15)}</span><span>Adding ${money(S.monthly || 0)} a month: <b>${esc(yt.label)}</b>, around <b>${yr}</b></span>`
-      : `<span class="tile sm t-orange">${I('hourglass', 15)}</span><span>${(S.monthly || 0) > 0 ? 'More than 100 years at this pace.' : 'Add a monthly amount to see when.'}</span>`;
+    // the answer in one line, for the place you picked (home unless you chose another)
+    const inWhere = at.isCity ? at.country : theName(at.code, at.country);
+    $('ansBig').innerHTML = yt.status === 'reached' ? `You could stop working <span class="yr">now</span> in ${esc(inWhere)}.`
+      : yt.status === 'on-track' ? `Work becomes optional around <span class="yr">${yr}</span> in ${esc(inWhere)}.`
+      : (S.monthly || 0) > 0 ? `At this pace, work stays a must in ${esc(inWhere)} for 100+ years.`
+      : `Add what you save each month to see when work becomes optional in ${esc(inWhere)}.`;
+    // ...and where it happens sooner: the top of the departures board (living like a local), if it beats that
+    const atYrs = yt.status === 'reached' ? 0 : yt.status === 'on-track' ? yt.months / 12 : Infinity;
+    const alts = boardRows(by, pot, h.rate, 'local').filter(r => r.key !== at.key), alt = alts[0], nowN = alts.filter(r => r.st === 'now').length;
+    $('ansOr').innerHTML = !alt || !(alt.yrs < atYrs) ? ''
+      : alt.st === 'now' ? `You could already stop in <b>${nowN} ${nowN === 1 ? 'city' : 'cities'}</b> on the board, like ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`
+      : `Or around <b>${alt.dep}</b> in ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`;
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';
 
-    // FIRE score (at home: the honest "never have to work again where I live")
+    // the FIRE score (how much of your number you have at home, out of 100) now lives only on the share cards
     const homeNum = Calc.number({ spend: home.annual, rate: h.rate }), score = Math.round(100 * (Calc.progress(pot, homeNum) || 0));
-    const lv = levelOf(score), freeNow = places.filter(p => p.coverage >= 1).sort((a, b) => ((a.n || 1) < 2) - ((b.n || 1) < 2) || a.annual - b.annual); // countries with 2+ cost sources first
-    animateScore(score);
-    $('scoreLvl').innerHTML = `<span class="chip t-${score >= 100 ? 'green' : 'orange'}">${I(lv[2], 15)}${lv[1]}</span>${freeNow.length && score < 100 ? `<span class="chip t-green">${I('plane', 15)}Could FIRE in ${esc(freeNow.length === 1 ? freeNow[0].country : freeNow.length + ' countries')}</span>` : ''}`;
-    $('scoreWhy').textContent = score >= 100 ? `Your pot could pay for ${HH[S.hh]} in ${home.code === 'GB' ? 'the UK' : home.country} for good.` : `You have ${score}% of what ${HH[S.hh]} needs to stop working in ${home.code === 'GB' ? 'the UK' : home.country}.`;
-
-    // where could you retire today
-    const payM = pot * h.rate / 12, closest = places.slice().sort((a, b) => b.coverage - a.coverage).slice(0, 4);
-    $('whereLine').innerHTML = freeNow.length
-      ? `<b>Yes, in ${freeNow.length} ${freeNow.length === 1 ? 'country' : 'countries'}.</b> Greener means more of life there is paid for.`
-      : `<b>Not yet.</b> Closest: ${closest.map(p => flag(p.code) + ' ' + esc(p.country)).join(', ')}.`;
-    $('whereChips').innerHTML = '';
+    lastScore = score;
+    const freeNow = places.filter(p => p.coverage >= 1);
 
     const cols = [0, 1, 2, 3, 4].map(i => css('--ramp' + i)), nod = css('--nodata');
     paths.attr('fill', d => { const p = by[codeOf(d)]; return p ? cols[Calc.bin(p.coverage)] : nod; }).classed('sel', d => codeOf(d) === at.code);
@@ -622,13 +622,7 @@
   $('ldlg').addEventListener('close', () => clearInterval(tick));
   $('ldlg').addEventListener('click', e => { if (e.target === $('ldlg')) closeLive(); });
   $('lGo').onclick = () => { $('lMsg').innerHTML = `${I('sparkles', 14)}Connecting opens on this page soon. Until then, the free desktop app does all of this on your own computer.`; };
-  if ('IntersectionObserver' in window) {
-    const seen = (() => { try { return localStorage.getItem(LIVE_KEY); } catch (e) { return '1'; } })();
-    if (!seen) {
-      const endIo = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !$('cdlg').open) { endIo.disconnect(); setTimeout(openLive, 400); } }, { threshold: 1 });
-      endIo.observe($('endMark'));
-    }
-  }
+  // (it no longer opens by itself at the end of the page: only from the header button)
 
   // ---------- controls ----------
   function segSet(g, v) { g.querySelectorAll('[role=radio]').forEach(b => { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); }
@@ -648,7 +642,7 @@
   homeSel.onchange = () => { S.home = homeSel.value; if (S.place === S.home) S.place = null; if (!S.curSet) { S.cur = curFor(S.home); showSyms(); showPot(); showMon(); showSpend(); quickBtns(); } save(); render(); };
   const potIn = $('pot'), monIn = $('monthly');
   // the box hugs the number (field-sizing where supported; otherwise digits are 1ch and separators about 0.35ch)
-  const sizePot = () => { if (window.CSS && CSS.supports('field-sizing', 'content')) return; const v = potIn.value; potIn.style.width = Math.max(2, v.replace(/[^0-9]/g, '').length + (v.length - v.replace(/[^0-9]/g, '').length) * 0.35 + 0.15) + 'ch'; };
+  const sizePot = () => { if (!potIn.closest('.big') || (window.CSS && CSS.supports('field-sizing', 'content'))) return; /* only a big box hugs its number */ const v = potIn.value; potIn.style.width = Math.max(2, v.replace(/[^0-9]/g, '').length + (v.length - v.replace(/[^0-9]/g, '').length) * 0.35 + 0.15) + 'ch'; };
   const showPot = () => { potIn.value = Math.round(toD(S.pot || 0)).toLocaleString(loc()); sizePot(); };
   const showMon = () => { monIn.value = Math.round(toD(S.monthly || 0)).toLocaleString(loc()); };
   const spIn = $('spend'), ageIn = $('age');
@@ -668,9 +662,9 @@
   monIn.addEventListener('focus', () => { monIn.value = String(Math.round(toD(S.monthly || 0))); monIn.select(); });
   monIn.addEventListener('input', () => { const v = parseMoney(monIn.value); if (v != null) { S.monthly = fromD(v); save(); render(); } });
   monIn.addEventListener('blur', showMon);
-  const quickBtns = () => { $('quick').innerHTML = [10000, 50000, 100000, 250000, 500000, 1000000].map(v => `<button type="button" data-v="${v}">${compactD(v)}</button>`).join(''); };
+  const quickBtns = () => { if (!$('quick')) return; $('quick').innerHTML = [10000, 50000, 100000, 250000, 500000, 1000000].map(v => `<button type="button" data-v="${v}">${compactD(v)}</button>`).join(''); };
   quickBtns();
-  $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pot = fromD(+b.dataset.v); showPot(); save(); render(); });
+  if ($('quick')) $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pot = fromD(+b.dataset.v); showPot(); save(); render(); });
   $('rate').value = S.rate;
   $('rate').addEventListener('input', e => { S.rate = +e.target.value; save(); render(); });
   $('numTry').addEventListener('click', e => {
@@ -685,7 +679,8 @@
     S.place = b.dataset.k; save(); render();
   });
   $('numFor').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.place = b.dataset.c === S.home ? null : b.dataset.c; save(); render(); });
-  $('whereChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; openCountry(b.dataset.c); });
+  // "Try another place": the places you can pick, folded under the answer until asked for
+  $('tryBtn').onclick = () => { const box = $('tryBox'), open = box.hidden; box.hidden = !open; $('tryBtn').setAttribute('aria-expanded', open); };
   addEventListener('scroll', () => { $('tip').style.display = 'none'; }, { passive: true });
   addEventListener('hashchange', () => { Object.assign(S, fromHash()); clean(); homeSel.value = S.home; showPot(); showMon(); render(); });
 

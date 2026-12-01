@@ -11,12 +11,13 @@ No sign-up, no cookies, no tracking. The page makes no network requests: everyth
 ## What it shows
 
 - **Departures board:** 229 cities (88 priced like a local, 168 expat-style), with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
-- **Your number and FIRE score:** the pot you need (yearly costs ÷ the rate you take out) and how much of it you have.
+- **Your answer:** the year work becomes optional where you live (or anywhere you pick), where on the board it happens sooner, and how much of your number you have (the pot you need: yearly costs ÷ the rate you take out).
 - **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, and £, $ or €.
 - **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
 - **Why 4%?:** every 40-year US retirement since 1871 at your rate.
 - **A month in a city:** what your pot pays for in rent, bills and the rest.
-- **Share cards:** four images for your story, without your amount on them.
+- **Share cards:** four images for your story, including your FIRE score out of 100, without your amount on them.
+- **More detail,** closed until you open it: how long your pot already lasts, how you compare with UK households your age, other ways to get there, why 4%, and how it's worked out.
 
 ## Where the numbers come from
 

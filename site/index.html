@@ -33,21 +33,21 @@
 </div></div>
 
 <main class="wrap">
-  <header class="hero">
+  <header class="hero small">
     <h1 class="flap-h1" aria-label="When can I FIRE?"><span class="fw" data-flap="WHEN"></span> <span class="fw" data-flap="CAN"></span> <span class="fw" data-flap="I"></span> <abbr class="fire fw" tabindex="0" data-tip="Financial Independence, Retire Early: enough invested to live off it for good, so work becomes optional" data-flap="FIRE?"></abbr></h1>
-    <p class="lede">Type how much you've invested in total. See when work becomes optional, and where in the world you could <strong>stop</strong> today while your money works for you.</p>
+    <p class="lede">Type what you've invested. See when work becomes optional, and where it happens sooner.</p>
   </header>
 
+  <!-- 1. Your numbers: three inputs; who's going and currency small underneath; the extras folded -->
   <section class="panel ask" aria-label="Your numbers">
-    <div class="cur-seg seg" id="curSeg" role="radiogroup" aria-label="Currency"><button type="button" role="radio" data-v="GBP">£</button><button type="button" role="radio" data-v="USD">$</button><button type="button" role="radio" data-v="EUR">€</button></div>
-    <label for="pot" class="lab lab-hero">Net worth</label>
-    <div class="money big"><span aria-hidden="true" class="cur-sym">£</span><input id="pot" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
-    <div class="quick" id="quick" aria-label="Quick amounts"></div>
-    <div class="ask-row">
+    <div class="ask-in">
+      <div><label for="pot" class="lab"><span data-icon="wallet" data-size="15"></span>Invested so far</label><div class="money"><span aria-hidden="true" class="cur-sym">£</span><input id="pot" inputmode="decimal" autocomplete="off" spellcheck="false"></div></div>
       <div><label for="monthly" class="lab"><span data-icon="coins" data-size="15"></span>Adding each month</label><div class="money"><span aria-hidden="true" class="cur-sym">£</span><input id="monthly" inputmode="decimal" autocomplete="off"></div></div>
-      <div><span class="lab" id="hhLab"><span data-icon="users" data-size="15"></span>Who's going</span><div class="seg" id="hh" role="radiogroup" aria-labelledby="hhLab">
-        <button type="button" role="radio" data-v="single"></button><button type="button" role="radio" data-v="couple"></button><button type="button" role="radio" data-v="family"></button></div></div>
-      <div><label for="home" class="lab"><span data-icon="house" data-size="15"></span>You live in</label><select id="home"></select></div>
+      <div class="ask-home"><label for="home" class="lab"><span data-icon="house" data-size="15"></span>You live in</label><select id="home"></select></div>
+    </div>
+    <div class="ask-sub">
+      <div class="seg" id="hh" role="radiogroup" aria-label="Who's going"><button type="button" role="radio" data-v="single"></button><button type="button" role="radio" data-v="couple"></button><button type="button" role="radio" data-v="family"></button></div>
+      <div class="cur-seg seg" id="curSeg" role="radiogroup" aria-label="Currency"><button type="button" role="radio" data-v="GBP">£</button><button type="button" role="radio" data-v="USD">$</button><button type="button" role="radio" data-v="EUR">€</button></div>
     </div>
     <details class="more-you" id="moreYou">
       <summary><span data-icon="sliders-horizontal" data-size="15"></span>Make it yours<span class="my-sum" id="mySum">your own spending, lifestyle and age</span></summary>
@@ -57,9 +57,27 @@
         <div><label for="age" class="lab"><span data-icon="cake" data-size="15"></span>Your age</label><div class="money"><input id="age" inputmode="numeric" autocomplete="off" placeholder="Optional"></div><small class="hint">For Coast FIRE, pensions and how you compare.</small></div>
       </div>
     </details>
-    <p class="ask-note">All figures are in today's money. Money only: visas, healthcare and tax abroad aren't included.</p>
   </section>
 
+  <!-- 2. One answer: when work becomes optional where you picked, where it happens sooner, and how far along you are -->
+  <section class="panel answer" aria-labelledby="ansK" aria-live="polite">
+    <div class="ans-k" id="ansK">Your answer</div>
+    <p class="ans-big" id="ansBig"></p>
+    <p class="ans-or" id="ansOr"></p>
+    <div class="bar-p" aria-hidden="true"><i id="numFill"></i></div>
+    <div class="ans-row"><span>You have <b class="num" id="numPct"></b> of your number, <b class="num" id="numBig"></b></span><span id="numGo"></span></div>
+    <div class="ans-acts">
+      <button type="button" class="ans-ghost" id="tryBtn" aria-expanded="false" aria-controls="tryBox"><span data-icon="globe" data-size="15"></span>Try another place</button>
+      <button type="button" class="btn" id="shareBtn"><span data-icon="share-2" data-size="16"></span>Share my cards</button>
+    </div>
+    <div class="ans-try" id="tryBox" hidden>
+      <div class="num-for" id="numFor" role="radiogroup" aria-label="Your number is for"></div>
+      <div class="num-try" id="numTry"></div>
+    </div>
+    <p class="ans-fine"><span id="numSub"></span> All in today's money. Money only: visas, healthcare and tax abroad aren't included.</p>
+  </section>
+
+  <!-- 3. The departures board -->
   <section class="panel board" aria-labelledby="bK">
     <div class="b-top">
       <div class="b-title" id="bK"><span class="b-plane" data-icon="plane" data-size="22"></span><span class="b-word" data-flap="DEPARTURES"></span></div>
@@ -76,66 +94,42 @@
     <div class="b-foot"><button type="button" class="cd-more" id="bMore"></button></div>
   </section>
 
-  <div class="duo">
-    <section class="panel bank" aria-labelledby="fbK">
+  <!-- 4. The map -->
+  <section class="panel mapcard" aria-labelledby="mapK">
+    <div class="k" id="mapK"><span class="tile sm t-green" data-icon="earth" data-size="16"></span>Where your pot goes furthest</div>
+    <div class="map-box"><div class="map-cue" id="mapCue" aria-hidden="true"><span data-icon="mouse-pointer-click" data-size="18"></span>Tap a country, or zoom in for cities</div><svg id="map" viewBox="0 0 960 470" role="img" aria-label="World map"></svg>
+      <div class="map-tools"><button type="button" class="mt" id="zIn" aria-label="Zoom in">+</button><button type="button" class="mt" id="zOut" aria-label="Zoom out">−</button><button type="button" class="mt wide" id="zReset" hidden>Whole world</button></div></div>
+    <div class="map-foot"><div class="legend" id="legend"></div></div>
+  </section>
+
+  <!-- 5. Everything else, closed until wanted -->
+  <details class="more-detail" id="moreDetail">
+    <summary><span class="md-t">More detail</span><span class="md-s">How long your pot lasts, how you compare, other ways, why 4%, how it's worked out</span></summary>
+    <div class="duo">
+      <section class="panel bank" aria-labelledby="fbK">
       <div class="k" id="fbK"><span class="tile sm t-teal" data-icon="hourglass" data-size="16"></span>Your pot already buys</div>
       <p class="k-sub">How long your pot alone would pay for life there if you stopped working today and spent it, with no growth.</p>
       <div class="fb-list" id="fbList"></div>
       <p class="fb-add" id="fbAdd"></p>
     </section>
-    <section class="panel stand" aria-labelledby="wsK">
+      <section class="panel stand" aria-labelledby="wsK">
       <div class="k" id="wsK"><span class="tile sm t-pink" data-icon="users" data-size="16"></span>Where you stand</div>
       <p class="k-sub">Your pot compared with UK households of your age.</p>
       <div class="seg ws-age" id="wsAge" role="radiogroup" aria-label="Your age"></div>
       <div class="ws-body" id="wsBody"></div>
     </section>
-  </div>
-
-  <div class="answers">
-    <section class="panel score" aria-labelledby="scoreK">
-      <div class="k" id="scoreK"><span class="tile sm t-orange" data-icon="flame" data-size="16"></span><span>Your <abbr class="fire" tabindex="0" data-tip="Financial Independence, Retire Early: enough invested to live off it for good, so work becomes optional">FIRE</abbr> score</span></div>
-      <p class="k-sub">How much of your number you already have, out of 100.</p>
-      <div class="ring-wrap" id="ringWrap"><svg class="sring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" id="scoreArc"/></svg><div class="charge" aria-hidden="true"><i class="wave"></i><i class="wave w2"></i><span class="sparks" id="sparks"></span></div>
-        <div class="ring-n"><b class="num" id="scoreN">0</b><small>out of 100</small></div></div>
-      <div class="lvl" id="scoreLvl"></div><div class="full-msg" id="fullMsg" role="status" aria-live="polite"></div>
-      <p class="muted" id="scoreWhy"></p>
-      <button type="button" class="btn" id="shareBtn"><span data-icon="share-2" data-size="16"></span>Share my cards</button>
-      <div class="muted" id="shareMsg" role="status" aria-live="polite"></div>
-    </section>
-
-    <section class="panel number" aria-labelledby="numK">
-      <div class="k" id="numK"><span class="tile sm t-violet" data-icon="target" data-size="16"></span>Your number</div>
-      <p class="k-sub">The pot you need to stop working for good. Pick where you would live.</p>
-      <div class="num-for" id="numFor" role="radiogroup" aria-label="Your number is for"></div>
-      <div class="num-try" id="numTry"></div>
-      <div class="num-big num" id="numBig"></div>
-      <p class="num-sub" id="numSub"></p>
-      <div class="bar-p" aria-hidden="true"><i id="numFill"></i></div>
-      <div class="num-row"><b class="num" id="numPct"></b><span id="numGo"></span></div>
-      <div class="num-when" id="numWhen"></div>
-      <div class="rate"><label for="rate">Take out <b id="rateOut"></b> a year</label><input type="range" id="rate" min="3" max="4" step="0.1" value="4">
-        <div class="ends"><span>3%, safer</span><button type="button" class="why-btn" id="whyBtn"><span data-icon="info" data-size="14"></span>4%, the classic rule: why?</button></div><div class="swr" id="swr"></div></div>
-    </section>
-  </div>
-
-  <section class="panel ways" aria-labelledby="owK">
+    </div>
+    <section class="panel ways" aria-labelledby="owK">
     <div class="k" id="owK"><span class="tile sm t-violet" data-icon="milestone" data-size="16"></span>Other ways to get there</div>
     <p class="k-sub">You don't have to wait for the full number. Three shortcuts FIRE people use.</p>
     <div class="ow-grid" id="owGrid"></div>
   </section>
-
-  <section class="panel mapcard" aria-labelledby="mapK">
-    <div class="k" id="mapK"><span class="tile sm t-green" data-icon="earth" data-size="16"></span>Where could you retire today?</div>
-    <div class="where-line" id="whereLine" aria-live="polite"></div>
-    <div class="where-chips" id="whereChips"></div>
-    <div class="map-box"><div class="map-cue" id="mapCue" aria-hidden="true"><span data-icon="mouse-pointer-click" data-size="18"></span>Tap a country, or zoom in for cities</div><svg id="map" viewBox="0 0 960 470" role="img" aria-label="World map"></svg>
-      <div class="map-tools"><button type="button" class="mt" id="zIn" aria-label="Zoom in">+</button><button type="button" class="mt" id="zOut" aria-label="Zoom out">−</button><button type="button" class="mt wide" id="zReset" hidden>Whole world</button></div></div>
-    <div class="map-foot"><div class="legend" id="legend"></div><span class="muted">Tap a country to see its costs up close. Zoom in to see cities.</span></div>
-  </section>
-
-  <div id="endMark" aria-hidden="true"></div>
-
-  <details class="notes">
+    <section class="panel rate-p" aria-labelledby="rateK">
+      <div class="k" id="rateK"><span class="tile sm t-blue" data-icon="percent" data-size="16"></span>How much you take out each year</div>
+      <div class="rate"><label for="rate">Take out <b id="rateOut"></b> a year</label><input type="range" id="rate" min="3" max="4" step="0.1" value="4">
+        <div class="ends"><span>3%, safer</span><button type="button" class="why-btn" id="whyBtn"><span data-icon="info" data-size="14"></span>4%, the classic rule: why?</button></div><div class="swr" id="swr"></div></div>
+    </section>
+    <details class="notes">
     <summary>How it's worked out</summary>
     <div class="steps" id="steps" aria-roledescription="carousel" aria-label="How it's worked out">
       <article class="step" role="group" aria-roledescription="slide" aria-label="Step 1 of 6" data-i="0">
@@ -155,8 +149,8 @@
       </article>
       <article class="step" role="group" aria-roledescription="slide" aria-label="Step 4 of 6" data-i="3" hidden>
         <div class="step-n">Step 4 of 6</div>
-        <h3><span class="tile t-teal" data-icon="gauge" data-size="20"></span>Your FIRE score</h3>
-        <p>How much of your number you have, out of 100, for where you live. 100 means your pot could pay your costs for good, at the rate you chose.</p>
+        <h3><span class="tile t-teal" data-icon="gauge" data-size="20"></span>How close you are</h3>
+        <p>How much of your number you already have, for the place you picked. 100% means your pot could pay your costs there for good, at the rate you chose.</p>
       </article>
       <article class="step" role="group" aria-roledescription="slide" aria-label="Step 5 of 6" data-i="4" hidden>
         <div class="step-n">Step 5 of 6</div>
@@ -170,11 +164,12 @@
       </article>
       <div class="step-nav">
         <button type="button" class="step-btn" id="stepPrev" aria-label="Previous step"><span data-icon="chevron-left" data-size="18"></span></button>
-        <div class="step-dots" id="stepDots" role="tablist"><button type="button" role="tab" aria-label="Step 1: What FIRE means" data-i="0"></button><button type="button" role="tab" aria-label="Step 2: Your number" data-i="1"></button><button type="button" role="tab" aria-label="Step 3: Living costs" data-i="2"></button><button type="button" role="tab" aria-label="Step 4: Your FIRE score" data-i="3"></button><button type="button" role="tab" aria-label="Step 5: When you get there" data-i="4"></button><button type="button" role="tab" aria-label="Step 6: The small print" data-i="5"></button></div>
+        <div class="step-dots" id="stepDots" role="tablist"><button type="button" role="tab" aria-label="Step 1: What FIRE means" data-i="0"></button><button type="button" role="tab" aria-label="Step 2: Your number" data-i="1"></button><button type="button" role="tab" aria-label="Step 3: Living costs" data-i="2"></button><button type="button" role="tab" aria-label="Step 4: How close you are" data-i="3"></button><button type="button" role="tab" aria-label="Step 5: When you get there" data-i="4"></button><button type="button" role="tab" aria-label="Step 6: The small print" data-i="5"></button></div>
         <button type="button" class="step-btn" id="stepNext" aria-label="Next step"><span data-icon="chevron-right" data-size="18"></span></button>
       </div>
     </div>
     <p id="srcLine"></p>
+  </details>
   </details>
 
   <footer class="site-foot">
