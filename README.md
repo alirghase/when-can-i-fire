@@ -31,7 +31,9 @@ Invest in more than one place? Under "Investment value", press **Add your accoun
 - **Gains** in general accounts and crypto are flagged, because capital gains tax can apply above the £3,000 yearly allowance when you sell.
 - **Backup:** download your accounts as a file locked with a passphrase (AES-256, key from PBKDF2-SHA-256 with 600,000 rounds), to move them to another device. Without the passphrase it can't be opened.
 
-Everything stays in your browser's storage; nothing is sent anywhere.
+- **Trading 212 with an API key:** choose **Connect with a key** and paste a key and secret (tick Account data, Portfolio and the History boxes; leave the order boxes off). Trading 212 doesn't let web pages read its API directly, so the request goes through a small relay (`relay/worker.js`, on Cloudflare) that only reads, only answers this site, and stores and logs nothing. The key is used once and never saved.
+
+Apart from that, everything stays in your browser's storage and nothing is sent anywhere.
 
 ## Your real pot, live from Trading 212 (on your own computer)
 

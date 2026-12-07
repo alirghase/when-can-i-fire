@@ -6,9 +6,9 @@
 // On the private copy that runs on your computer (127.0.0.1), live.js already fills the pot from Trading 212, so this
 // stays out of the way there.
 (function () {
-  // The Trading 212 relay (relay/worker.js): Trading 212 doesn't let web pages read its API directly. Empty until it
-  // is deployed; then connecting with a key appears for Trading 212 accounts. Add it to connect-src in index.html too.
-  const RELAY = '';
+  // The Trading 212 relay (relay/worker.js), deployed on Cloudflare: Trading 212 doesn't let web pages read its API
+  // directly. Empty would hide "Connect with a key". If it moves, change connect-src in index.html too.
+  const RELAY = 'https://fire-t212-relay.alirghase.workers.dev';
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || !window.FirePlay || !window.PortfolioModel) return;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
