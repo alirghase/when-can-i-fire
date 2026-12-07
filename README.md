@@ -60,7 +60,7 @@ python3 build/build.py
 
 `build/colmix.py` blends the cost-of-living estimates.
 
-The sums in `site/calc.js` have checks in `test/` (each compares a shortcut formula with a slow month-by-month version). Run them with `node --test test/`; the deploy runs them too and stops if any fail.
+The sums in `site/calc.js` have checks in `test/` (each compares a shortcut formula with a slow month-by-month version). Run them with `node --test`; the deploy runs them too and stops if any fail.
 
 Question pages answer one real search question each, with the live calculator for that country built in (`site/q.js`):
 
