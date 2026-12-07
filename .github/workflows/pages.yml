@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: Calculation tests
         run: node --test
+      - name: Local live-pot server tests
+        run: python3 -m unittest discover -s local
       # a question page made by build/new_page.py is a draft until every "WRITE:" in it is written: never publish one
       - name: No unwritten drafts
         run: |

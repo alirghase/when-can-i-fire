@@ -845,3 +845,20 @@ a.btn{text-decoration:none}
 @media (max-width:560px){.proj{padding:12px 10px 8px;margin-left:-4px;margin-right:-4px}.proj-lg{font-size:12px}}
 .proj-tip span.tot{color:var(--ink);font-weight:650;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:2px}
 @media (max-width:560px){.lg-w{display:none}}
+
+/* ---------- live pot from Trading 212: only on the private copy that runs on your computer (live.js, local/server.py) ---------- */
+.live-line{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 8px;margin-top:10px;width:100%;font-size:13px;color:var(--ink2);line-height:1.4}
+.live-line [data-icon],.live-line svg{flex:none}
+.live-on{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#dffcff}
+.live-line .dot,.live-on .dot{width:8px;height:8px;border-radius:99px;background:var(--cyan,#38f0ff);box-shadow:0 0 8px var(--cyan,#38f0ff)}
+.live-link{font:inherit;font-weight:700;background:none;border:0;padding:2px 4px;color:var(--cyan,#38f0ff);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.live-tax{flex-basis:100%;font-size:12px;color:var(--ink3);text-align:left}
+.tdlg h2{margin-top:6px}
+.c-accts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-accts fieldset{margin:0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px;min-width:0}
+.c-accts legend{padding:0 6px;font-weight:800;font-size:14px}.c-accts legend small{font-weight:500;font-size:11.5px;color:var(--ink3)}
+.c-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2)}
+.c-f input{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);min-width:0}
+.c-f input:focus-visible{outline:2px solid var(--cyan,#38f0ff);outline-offset:1px}
+.c-msg:empty{display:none}
+@media (max-width:560px){.c-accts{grid-template-columns:1fr}}

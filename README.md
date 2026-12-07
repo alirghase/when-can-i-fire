@@ -20,6 +20,21 @@ No sign-up, no cookies. The only network request is a [GoatCounter](https://www.
 - **Share cards:** four images for your story (when work becomes optional, a boarding pass, where you could stop, and the time your pot buys), never with your amount on them.
 - **More detail,** closed until you open it: how long your pot already lasts, how you compare with UK households your age, other ways to get there, why 4%, and how it's worked out.
 
+## Your real pot, live from Trading 212 (on your own computer)
+
+The public website never sees your money. To have it use your real Trading 212 pot, run your own private copy:
+
+1. **Download** this project (green **Code** button → **Download ZIP**) and unzip it.
+2. **Start it:** on a Mac double-click `start-mac.command`; on Windows double-click `start-windows.bat`. It opens at http://127.0.0.1:8213. (Mac: `bash local/install-mac.sh` once keeps it running in the background and starts it when you log in.)
+3. **Press Connect** and paste a Trading 212 API key and secret (Settings → API (Beta) → Generate API key, tick only **Account data**). One key per account: ISA, Invest, or both.
+
+"Investment value" then fills itself in with your ISA and Invest totals (holdings at today's prices plus uninvested cash, before tax) and updates every minute, so the answer, the chart and the map use your real pot. Type your own amount any time; a link puts the live total back.
+
+- Your key is saved in `local/config.json` on your computer (readable by you only, never committed) and sent only to Trading 212. The page never gets it back.
+- It listens on 127.0.0.1 only, refuses requests from other websites, and doesn't load the visit counter.
+- The key only needs **Account data**, so it can't trade or move money. If one ever leaks, delete it in Trading 212.
+- Pensions and SIPPs aren't visible through the Trading 212 API. For gains in your Invest account, it reminds you that capital gains tax can apply when you sell; ISA money is tax-free.
+
 ## Where the numbers come from
 
 All sources are open, and each figure says where it came from on the page.
@@ -59,6 +74,8 @@ python3 build/build.py
 ```
 
 `build/colmix.py` blends the cost-of-living estimates.
+
+The live-pot server is `local/server.py` (Python standard library only) with checks in `local/test_server.py` (`python3 -m unittest discover -s local`); the page side is `site/live.js`, which does nothing on the public site.
 
 The sums in `site/calc.js` have checks in `test/` (each compares a shortcut formula with a slow month-by-month version). Run them with `node --test`; the deploy runs them too and stops if any fail.
 
