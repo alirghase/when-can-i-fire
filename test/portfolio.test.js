@@ -143,3 +143,10 @@ test('two locks of the same data differ (fresh salt and nonce each time)', async
   assert.notEqual(a.iv, b.iv);
   assert.notEqual(a.data, b.data);
 });
+
+test('an account read with a broker key adds up like one read from a file', () => {
+  const a = M.cleanAccount({ source: 'api', cash: 50, holdings: [{ value: 950, cost: 900 }] });
+  assert.equal(a.source, 'api');
+  assert.equal(M.accountValue(a), 1000);
+  assert.equal(M.accountGain(a), 50);
+});

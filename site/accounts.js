@@ -6,6 +6,9 @@
 // On the private copy that runs on your computer (127.0.0.1), live.js already fills the pot from Trading 212, so this
 // stays out of the way there.
 (function () {
+  // The Trading 212 relay (relay/worker.js): Trading 212 doesn't let web pages read its API directly. Empty until it
+  // is deployed; then connecting with a key appears for Trading 212 accounts. Add it to connect-src in index.html too.
+  const RELAY = '';
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || !window.FirePlay || !window.PortfolioModel) return;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -81,7 +84,7 @@
 
   function openList(msg) {
     const s = M.summarise(st.accounts, { whose: 'both' });
-    const rows = st.accounts.map(a => `<li><div><b>${esc(a.name)}</b><small>${esc([a.broker, M.WRAPPERS[a.wrapper].label, M.OWNERS[a.owner]].filter(Boolean).join(' · '))}${a.source === 'file' ? ` · ${a.holdings.length} holding${a.holdings.length === 1 ? '' : 's'} from a file` : ''}</small></div>
+    const rows = st.accounts.map(a => `<li><div><b>${esc(a.name)}</b><small>${esc([a.broker, M.WRAPPERS[a.wrapper].label, M.OWNERS[a.owner]].filter(Boolean).join(' · '))}${a.source === 'file' ? ` · ${a.holdings.length} holding${a.holdings.length === 1 ? '' : 's'} from a file` : a.source === 'api' ? ` · read ${esc(a.updated)}` : ''}</small></div>
       <b class="num">${esc(gbp(M.accountValue(a)))}</b><button type="button" class="live-link" data-edit="${esc(a.id)}">Edit</button></li>`).join('');
     dlg.innerHTML = `<div class="ld-in">
       <button type="button" class="cd-x ld-x" data-x aria-label="Close">×</button>
@@ -105,6 +108,7 @@
   function openEdit(id) {
     const a = st.accounts.find(x => x.id === id) || Object.assign(M.cleanAccount({ source: 'typed' }), { name: '' });
     const isNew = !st.accounts.some(x => x.id === a.id);
+    const canKey = !!(RELAY && window.T212Browser && window.T212Calc);
     let read = a.source === 'file' ? { holdings: a.holdings, total: a.holdings.reduce((t, h) => t + h.value, 0) } : null, fileText = null;
     dlg.innerHTML = `<div class="ld-in">
       <button type="button" class="cd-x ld-x" data-back aria-label="Back">×</button>
@@ -117,10 +121,17 @@
       </div>
       <p class="acc-note" data-note></p>
       <div class="seg acc-how" role="radiogroup" aria-label="How to add its value">
-        <button type="button" role="radio" data-how="typed" aria-checked="${a.source !== 'file'}">Type its value</button>
+        <button type="button" role="radio" data-how="typed" aria-checked="${a.source === 'typed' || (a.source === 'api' && !canKey)}">Type its value</button>
         <button type="button" role="radio" data-how="file" aria-checked="${a.source === 'file'}">Read a broker’s file</button>
+        ${canKey ? `<button type="button" role="radio" data-how="api" aria-checked="${a.source === 'api'}">Connect with a key</button>` : ''}
       </div>
-      <div data-pane="typed" ${a.source === 'file' ? 'hidden' : ''}>
+      ${canKey ? `<div data-pane="api" ${a.source === 'api' ? '' : 'hidden'}>
+        <p class="acc-help">In Trading 212: Settings → API (Beta) → Generate API key. Tick <b>Account data</b>, <b>Portfolio</b> and the three <b>History</b> boxes, and leave every order box off so the key can’t trade. Each account (ISA, Invest) has its own key.</p>
+        <label class="c-f"><span>API key</span><input data-f="key" type="password" autocomplete="off" spellcheck="false"></label>
+        <label class="c-f"><span>Secret</span><input data-f="secret" type="password" autocomplete="off" spellcheck="false"></label>
+        <p class="acc-help">The key is used once to read this account, through our open-source relay that stores nothing, and isn’t kept. To update the figures later, connect again.${a.source === 'api' && a.updated ? ` Last read ${esc(a.updated)}.` : ''}</p>
+      </div>` : ''}
+      <div data-pane="typed" ${a.source === 'typed' || (a.source === 'api' && !canKey) ? '' : 'hidden'}>
         <label class="c-f"><span>Value today, in £</span><input data-f="value" inputmode="decimal" value="${a.source === 'typed' && a.value ? esc(a.value) : ''}" autocomplete="off"></label>
       </div>
       <div data-pane="file" ${a.source === 'file' ? '' : 'hidden'}>
@@ -138,7 +149,7 @@
     const q = s => dlg.querySelector(s), f = k => q(`[data-f="${k}"]`);
     const note = () => { q('[data-note]').textContent = M.WRAPPERS[f('wrapper').value].note; };
     f('wrapper').onchange = note; note();
-    let how = a.source === 'file' ? 'file' : 'typed';
+    let how = a.source === 'api' && !canKey ? 'typed' : a.source;
     q('.acc-how').addEventListener('click', e => {
       const b = e.target.closest('[data-how]'); if (!b) return; how = b.dataset.how;
       dlg.querySelectorAll('[data-how]').forEach(x => x.setAttribute('aria-checked', x === b));
@@ -177,7 +188,8 @@
     q('[data-template]').onclick = e => { e.preventDefault(); download('holdings-template.csv', CSV.TEMPLATE, 'text/csv'); };
     dlg.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => openList(); });
     if (q('[data-del]')) q('[data-del]').onclick = () => { st.accounts = st.accounts.filter(x => x.id !== a.id); keep(); apply(); openList(`Removed ${esc(a.name)}.`); };
-    q('[data-save]').onclick = () => {
+    q('[data-save]').onclick = async () => {
+      if (how === 'api') return saveFromKey();
       const val = CSV.parseAmount(f('value').value), cash = CSV.parseAmount(f('cash').value) || 0, msg = q('[data-msg]');
       if (how === 'typed' && (val == null || val < 0)) { msg.textContent = 'Type the account’s value in pounds.'; return; }
       if (how === 'file' && !(read && read.holdings.length)) { msg.textContent = 'Pick a file with at least one holding, or type the value instead.'; return; }
@@ -188,6 +200,28 @@
       if (i >= 0) st.accounts[i] = next; else st.accounts.push(next);
       st.follow = true; keep(); apply(); openList(`Saved ${esc(next.name)}.`);
     };
+    // Read the account with the key, through the relay, then keep the holdings and cash (in pounds) and drop the key
+    async function saveFromKey() {
+      const key = f('key').value.trim(), secret = f('secret').value.trim(), msg = q('[data-msg]'), btn = q('[data-save]');
+      if (!key || !secret) { msg.textContent = 'Paste both the API key and the secret.'; return; }
+      btn.disabled = true; msg.textContent = 'Reading your account from Trading 212…';
+      try {
+        const raw = await T212Browser.readAccount('Account', key, secret, { fetch: (u, i) => fetch(u, i), base: RELAY.replace(/\/$/, '') + '/api/v0',
+          onProgress: (kind, n) => { msg.textContent = `Reading your ${kind}… ${n}`; } });
+        const r = T212Calc.analyse([raw]), acc = r.accounts[0], cur = raw.currency;
+        const holdings = T212Calc.positions(raw.positions, 'Account').map(p => ({ name: p.name || p.ticker, ticker: p.ticker, quantity: p.qty,
+          value: toGBP(p.value, cur), cost: p.cost == null ? null : toGBP(p.cost, cur) }));
+        const next = M.cleanAccount({ id: a.id, name: f('name').value.trim() || 'Trading 212 ' + (f('wrapper').value === 'ISA' ? 'ISA' : 'Invest'), broker: 'Trading 212',
+          wrapper: f('wrapper').value, owner: f('owner').value, source: 'api', holdings, cash: toGBP(acc.cash, cur), updated: new Date().toISOString().slice(0, 10) });
+        const missing = Object.keys(raw.has).filter(k => raw.has[k] !== 'ok');
+        const i = st.accounts.findIndex(x => x.id === a.id);
+        if (i >= 0) st.accounts[i] = next; else st.accounts.push(next);
+        st.follow = true; keep(); apply();
+        openList(`Read ${esc(next.name)}: ${esc(gbp(M.accountValue(next)))}.${missing.length ? ` The key couldn’t see your ${esc(missing.join(', '))}; that’s fine for the total.` : ''}`);
+      } catch (e) {
+        msg.textContent = e.message || 'Something went wrong reading Trading 212.';
+      } finally { btn.disabled = false; ['key', 'secret'].forEach(k => { const x = f(k); if (x) x.value = ''; }); }
+    }
     f('name').focus();
   }
 
