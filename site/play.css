@@ -618,7 +618,10 @@ abbr.fire:focus-visible{box-shadow:0 0 0 2px var(--cyan)}
 .more-you[open] summary::after{transform:rotate(-135deg)}
 .my-sum{font-weight:500;font-size:13px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .more-you.set .my-sum{color:var(--cyan)}
-.my-row{margin-top:14px}
+.my-row{margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#grow button{flex:1}
+@media (max-width:900px){.ask-row.my-row{grid-template-columns:1fr 1fr}.my-row>div:nth-child(2){grid-column:auto;order:0}}
+@media (max-width:480px){.ask-row.my-row{grid-template-columns:1fr}}
 .hint{display:block;margin-top:6px;font-size:12px;color:var(--ink3);line-height:1.4}
 #life button{flex:1}
 .ask-note{margin:16px 0 0;font-size:12.5px;color:var(--ink3);text-align:center}
@@ -650,7 +653,9 @@ abbr.fire:focus-visible{box-shadow:0 0 0 2px var(--cyan)}
 
 /* ---------- footer ---------- */
 .site-foot{margin:10px 0 60px;padding-top:24px;border-top:1px solid var(--line);text-align:center;color:var(--ink2);font-size:14px}
-.site-foot p{margin:0 0 10px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.site-foot p{margin:0 auto 10px;max-width:62ch}
+.site-foot p:has(a[href*="github"]){display:flex;justify-content:center;gap:18px;flex-wrap:wrap;max-width:none}
+.site-foot p a[href*="goatcounter"]{display:inline}
 .site-foot a{display:inline-flex;align-items:center;gap:6px;color:var(--cyan);text-decoration:none;font-weight:600}.site-foot a:hover{text-decoration:underline}
 a.btn{text-decoration:none}
 .more-you summary>span:nth-child(2){white-space:nowrap}
@@ -769,3 +774,74 @@ a.btn{text-decoration:none}
 @media (max-width:560px){.b-why .g{display:block}.b-why i{display:none}}
 /* the board's "Per month" header says whose costs they are */
 .b-head .b-pm small{display:block;margin-top:2px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink2);white-space:nowrap}
+
+
+/* ===== Map colours, v2 =====
+   One ordered scale, read in two halves around the line that matters: does your pot pay for life there?
+   Short of it: three warm steps that get brighter as you get closer (dim far away, so the map doesn't shout).
+   Covered: two cool steps in the site's teal. Lightness rises across all five, so the order still reads in greyscale
+   and for colour-blind readers; the warm/cool switch marks "covered". Checked with the dataviz palette validator
+   on the dark surface: each half is a one-hue ramp with monotone lightness, and the amber/teal pair either side of
+   the line stays apart for deuteranopia (dE 13). */
+:root{--ramp-lo:#3e2620;--ramp0:#773e2c;--ramp1:#ad5b31;--ramp2:#dd8c33;--ramp3:#43cfab;--ramp4:#73f8e7;--nodata:#1b1c21}
+#map .land{stroke:#07080b;stroke-width:.55}
+.map-foot{margin-top:14px}
+.legend{display:block;margin-top:0}
+.lg-scale{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr);gap:2px;max-width:560px}
+.lg-short i{border-radius:5px 2px 2px 5px}
+.lg-ticks{display:flex;justify-content:space-between}.lg-ticks b{font-weight:500}
+.lg-s{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lg-s i{display:block;height:10px;background:var(--h);border-radius:2px}
+.lg-s:last-child i{border-radius:2px 5px 5px 2px}
+.lg-s span{font-size:12.5px;font-weight:650;color:var(--ink);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-s small{font-size:11.5px;color:var(--ink3)}
+.lg-cut{position:relative;padding-left:8px;margin-left:4px}
+.lg-cut::before{content:"";position:absolute;left:0;top:-4px;bottom:0;width:2px;border-radius:1px;background:var(--ink2)}
+.lg-ends{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:var(--ink3)}
+.lg-nod{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink3)}
+.lg-nod i{width:10px;height:10px;border-radius:2px;background:var(--h);border:1px solid rgba(255,255,255,.12)}
+@media (max-width:560px){.lg-s span{font-size:11.5px}.lg-ends span:first-child{display:none}.lg-ends{justify-content:flex-end}}
+
+
+/* ===== Your pot, year by year (the projection chart) =====
+   Two series from a validated pair on the dark surface (violet #7e72e7 = what you put in, teal #10adbc = growth; deutan dE 13.5),
+   recessive grid, 2px lines, a 2px surface gap between the stacked areas, one dashed reference line in the text ink. */
+.proj{margin:18px 0 4px;padding:14px 14px 10px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.proj-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:6px}
+.proj-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.proj-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2)}
+.proj-lg>span{display:inline-flex;align-items:center;gap:6px}
+.proj .k,.proj-tip .k{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.k.paid{background:#7e72e7}.k.growl,.k.grow{background:#10adbc}
+.k.goal{height:0;width:14px;border-radius:0;border-top:2px dashed var(--ink)}
+.proj-box{position:relative}
+#projSvg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font)}
+.pj-grid line{stroke:rgba(255,255,255,.07);stroke-width:1}
+.pj-ax text{fill:var(--ink3);font-size:11px;font-variant-numeric:tabular-nums}
+.pj-a.paid{fill:#7e72e7;fill-opacity:.32}
+.pj-a.grow{fill:#10adbc;fill-opacity:.30}
+.pj-gap{fill:none;stroke:#0b0c11;stroke-width:4}
+.pj-l{fill:none;stroke-width:2;stroke-linecap:round}
+.pj-l.paid{stroke:#7e72e7}.pj-l.grow{stroke:#10adbc}
+.pj-goal{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5;opacity:.8}
+.pj-goal-t{fill:var(--ink);font-size:12px;font-weight:650;paint-order:stroke;stroke:#0b0c11;stroke-width:4px}
+.pj-drop{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 3}
+.pj-dot{fill:var(--ink);stroke:#0b0c11;stroke-width:2}
+.pj-yr{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:15px;paint-order:stroke;stroke:#0b0c11;stroke-width:4px}
+.pj-hit{fill:transparent;cursor:crosshair;touch-action:pan-y}
+.pj-hov line{stroke:var(--ink2);stroke-width:1}
+.pj-hov circle{stroke:#0b0c11;stroke-width:2}.pj-hov .h-g{fill:#10adbc}.pj-hov .h-p{fill:#7e72e7}
+.proj-tip{position:absolute;top:8px;min-width:170px;padding:10px 12px;border-radius:12px;background:rgba(14,15,20,.96);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12.5px;color:var(--ink2);pointer-events:none;display:flex;flex-direction:column;gap:4px;z-index:2}
+.proj-tip b{color:var(--ink);font-size:13.5px}
+.proj-tip span{display:flex;align-items:center;gap:7px}.proj-tip em{font-style:normal;margin-left:auto;padding-left:12px;color:var(--ink);font-weight:650}
+.proj-tip small{color:var(--ink3);margin-top:2px}
+.proj-note{margin:8px 0 0;font-size:13.5px;color:var(--ink2)}.proj-note b{color:var(--ink)}
+.proj-tbl{margin-top:6px;font-size:12.5px;color:var(--ink3)}
+.proj-tbl summary{cursor:pointer;width:max-content}
+.proj-tbl table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.proj-tbl th,.proj-tbl td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink2)}
+.proj-tbl th:first-child,.proj-tbl thead th:first-child{text-align:left}
+.proj-tbl tbody th{color:var(--ink);font-weight:650}
+@media (max-width:560px){.proj{padding:12px 10px 8px;margin-left:-4px;margin-right:-4px}.proj-lg{font-size:12px}}
+.proj-tip span.tot{color:var(--ink);font-weight:650;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:2px}
+@media (max-width:560px){.lg-w{display:none}}

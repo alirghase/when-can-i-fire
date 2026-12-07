@@ -9,8 +9,9 @@
   const HH = { single: 'one person', couple: 'a couple', family: 'a family' };
   const HHB = { single: 'Just me', couple: 'Couple', family: 'Family' };
   const LIFE = { lean: [0.7, 'Lean FIRE: 70% of the usual budget'], regular: [1, 'The usual budget'], fat: [1.5, 'Fat FIRE: 150%, room for treats'] };
-  const RAMP = [{ label: 'Under half', icon: 'lock' }, { label: 'Half', icon: 'footprints' }, { label: 'Three quarters', icon: 'flag' },
-    { label: 'Covered', icon: 'lock-open' }, { label: '1.5 times', icon: 'gem' }];
+  // the map's five steps (Calc.BINS): what share of the yearly cost there your pot pays at your withdrawal rate
+  const RAMP = [{ label: 'Under 50%', icon: 'lock' }, { label: '50 to 74%', icon: 'footprints' }, { label: '75 to 99%', icon: 'flag' },
+    { label: 'Covered', icon: 'lock-open' }, { label: '1.5× or more', icon: 'gem' }];
   const world = window.FREEDOM_MAP, col = window.FREEDOM_COL, fx = window.FREEDOM_FX;
   const HIDDEN = new Set(['IL']); // shown greyed out, with no figures
   col.rows = col.rows.filter(r => !HIDDEN.has(r.code));
@@ -19,14 +20,19 @@
   const nameOf = c => (col.rows.find(r => r.code === c) || {}).country || c;
   const short = c => c === 'GB' ? 'UK' : c === 'US' ? 'USA' : c === 'AE' ? 'UAE' : nameOf(c);
 
+  // Growth above inflation the forecast assumes, in % a year. 4% is roughly a long-run global shares average after
+  // inflation; 2 to 3% allows for fees, bonds or a weaker future. An assumption, not a promise.
+  const GROWTHS = [2, 3, 4, 5];
+  const growth = () => S.g / 100;
+
   // ---------- inputs: the URL hash (a shared link) wins, then this browser's memory, then defaults ----------
   const KEY = 'afk-play.v1';
-  const DEF = { pot: 50000, monthly: 500, home: 'GB', hh: 'single', rate: 4, place: null };
+  const DEF = { pot: 50000, monthly: 500, home: 'GB', hh: 'single', rate: 4, g: 4, place: null };
   const fromHash = () => {
     const q = new URLSearchParams(location.hash.slice(1)), o = {};
     if (q.has('pot')) o.pot = +q.get('pot'); if (q.has('m')) o.monthly = +q.get('m');
     if (q.has('home')) o.home = q.get('home').toUpperCase(); if (q.has('hh')) o.hh = q.get('hh');
-    if (q.has('r')) o.rate = +q.get('r'); if (q.has('at')) o.place = q.get('at').includes('|') ? q.get('at') : q.get('at').toUpperCase();
+    if (q.has('r')) o.rate = +q.get('r'); if (q.has('g')) o.g = +q.get('g'); if (q.has('at')) o.place = q.get('at').includes('|') ? q.get('at') : q.get('at').toUpperCase();
     return o;
   };
   const stored = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })();
@@ -38,6 +44,7 @@
     if (!col.rows.some(r => r.code === S.home)) S.home = 'GB';
     S.rate = Math.round(Math.min(4, Math.max(3, +S.rate || 4)) * 10) / 10;
     S.pot = Math.max(0, +S.pot || 0); S.monthly = Math.max(0, +S.monthly || 0);
+    S.g = GROWTHS.includes(+S.g) ? +S.g : 4; // growth above inflation: one of the choices offered
   };
   clean();
   // first visit: guess home from the browser's language region (en-US -> US), and the currency from home
@@ -123,12 +130,20 @@
     cityG.classed('on', zoomK >= DOT_K);
     cityG.selectAll('circle').attr('r', d => (d.capital ? 4.2 : 3.2) / zoomK).attr('stroke-width', 1.2 / zoomK);
   }
+  // Map colour for a coverage (pot x rate / yearly cost). Short of 1: a smooth warm ramp in Lab space from dim (far away)
+  // to bright amber (nearly there), so even a small pot shows where it goes furthest. Covered: teal; 1.5x or more: bright aqua.
+  // Lightness rises the whole way, so the order reads without colour too.
+  function covColour() {
+    const stops = [css('--ramp-lo'), css('--ramp0'), css('--ramp1'), css('--ramp2')], k = d3.scaleLinear([0, 1 / 3, 2 / 3, 1], stops).interpolate(d3.interpolateLab).clamp(true);
+    const c3 = css('--ramp3'), c4 = css('--ramp4');
+    return v => !(v >= 0) ? css('--nodata') : v >= 1.5 ? c4 : v >= 1 ? c3 : k(v);
+  }
   function drawCities(by, pot, rate, cols) {
     const rows = CITY.filter(c => by[c.code] && (c.local_usd || c.expat_usd));
     cityG.selectAll('circle').data(rows, d => d.code + d.city).join('circle')
       .attr('cx', d => proj([d.lon, d.lat])[0]).attr('cy', d => proj([d.lon, d.lat])[1])
       .attr('class', d => 'cdot' + (d.capital ? ' cap' : ''))
-      .attr('fill', d => { const p = placeOf(cityKey(d, d.local_usd ? 'local' : 'expat'), by, pot, rate); return p ? cols[Calc.bin(p.coverage)] : '#888'; })
+      .attr('fill', d => { const p = placeOf(cityKey(d, d.local_usd ? 'local' : 'expat'), by, pot, rate); return p ? cols(p.coverage) : '#888'; })
       .on('mousemove', (ev, d) => {
         const l = placeOf(cityKey(d, 'local'), by, pot, rate), e = placeOf(cityKey(d, 'expat'), by, pot, rate), t = $('tip');
         t.innerHTML = `<b>${flag(d.code)} ${esc(d.city)}${d.capital ? ' <small>capital</small>' : ''}</b>${l ? `Living locally: ${money(l.monthly)} a month<br>` : ''}${e ? `Expat-style: ${money(e.monthly)} a month` : ''}`;
@@ -183,10 +198,10 @@
   const lastsText = yrs => yrs >= 100 ? '99+ yrs' : yrs >= 2 ? Math.floor(yrs) + ' yrs' : yrs >= 1 ? '1 yr ' + Math.floor((yrs - 1) * 12) + ' mo' : yrs * 12 >= 1 ? Math.floor(yrs * 12) + ' mo' : Math.max(0, Math.floor(yrs * 365)) + ' days';
   const STATUS = { now: ['Boarding', 'go'], soon: ['Final call', 'soon'], ontime: ['On time', 'ok'], late: ['Delayed', 'late'], never: ['No date', 'off'] };
   function journey(p, pot, rate) {
-    const yt = Calc.yearsToNumber(pot, p.annual / rate, S.monthly || 0, 0.04);
+    const yt = Calc.yearsToNumber(pot, p.annual / rate, S.monthly || 0, growth());
     const yrs = yt.status === 'reached' ? 0 : yt.status === 'on-track' ? yt.months / 12 : Infinity;
     const st = yrs === 0 ? 'now' : yrs <= 2 ? 'soon' : yrs <= 10 ? 'ontime' : yrs < Infinity ? 'late' : 'never';
-    return { yrs, st, dep: yrs === 0 ? 'NOW' : yrs < Infinity ? String(YEAR + Math.ceil(yrs)) : '----', lasts: pot / p.annual };
+    return { yrs, st, dep: yrs === 0 ? 'NOW' : yrs < Infinity ? String(Calc.yearAt(yt.months)) : '----', lasts: pot / p.annual };
   }
   function boardRows(by, pot, rate, mode) {
     return CITY.filter(c => by[c.code] && (mode === 'expat' ? c.expat_usd : c.local_usd) && sensible(c.code, c.city))
@@ -198,7 +213,7 @@
     // one city per country (its soonest, then cheapest): the board reads as a spread of places, not one region's cities.
     // The other cities are a tap away on the country screen.
     const mode = boardMode(), rows = boardRows(by, pot, h.rate, mode).filter((r, i, a) => a.findIndex(q => q.code === r.code) === i), now = rows.filter(r => r.st === 'now').length;
-    const homeP = by[S.home], homeYrs = homeP ? journey(homeP, pot, h.rate).yrs : Infinity;
+    const homeP = by[S.home], homeJ = homeP ? journey(homeP, pot, h.rate) : null, homeYrs = homeJ ? homeJ.yrs : Infinity;
     $('bMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === mode));
     // say whose costs these are: your own spending (at local prices) when you've entered it, otherwise the household you picked
     const pmHead = document.querySelector('.b-head .b-pm');
@@ -208,7 +223,7 @@
     $('bSub').innerHTML = now
       ? `Your pot pays <b>${money(pot * h.rate / 12)}</b> a month. That already covers ${life} in <b class="go">${now} ${now === 1 ? 'city' : 'cities'}</b>: they're boarding now.`
       : `Your pot pays <b>${money(pot * h.rate / 12)}</b> a month. That doesn't cover ${life} anywhere on this board yet.${first ? ` Keep ${addTxt} and the first city you could stop working in is <b>${esc(first.country)}, in ${first.dep}</b>.` : ''}`;
-    $('bHow').innerHTML = `<b>Work optional from</b> is the year your pot could pay for life there for good, so you could stop working (${addTxt}, with your pot growing 4% a year above inflation). <b>Per month</b> is ${S.spend > 0 ? 'your own spending at local prices' : 'the cost for ' + who}${mode === 'expat' ? ', living the way international staff do (UN price index, rent included), usually 2 to 3 times a local budget' : ''}.<span class="wide-only"> <b>Pot lasts</b> is how long your pot alone would pay for life there if you stopped today. <b>Status</b>: Boarding means you could stop now, Final call within 2 years, On time within 10, Delayed after that, and No date means never at this pace.</span>`;
+    $('bHow').innerHTML = `<b>Work optional from</b> is the year your pot could pay for life there for good, so you could stop working (${addTxt}, with your pot growing ${S.g}% a year above inflation). <b>Per month</b> is ${S.spend > 0 ? 'your own spending at local prices' : 'the cost for ' + who}${mode === 'expat' ? ', living the way international staff do (UN price index, rent included), usually 2 to 3 times a local budget' : ''}.<span class="wide-only"> <b>Pot lasts</b> is how long your pot alone would pay for life there if you stopped today. <b>Status</b>: Boarding means you could stop now, Final call within 2 years, On time within 10, Delayed after that, and No date means never at this pace.</span>`;
     const box = $('bRows'), shown = rows.slice(0, boardShown);
     while (box.children.length < shown.length) {
       const r = document.createElement('div'); r.className = 'b-row'; r.setAttribute('role', 'row'); r.tabIndex = 0;
@@ -233,7 +248,7 @@
       while (cityEl.children.length > words.length) cityEl.lastChild.remove();
       words.forEach((w, j) => flapSet(cityEl.children[j], w, 0, i * 30 + j * 60));
       // the country, and how much sooner than where you live
-      const gain = isFinite(homeYrs) && p.yrs < homeYrs ? Math.ceil(homeYrs) - Math.ceil(p.yrs) : 0;
+      const gain = isFinite(homeYrs) && p.yrs < homeYrs ? (+homeJ.dep || YEAR) - (+p.dep || YEAR) : 0; // the years on the board, so the note adds up
       const note = p.code === S.home ? 'where you live' : p.st === 'now' ? 'you could stop now' : gain > 0 ? `${gain} ${gain === 1 ? 'yr' : 'yrs'} sooner` : '';
       r.querySelector('.b-why').innerHTML = `<span>${esc(nameOf(p.code))}</span>${note ? `<span class="g"><i> · </i>${note}</span>` : ''}`; // on phones the note gets its own line
       r.children[2].textContent = money(p.monthly);
@@ -308,10 +323,10 @@
     if (!age) tiles.push(['sprout', 'teal', 'Coast FIRE', 'Add your age', 'Stop saving and let growth finish the job. Add your age under "Make it yours" to see your coast number.']);
     else if (age >= COAST_AT) tiles.push(['sprout', 'teal', 'Coast FIRE', 'Not needed', `It's about reaching your number by ${COAST_AT}; at ${age}, your full number is what counts.`]);
     else {
-      const coast = num / Math.pow(1.04, COAST_AT - age);
+      const coast = num / Math.pow(1 + growth(), COAST_AT - age);
       tiles.push(pot >= coast
-        ? ['sprout', 'green', 'Coast FIRE', "You're there", `Stop saving today and, growing 4% a year above inflation, your pot reaches your number for ${esc(where)} by ${COAST_AT}.`]
-        : ['sprout', 'teal', 'Coast FIRE', compact(coast), `Have this by now and you could stop saving: growth alone gets you to your number by ${COAST_AT}. You have ${pct(pot / coast)} of it.`]);
+        ? ['sprout', 'green', 'Coast FIRE', "You're there", `Stop saving today and, growing ${S.g}% a year above inflation, your pot reaches your number for ${esc(where)} by ${COAST_AT}.`]
+        : ['sprout', 'teal', 'Coast FIRE', compact(coast), `Have this by now and you could stop saving: growth alone (${S.g}% a year above inflation) gets you to your number by ${COAST_AT}. You have ${pct(pot / coast)} of it.`]);
     }
     // Barista FIRE: part-time pay that closes today's gap
     const gap = (at.annual - pot * rate) / 12;
@@ -320,10 +335,13 @@
       : ['coffee', 'orange', 'Barista FIRE', money(gap) + '<small>/mo</small>', `Earn this from part-time work and you could leave full-time work today in ${esc(where)}. Your pot pays the rest.`]);
     // Pensions: UK rules (private at 57 from April 2028, State Pension 67, rising to 68 between 2044 and 2046 under current law)
     if (S.home === 'GB') {
-      const fireAge = age && yt && yt.status !== 'never' ? Math.max(age, Math.ceil(age + (yt.status === 'reached' ? 0 : yt.months / 12))) : null;
-      const bridge = fireAge != null ? Math.max(0, 57 - fireAge) : null;
-      tiles.push(['landmark', 'violet', 'Pensions open at 57', bridge ? compact(bridge * at.annual) : age ? 'No gap' : '57 and 67',
-        bridge ? `Stopping at ${fireAge}, keep about this outside pensions (ISA, savings) to cover the ${bridge} years until 57. Private pensions open at 57 from April 2028; the State Pension at 67.`
+      // the exact age you stop (age today + the wait), so the gap is never rounded down: rounding the age up would shave
+      // up to a year off the money you need outside pensions
+      const stopAt = age && yt && yt.status !== 'never' ? age + (yt.status === 'reached' ? 0 : yt.months / 12) : null;
+      const fireAge = stopAt != null ? Math.floor(stopAt) : null, gapYrs = stopAt != null ? Math.max(0, 57 - stopAt) : null;
+      const bridge = gapYrs > 0 ? Math.ceil(gapYrs) : 0;
+      tiles.push(['landmark', 'violet', 'Pensions open at 57', bridge ? compact(gapYrs * at.annual) : age ? 'No gap' : '57 and 67',
+        bridge ? `Stopping at ${fireAge}, keep about this outside pensions (ISA, savings) to cover ${bridge === 1 ? 'the last year' : 'about ' + bridge + ' years'} until 57, before any growth. Private pensions open at 57 from April 2028; the State Pension at 67.`
           : age ? `You'd stop at ${fireAge != null ? fireAge : 'a later age'}, so pensions are reachable by then. Private pensions open at 57 from April 2028; the State Pension at 67.`
             : 'Private pensions open at 57 from April 2028 and the State Pension at 67 (68 between 2044 and 2046 under current law). Add your age to see the gap to cover.']);
     } else if (S.home === 'US') tiles.push(['landmark', 'violet', 'Retirement accounts', '59½ and 67', '401(k)s and IRAs open without the 10% penalty at 59½, and full Social Security comes at 67. Stopping earlier, keep enough in taxable accounts (or use Roth contributions) to bridge the gap.']);
@@ -362,10 +380,14 @@
     if (S.spend > 0) bits.push(`${money(S.spend)} a year`);
     if (S.life && S.life !== 'regular') bits.push(S.life === 'lean' ? 'Lean' : 'Fat');
     if (S.ageY > 0) bits.push('age ' + S.ageY);
-    $('mySum').textContent = bits.length ? bits.join(', ') : 'your own spending, lifestyle and age';
+    if (S.g !== 4) bits.push(S.g + '% growth');
+    $('mySum').textContent = bits.length ? bits.join(', ') : 'your own spending, lifestyle, age and growth';
+    document.querySelectorAll('.gTxt').forEach(e => { e.textContent = S.g + '%'; });
     $('moreYou').classList.toggle('set', bits.length > 0);
     $('life').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === (S.life || 'regular')));
     $('lifeHint').textContent = (LIFE[S.life] || LIFE.regular)[1];
+    $('grow').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', +b.dataset.v === S.g));
+    $('growHint').textContent = { 2: 'Cautious: allows for fees and a weaker future', 3: 'Middling: a mix of shares and bonds, after fees', 4: 'The usual FIRE assumption for mostly shares', 5: 'Hopeful: better than most long-run averages' }[S.g];
     $('curSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === S.cur));
   }
 
@@ -400,7 +422,7 @@
       .filter((p, i, a) => a.findIndex(q => q.code === p.code) === i); // one per country
     const regionOf = p => (by[p.code] && by[p.code].region) || p.code, spread = picks.filter((p, i, a) => a.findIndex(q => regionOf(q) === regionOf(p)) === i);
     picks.splice(0, picks.length, ...spread.concat(picks.filter(p => !spread.includes(p))).slice(0, 4)); // a mix of regions first
-    $('numTry').innerHTML = `<span class="nt-k">Or try</span>${picks.map(p => `<button type="button" class="nt-c" data-k="${esc(p.key)}" style="--h:var(--ramp${Calc.bin(p.coverage)})"><span class="nt-f" aria-hidden="true">${flag(p.code)}</span><span class="nt-n">${esc(p.country)}<small>${money(p.monthly)}/mo</small></span></button>`).join('')}
+    $('numTry').innerHTML = `<span class="nt-k">Or try</span>${picks.map(p => `<button type="button" class="nt-c" data-k="${esc(p.key)}" style="--h:${covColour()(p.coverage)}"><span class="nt-f" aria-hidden="true">${flag(p.code)}</span><span class="nt-n">${esc(p.country)}<small>${money(p.monthly)}/mo</small></span></button>`).join('')}
       <button type="button" class="nt-map" id="numPick">${I('globe', 16)}<span>Pick on the map</span></button>`;
     $('numBig').textContent = money(number);
     const where = at.isCity ? (at.mode === 'expat' ? `an expat-style life in ${esc(at.country)}` : `${HH[S.hh]} in ${esc(at.country)}`) : `${HH[S.hh]} in ${esc(at.code === 'GB' ? 'the UK' : at.country)}`;
@@ -411,8 +433,8 @@
     $('numFill').style.width = Math.max(prog > 0 ? 1.5 : 0, prog * 100) + '%';
     $('numPct').textContent = pct(prog);
     $('numGo').textContent = prog >= 1 ? 'You have your number' : `${money(number - pot)} to go`;
-    const yt = Calc.yearsToNumber(pot, number, S.monthly || 0, 0.04);
-    const yr = yt.status === 'on-track' ? new Date().getFullYear() + Math.ceil(yt.months / 12) : null;
+    const yt = Calc.yearsToNumber(pot, number, S.monthly || 0, growth());
+    const yr = yt.status === 'on-track' ? Calc.yearAt(yt.months) : null;
     // the answer in one line, for the place you picked (home unless you chose another)
     const inWhere = at.isCity ? at.country : theName(at.code, at.country);
     Object.assign(cur, { prog, yt, yr, inWhere }); // the share cards use the same answer as the page
@@ -426,19 +448,28 @@
     $('ansOr').innerHTML = !alt || !(alt.yrs < atYrs) ? ''
       : alt.st === 'now' ? `You could already stop in <b>${nowN} ${nowN === 1 ? 'city' : 'cities'}</b> on the board, like ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`
       : `Or around <b>${alt.dep}</b> in ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`;
+    drawProj(pot, number, yt, inWhere);
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';
 
     const freeNow = places.filter(p => p.coverage >= 1);
 
-    const cols = [0, 1, 2, 3, 4].map(i => css('--ramp' + i)), nod = css('--nodata');
-    paths.attr('fill', d => { const p = by[codeOf(d)]; return p ? cols[Calc.bin(p.coverage)] : nod; }).classed('sel', d => codeOf(d) === at.code);
+    const nod = css('--nodata'), cols = covColour();
+    paths.attr('fill', d => { const p = by[codeOf(d)]; return p ? cols(p.coverage) : nod; }).classed('sel', d => codeOf(d) === at.code);
     drawCities(by, pot, h.rate, cols);
-    $('map').setAttribute('aria-label', `World map: your pot covers ${freeNow.length} of ${places.length} countries. Greener means more of the cost is covered.`);
-    $('legend').innerHTML = RAMP.map((r, i) => `<span><span class="sw" style="--h:var(--ramp${i})">${I(r.icon, 12)}</span>${r.label}</span>`).join('') + `<span><span class="sw nod" style="--h:var(--nodata)"></span>No data</span>`;
+    $('map').setAttribute('aria-label', `World map: your pot covers ${freeNow.length} of ${places.length} countries. Brighter teal means covered; dimmer orange means further away.`);
+    // one ordered scale: a smooth warm ramp while your pot is short of the cost (brighter = closer), then two teal steps
+    const n1 = places.filter(p => p.coverage >= 1 && p.coverage < 1.5).length, n2 = places.filter(p => p.coverage >= 1.5).length;
+    const ctry = n => `${n}<span class="lg-w"> ${n === 1 ? 'country' : 'countries'}</span>`;
+    $('legend').innerHTML = `<div class="lg-scale" aria-label="Colour key: how much of the cost of living there your pot pays">
+        <div class="lg-s lg-short"><i style="background:linear-gradient(90deg,${[0, .25, .5, .75, .999].map(v => cols(v)).join(',')})"></i><span>Short of your costs</span><small class="lg-ticks num" aria-hidden="true"><b>0%</b><b>25%</b><b>50%</b><b>75%</b><b>100%</b></small></div>
+        <div class="lg-s lg-cut"><i style="--h:var(--ramp3)"></i><span>Covered</span><small class="num">${ctry(n1)}</small></div>
+        <div class="lg-s"><i style="--h:var(--ramp4)"></i><span>1.5× or more</span><small class="num">${ctry(n2)}</small></div>
+      </div>
+      <span class="lg-nod"><i style="--h:var(--nodata)"></i>No data</span>`;
     const tip = (ev, d) => {
       const p = by[codeOf(d)], t = $('tip');
-      t.innerHTML = p ? `<b>${flag(p.code)} ${esc(p.country)}</b><span class="chip" style="--h:var(--ramp${Calc.bin(p.coverage)})">${pct(Math.min(p.coverage, 9.99))} covered</span><br>${money(p.monthly)} a month for ${HH[S.hh]}<br>Number here: ${compact(p.annual / h.rate)}`
+      t.innerHTML = p ? `<b>${flag(p.code)} ${esc(p.country)}</b><span class="chip" style="--h:${cols(p.coverage)}">${pct(Math.min(p.coverage, 9.99))} covered</span><br>${money(p.monthly)} a month for ${HH[S.hh]}<br>Number here: ${compact(p.annual / h.rate)}`
         : `<b>${esc(d.properties.name)}</b>No cost data`;
       t.style.display = 'block'; t.style.left = Math.max(8, Math.min(ev.clientX + 16, innerWidth - 260)) + 'px'; t.style.top = (ev.clientY + 16) + 'px';
     };
@@ -450,7 +481,90 @@
     if (openCode) fillCountry();
     try { history.replaceState(null, '', '#' + hashOf()); } catch (e) { /* file:// */ }
   }
-  const hashOf = (noPot) => new URLSearchParams(Object.assign(noPot ? {} : { pot: Math.round(S.pot || 0) }, { m: Math.round(S.monthly || 0), home: S.home, hh: S.hh, r: S.rate }, S.place ? { at: S.place } : {})).toString();
+  const hashOf = (noPot) => new URLSearchParams(Object.assign(noPot ? {} : { pot: Math.round(S.pot || 0) }, { m: Math.round(S.monthly || 0), home: S.home, hh: S.hh, r: S.rate, g: S.g }, S.place ? { at: S.place } : {})).toString();
+
+
+  // ---------- your pot, year by year: what you put in, what growth adds, and the year it crosses your number ----------
+  // Two stacked areas (paid in, then growth on top) against one dashed line (your number). Built with the same sums as
+  // the answer (Calc.potAfter, monthly compounding at S.g% a year above inflation, saving added at each month's end), so
+  // the crossing always lands on the answer's year. Hover or tap for any year; a table view sits underneath.
+  let projArgs = null;
+  function drawProj(pot, number, yt, where) {
+    projArgs = [pot, number, yt, where];
+    const svg = d3.select('#projSvg'), box = $('projBox'), W = Math.max(280, box.clientWidth || 600), H = W < 520 ? 210 : 240;
+    const S0 = S.monthly || 0, g = growth(), now = new Date();
+    const reachY = yt.status === 'on-track' ? yt.months / 12 : yt.status === 'reached' ? 0 : null;
+    // show the wait plus a little after it (at least 10 years, at most 60); with no date, 30 years of the path you're on
+    const span = Math.min(60, Math.max(10, reachY != null ? Math.ceil(reachY * 1.15 + 2) : 30));
+    const pts = d3.range(0, span + 1).map(y => {
+      const total = Calc.potAfter(pot, S0, g, y * 12), paid = pot + S0 * 12 * y;
+      return { y, year: now.getFullYear() + y, total, paid: Math.min(paid, total), growth: Math.max(0, total - paid) };
+    });
+    const m = { t: 14, r: W < 520 ? 12 : 18, b: 26, l: W < 520 ? 44 : 54 };
+    const x = d3.scaleLinear([0, span], [m.l, W - m.r]);
+    const top = Math.max(number * 1.12, d3.max(pts, d => d.total) * 1.04, 1);
+    const yS = d3.scaleLinear([0, top], [H - m.b, m.t]).nice(4);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('width', W).attr('height', H).selectAll('*').remove();
+    const ticks = yS.ticks(4);
+    // recessive grid and axes: hairlines, text in the secondary ink
+    svg.append('g').attr('class', 'pj-grid').selectAll('line').data(ticks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', d => yS(d)).attr('y2', d => yS(d));
+    svg.append('g').attr('class', 'pj-ax').selectAll('text').data(ticks).join('text')
+      .attr('x', m.l - 8).attr('y', d => yS(d) + 4).attr('text-anchor', 'end').text(d => d === 0 ? '0' : compact(d));
+    const xt = x.ticks(W < 520 ? 4 : 6).filter(t => Number.isInteger(t));
+    svg.append('g').attr('class', 'pj-ax').selectAll('text').data(xt).join('text')
+      .attr('x', d => x(d)).attr('y', H - 6).attr('text-anchor', (d, i) => i === 0 ? 'start' : 'middle').text(d => d === 0 ? 'Now' : now.getFullYear() + d);
+    // stacked areas, a 2px gap of surface between them, 2px lines on each top edge
+    const paidA = d3.area().x(d => x(d.y)).y0(yS(0)).y1(d => yS(d.paid)).curve(d3.curveMonotoneX);
+    const growA = d3.area().x(d => x(d.y)).y0(d => yS(d.paid)).y1(d => yS(d.total)).curve(d3.curveMonotoneX);
+    const line = k => d3.line().x(d => x(d.y)).y(d => yS(d[k])).curve(d3.curveMonotoneX);
+    svg.append('path').datum(pts).attr('class', 'pj-a paid').attr('d', paidA);
+    svg.append('path').datum(pts).attr('class', 'pj-a grow').attr('d', growA);
+    svg.append('path').datum(pts).attr('class', 'pj-gap').attr('d', line('paid'));
+    svg.append('path').datum(pts).attr('class', 'pj-l paid').attr('d', line('paid'));
+    svg.append('path').datum(pts).attr('class', 'pj-l grow').attr('d', line('total'));
+    // your number: one dashed line, labelled directly
+    const ny = yS(number);
+    svg.append('line').attr('class', 'pj-goal').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ny).attr('y2', ny);
+    svg.append('text').attr('class', 'pj-goal-t').attr('x', m.l + 6).attr('y', ny - 7).attr('text-anchor', 'start').text(`Your number in ${where}: ${compact(number)}`);
+    // the crossing: a marker on the line with the year beside it
+    if (reachY != null && reachY > 0) {
+      const cx = x(reachY);
+      svg.append('line').attr('class', 'pj-drop').attr('x1', cx).attr('x2', cx).attr('y1', ny).attr('y2', H - m.b);
+      svg.append('circle').attr('class', 'pj-dot').attr('cx', cx).attr('cy', ny).attr('r', 5);
+      const yr = Calc.yearAt(yt.months), right = cx < W - 90;
+      svg.append('text').attr('class', 'pj-yr').attr('x', cx + (right ? 9 : -9)).attr('y', ny + 18).attr('text-anchor', right ? 'start' : 'end').text(yr);
+    }
+    // hover layer: crosshair + tooltip on any year, the hit target is the whole plot
+    const hov = svg.append('g').attr('class', 'pj-hov').style('display', 'none');
+    hov.append('line').attr('y1', m.t).attr('y2', H - m.b);
+    hov.append('circle').attr('class', 'h-g').attr('r', 4.5); hov.append('circle').attr('class', 'h-p').attr('r', 4.5);
+    const tip = $('projTip');
+    const show = ev => {
+      const [mx] = d3.pointer(ev, svg.node()); // already in the chart's own units (viewBox)
+      const d = pts[Math.max(0, Math.min(span, Math.round(x.invert(mx))))], px = x(d.y);
+      hov.style('display', null); hov.select('line').attr('x1', px).attr('x2', px);
+      hov.select('.h-g').attr('cx', px).attr('cy', yS(d.total)); hov.select('.h-p').attr('cx', px).attr('cy', yS(d.paid));
+      const pctN = number > 0 ? d.total / number : 1;
+      tip.innerHTML = `<b>${d.y === 0 ? 'Now' : d.year}</b><span class="tot">Your pot<em class="num">${money(d.total)}</em></span><span><i class="k paid"></i>You put in<em class="num">${money(d.paid)}</em></span><span><i class="k growl"></i>Growth<em class="num">${money(d.growth)}</em></span><small>${pctN >= 1 ? 'Past your number' : pct(pctN) + ' of your number'}</small>`;
+      tip.hidden = false;
+      const bw = box.clientWidth, left = px / W * bw;
+      tip.style.left = Math.max(0, Math.min(bw - tip.offsetWidth, left + (left > bw / 2 ? -tip.offsetWidth - 12 : 12))) + 'px';
+    };
+    svg.append('rect').attr('class', 'pj-hit').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H)
+      .on('pointermove', show).on('pointerdown', show).on('pointerleave', () => { hov.style('display', 'none'); tip.hidden = true; });
+    // what it says, in words, for screen readers and the legend line
+    const last = pts[pts.length - 1], growShare = last.total > 0 ? last.growth / last.total : 0;
+    svg.attr('aria-label', `Your pot over the next ${span} years: ${money(last.total)} by ${last.year}, of which ${pct(growShare)} is growth. ` +
+      (reachY > 0 ? `It reaches your number of ${money(number)} in ${Calc.yearAt(yt.months)}.` : reachY === 0 ? 'It is already past your number.' : 'It does not reach your number in this time.'));
+    $('projNote').innerHTML = reachY != null && reachY > 0
+      ? `By ${Calc.yearAt(yt.months)} you'll have put in <b>${money(pot + S0 * yt.months)}</b>; growth adds the other <b>${money(Math.max(0, number - pot - S0 * yt.months))}</b>.`
+      : reachY === 0 ? 'Your pot is already past your number here.' : S0 > 0 ? `At this pace your pot doesn't reach your number within ${span} years.` : 'Add what you save each month to see the path to your number.';
+    $('projTbl').innerHTML = `<table><thead><tr><th scope="col">Year</th><th scope="col">You put in</th><th scope="col">Growth</th><th scope="col">Your pot</th></tr></thead><tbody>${pts.filter(d => d.y % 5 === 0 || d.y === span).map(d => `<tr><th scope="row">${d.y === 0 ? 'Now' : d.year}</th><td class="num">${money(d.paid)}</td><td class="num">${money(d.growth)}</td><td class="num">${money(d.total)}</td></tr>`).join('')}</tbody></table>`;
+    $('projG').textContent = S.g + '%';
+  }
+  let projRz = 0;
+  addEventListener('resize', () => { clearTimeout(projRz); projRz = setTimeout(() => { if (projArgs) drawProj(...projArgs); }, 120); });
 
   // ---------- the score ring: fills and shifts colour from red through amber to green as it counts up;
   // at 100 it "charges": a flash, two shock waves and a burst of sparks, then it stays lit in green ----------
@@ -556,8 +670,8 @@
   }
   function fillCountry() {
     const code = openCode, p = cur.by[code], h = cur.h, pot = cur.pot; if (!p) return;
-    const num = p.annual / h.rate, cov = p.coverage, yt = Calc.yearsToNumber(pot, num, S.monthly || 0, 0.04);
-    const hue = Math.round(138 * Math.pow(Math.min(1, cov), 1.6)), col = `hsl(${hue} 100% 58%)`;
+    const num = p.annual / h.rate, cov = p.coverage, yt = Calc.yearsToNumber(pot, num, S.monthly || 0, growth());
+    const col = covColour()(cov); // the same colour as this country on the map
     $('cFlag').textContent = flag(code);
     $('cName').textContent = p.country;
     $('cSub').textContent = `${HH[S.hh][0].toUpperCase() + HH[S.hh].slice(1)}, taking ${trim(S.rate)}% a year`;
@@ -681,6 +795,7 @@
   spIn.addEventListener('blur', showSpend);
   ageIn.addEventListener('input', () => { const v = parseInt(ageIn.value, 10); S.ageY = v >= 16 && v <= 100 ? v : 0; save(); render(); });
   $('life').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.life = b.dataset.v; save(); render(); });
+  $('grow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.g = +b.dataset.v; save(); render(); });
   $('curSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.cur = b.dataset.v; S.curSet = true; save(); showSyms(); showPot(); showMon(); showSpend(); quickBtns(); render(); });
   potIn.addEventListener('focus', () => { potIn.value = String(Math.round(toD(S.pot || 0))); potIn.select(); });
   potIn.addEventListener('input', () => { sizePot(); const v = parseMoney(potIn.value); if (v != null) { S.pot = fromD(v); save(); render(); } });

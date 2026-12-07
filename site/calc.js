@@ -347,6 +347,13 @@
     for (let i = 0; i < 24 && potAfter(P, S, R, k) < T; i++) k++;
     return out(k > max * 12 ? 'too-long' : 'on-track', k);
   }
+  // The calendar year the pot reaches the number, `months` from `from` (default: now). Counts real months, so 13 months from
+  // January 2026 is February 2027 (2027), not 2026 + ceil(13 / 12) = 2028. null when months is not a finite number of 0 or more.
+  function yearAt(months, from) {
+    if (!(months >= 0) || !isFinite(months)) return null;
+    const d = from instanceof Date ? from : new Date();
+    return new Date(d.getFullYear(), d.getMonth() + Math.ceil(months), 1).getFullYear();
+  }
   // "Where could I retire today?" places = Calc.countries(...) rows (coverage >= 1 = covered).
   // picks: 'CC' or 'City|CC' (cities use their country's cost). Returns the covered places, the user's picks first (in pick order,
   // cities attached to their country), then the other covered places, most comfortable first. Extra fields on the array:
@@ -417,6 +424,6 @@
 
   const api = { HOUSEHOLD, UK_TAX, asRate, monthlyRate, matches, giftFraction, cgt, afterTax, compute, multiplierFor, fxRate, toGbp, countries,
     BINS, bin, FIRE_DEFAULTS, FALLBACK_SPEND, fireOverrides, fireContext, fireInputs, fireNumber, fireNumbers, coastTarget, hubCosts, fireLevels,
-    number, progress, potAfter, waitLabel, yearsToNumber, retireToday, SWR, swrSuccess, swrTable };
+    number, progress, potAfter, waitLabel, yearsToNumber, yearAt, retireToday, SWR, swrSuccess, swrTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

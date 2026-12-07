@@ -50,11 +50,12 @@
       <div class="cur-seg seg" id="curSeg" role="radiogroup" aria-label="Currency"><button type="button" role="radio" data-v="GBP">£</button><button type="button" role="radio" data-v="USD">$</button><button type="button" role="radio" data-v="EUR">€</button></div>
     </div>
     <details class="more-you" id="moreYou">
-      <summary><span data-icon="sliders-horizontal" data-size="15"></span>Make it yours<span class="my-sum" id="mySum">your own spending, lifestyle and age</span></summary>
+      <summary><span data-icon="sliders-horizontal" data-size="15"></span>Make it yours<span class="my-sum" id="mySum">your own spending, lifestyle, age and growth</span></summary>
       <div class="ask-row my-row">
         <div><label for="spend" class="lab"><span data-icon="receipt" data-size="15"></span>Your yearly spending</label><div class="money"><span aria-hidden="true" class="cur-sym">£</span><input id="spend" inputmode="decimal" autocomplete="off" placeholder="Typical"></div><small class="hint">Leave empty to use typical costs. We translate it to local prices everywhere.</small></div>
         <div><span class="lab" id="lifeLab"><span data-icon="gem" data-size="15"></span>Lifestyle</span><div class="seg" id="life" role="radiogroup" aria-labelledby="lifeLab"><button type="button" role="radio" data-v="lean">Lean</button><button type="button" role="radio" data-v="regular">Regular</button><button type="button" role="radio" data-v="fat">Fat</button></div><small class="hint" id="lifeHint"></small></div>
         <div><label for="age" class="lab"><span data-icon="cake" data-size="15"></span>Your age</label><div class="money"><input id="age" inputmode="numeric" autocomplete="off" placeholder="Optional"></div><small class="hint">For Coast FIRE, pensions and how you compare.</small></div>
+        <div><span class="lab" id="growLab"><span data-icon="trending-up" data-size="15"></span>Growth above inflation</span><div class="seg" id="grow" role="radiogroup" aria-labelledby="growLab"><button type="button" role="radio" data-v="2">2%</button><button type="button" role="radio" data-v="3">3%</button><button type="button" role="radio" data-v="4">4%</button><button type="button" role="radio" data-v="5">5%</button></div><small class="hint" id="growHint"></small></div>
       </div>
     </details>
   </section>
@@ -66,6 +67,13 @@
     <p class="ans-or" id="ansOr"></p>
     <div class="bar-p" aria-hidden="true"><i id="numFill"></i></div>
     <div class="ans-row"><span>You have <b class="num" id="numPct"></b> of your number, <b class="num" id="numBig"></b></span><span id="numGo"></span></div>
+    <figure class="proj" aria-labelledby="projK">
+      <figcaption class="proj-h"><span class="proj-k" id="projK">Your pot, year by year</span>
+        <span class="proj-lg" aria-hidden="true"><span><i class="k paid"></i>You put in</span><span><i class="k growl"></i><span>Growth at <span id="projG">4%</span> a year</span></span><span><i class="k goal"></i>Your number</span></span></figcaption>
+      <div class="proj-box" id="projBox"><svg id="projSvg" role="img"></svg><div class="proj-tip" id="projTip" hidden></div></div>
+      <p class="proj-note" id="projNote"></p>
+      <details class="proj-tbl"><summary>See it as a table</summary><div id="projTbl"></div></details>
+    </figure>
     <div class="ans-acts">
       <button type="button" class="ans-ghost" id="tryBtn" aria-expanded="false" aria-controls="tryBox"><span data-icon="globe" data-size="15"></span>Try another place</button>
       <button type="button" class="btn" id="shareBtn"><span data-icon="share-2" data-size="16"></span>Share my cards</button>
@@ -155,7 +163,7 @@
       <article class="step" role="group" aria-roledescription="slide" aria-label="Step 5 of 6" data-i="4" hidden>
         <div class="step-n">Step 5 of 6</div>
         <h3><span class="tile t-teal" data-icon="hourglass" data-size="20"></span>When you get there</h3>
-        <p>Your pot grows 4% a year above inflation, plus what you add each month: an assumption, not a promise. "Lasted in US history" comes from US stocks since 1871 (Shiller data); other countries did worse.</p>
+        <p>Your pot grows <span class="gTxt">4%</span> a year above inflation (change it under "Make it yours"), plus what you add each month, added at the end of each month: an assumption, not a promise. "Lasted in US history" comes from US stocks since 1871 (Shiller data); other countries did worse.</p>
       </article>
       <article class="step" role="group" aria-roledescription="slide" aria-label="Step 6 of 6" data-i="5" hidden>
         <div class="step-n">Step 6 of 6</div>

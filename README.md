@@ -12,7 +12,8 @@ No sign-up, no cookies. The only network request is a [GoatCounter](https://www.
 
 - **Departures board:** 229 cities (88 priced like a local, 168 expat-style), with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
 - **Your answer:** the year work becomes optional where you live (or anywhere you pick), where on the board it happens sooner, and how much of your number you have (the pot you need: yearly costs ÷ the rate you take out).
-- **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, and £, $ or €.
+- **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, how fast you expect your pot to grow (2 to 5% a year above inflation), and £, $ or €.
+- **Your pot, year by year:** a chart of what you put in and what growth adds, and the year it crosses your number (with a table view).
 - **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
 - **Why 4%?:** every 40-year US retirement since 1871 at your rate.
 - **A month in a city:** what your pot pays for in rent, bills and the rest.
@@ -39,7 +40,7 @@ All sources are open, and each figure says where it came from on the page.
 ## Limits
 
 - Money only: visas, healthcare and tax abroad aren't included.
-- All figures are in today's money. Growth is assumed at 4% a year above inflation: an assumption, not a promise.
+- All figures are in today's money. Growth is assumed at 4% a year above inflation unless you pick 2, 3 or 5%: an assumption, not a promise.
 - The 4% rule comes from US history, which was kinder than most countries'.
 - Not financial, tax or immigration advice.
 
@@ -58,6 +59,8 @@ python3 build/build.py
 ```
 
 `build/colmix.py` blends the cost-of-living estimates.
+
+The sums in `site/calc.js` have checks in `test/` (each compares a shortcut formula with a slow month-by-month version). Run them with `node --test test/`; the deploy runs them too and stops if any fail.
 
 Question pages answer one real search question each, with the live calculator for that country built in (`site/q.js`):
 

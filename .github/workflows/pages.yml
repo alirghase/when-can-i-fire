@@ -19,6 +19,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # the sums must pass their checks before anything is published
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Calculation tests
+        run: node --test test/
       # a question page made by build/new_page.py is a draft until every "WRITE:" in it is written: never publish one
       - name: No unwritten drafts
         run: |
