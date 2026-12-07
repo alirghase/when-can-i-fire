@@ -34,8 +34,9 @@
       broker: str(a.broker, 40),
       wrapper: WRAPPERS[a.wrapper] ? a.wrapper : 'Other',
       owner: OWNERS[a.owner] ? a.owner : 'me',
-      // how the value is known: 'typed' (one figure you typed) or 'file' (holdings read from a broker's file)
-      source: a.source === 'file' ? 'file' : 'typed',
+      // how the value is known: 'typed' (one figure you typed), 'file' (holdings read from a broker's file) or
+      // 'api' (holdings read from the broker with your key, as of `updated`)
+      source: ['file', 'api'].includes(a.source) ? a.source : 'typed',
       value: num(a.value) || 0,
       holdings,
       cash: num(a.cash) || 0,
@@ -45,12 +46,12 @@
 
   // An account's value: the holdings plus cash when it came from a file, otherwise the figure you typed.
   function accountValue(a) {
-    if (a.source === 'file') return a.holdings.reduce((t, h) => t + (h.value || 0), 0) + (a.cash || 0);
+    if (a.source !== 'typed') return a.holdings.reduce((t, h) => t + (h.value || 0), 0) + (a.cash || 0);
     return a.value || 0;
   }
   // Gain on paper: value minus what the holdings cost, only when every holding has a cost (otherwise unknown, null).
   function accountGain(a) {
-    if (a.source !== 'file' || !a.holdings.length || a.holdings.some(h => h.cost == null)) return null;
+    if (a.source === 'typed' || !a.holdings.length || a.holdings.some(h => h.cost == null)) return null;
     return a.holdings.reduce((t, h) => t + h.value - h.cost, 0);
   }
 
