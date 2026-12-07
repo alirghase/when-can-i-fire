@@ -438,6 +438,8 @@
     // the answer in one line, for the place you picked (home unless you chose another)
     const inWhere = at.isCity ? at.country : theName(at.code, at.country);
     Object.assign(cur, { prog, yt, yr, inWhere }); // the share cards use the same answer as the page
+    // FIRE levels (Safety net ... Fat FIRE) for the journey card and the chart's milestone markers (journey.js)
+    cur.levels = Calc.milestones({ pot, annual: spend, rate: h.rate, monthly: S.monthly || 0, growth: growth(), age: S.ageY > 0 ? S.ageY : null, coastAt: 60 });
     $('ansBig').innerHTML = yt.status === 'reached' ? `You could stop working <span class="yr">now</span> in ${esc(inWhere)}.`
       : yt.status === 'on-track' ? `Work becomes optional around <span class="yr">${yr}</span> in ${esc(inWhere)}.`
       : (S.monthly || 0) > 0 ? `At this pace, work stays a must in ${esc(inWhere)} for 100+ years.`
@@ -449,6 +451,8 @@
       : alt.st === 'now' ? `You could already stop in <b>${nowN} ${nowN === 1 ? 'city' : 'cities'}</b> on the board, like ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`
       : `Or around <b>${alt.dep}</b> in ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`;
     drawProj(pot, number, yt, inWhere);
+    window.FireState = { pot, monthly: S.monthly || 0, annual: spend, rate: h.rate, growth: growth(), g: S.g, number, prog, yt, yr, inWhere, levels: cur.levels, cur: S.cur };
+    document.dispatchEvent(new CustomEvent('fire:render', { detail: window.FireState }));
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';
 
@@ -535,6 +539,15 @@
       const yr = Calc.yearAt(yt.months), right = cx < W - 90;
       svg.append('text').attr('class', 'pj-yr').attr('x', cx + (right ? 9 : -9)).attr('y', ny + 18).attr('text-anchor', right ? 'start' : 'end').text(yr);
     }
+    // FIRE levels still to come (not FIRE itself, marked above): a small badge on the pot line where each is reached
+    const LV = window.FireJourney ? FireJourney.LEVELS : {};
+    (cur.levels || []).filter(l => l.id !== 'fire' && l.months > 0 && isFinite(l.months) && l.months / 12 <= span && LV[l.id]).forEach((l, i) => {
+      const lx = x(l.months / 12), ly = yS(Calc.potAfter(pot, S0, g, l.months)), up = i % 2 === 0;
+      const gm = svg.append('g').attr('class', 'pj-lv lv-' + l.id);
+      gm.append('line').attr('x1', lx).attr('x2', lx).attr('y1', ly).attr('y2', ly + (up ? -22 : 22));
+      gm.append('circle').attr('cx', lx).attr('cy', ly).attr('r', 4);
+      gm.append('text').attr('x', lx).attr('y', ly + (up ? -27 : 34)).attr('text-anchor', lx > W - 70 ? 'end' : lx < m.l + 40 ? 'start' : 'middle').text(LV[l.id].name);
+    });
     // hover layer: crosshair + tooltip on any year, the hit target is the whole plot
     const hov = svg.append('g').attr('class', 'pj-hov').style('display', 'none');
     hov.append('line').attr('y1', m.t).attr('y2', H - m.b);

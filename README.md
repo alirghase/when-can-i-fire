@@ -11,9 +11,10 @@ No sign-up, no cookies. The only network request is a [GoatCounter](https://www.
 ## What it shows
 
 - **Departures board:** 229 cities (88 priced like a local, 168 expat-style), with the year work becomes optional in each, the monthly cost and how long your pot would last there. You can view it living like a local or expat-style, and compare any two cities.
+- **Your FIRE journey:** six levels (Safety net, One year free, Coast FIRE, Halfway, FIRE, Fat FIRE) with the year you reach each, two rings that close as you near your next level and your number, what your pot could pay you each month today, and a small celebration when you pass a level. On your own computer with Trading 212 connected, it also shows your accounts side by side and your overall gain.
 - **Your answer:** the year work becomes optional where you live (or anywhere you pick), where on the board it happens sooner, and how much of your number you have (the pot you need: yearly costs ÷ the rate you take out).
 - **Make it yours:** use your own yearly spending (translated to local prices everywhere), a Lean, Regular or Fat lifestyle, your age, how fast you expect your pot to grow (2 to 5% a year above inflation), and £, $ or €.
-- **Your pot, year by year:** a chart of what you put in and what growth adds, and the year it crosses your number (with a table view).
+- **Your pot, year by year:** a chart of what you put in and what growth adds, the year it crosses your number, and where each level falls along the way (with a table view).
 - **Other ways to get there:** Coast FIRE, Barista FIRE and pension ages.
 - **Why 4%?:** every 40-year US retirement since 1871 at your rate.
 - **A month in a city:** what your pot pays for in rent, bills and the rest.
