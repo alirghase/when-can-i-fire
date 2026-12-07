@@ -280,6 +280,10 @@
 
   // ---------- where you stand: your pot against UK households of your age (ONS Wealth and Assets Survey 2020 to 2022) ----------
   const AGES = [['16-24', 100, 3700], ['25-34', 1300, 18700], ['35-44', 5600, 43800], ['45-54', 7200, 51500], ['55-64', 15600, 94300], ['65-74', 32300, 117400], ['75+', 25800, 100800]];
+  // The survey's pounds are 2020 to 2022 pounds; your pot is in today's. UK CPI (ONS D7BT, 2015=100) averaged about 111.0 over
+  // April 2020 to March 2022 and was 144.9 in October 2026, so prices are about 30% higher: the figures are scaled up by that
+  // much so both sides are in today's money (otherwise anyone looks about 30% better off than they are).
+  const WAS_TO_TODAY = 144.9 / 111.0;
   function drawStand(pot) {
     const uk = S.home === 'GB'; document.querySelector('.panel.stand').hidden = !uk; document.querySelector('.duo').classList.toggle('solo', !uk); if (!uk) return; // UK survey data only
     $('wsAge').innerHTML = AGES.map(([a]) => `<button type="button" role="radio" data-v="${a}" aria-checked="${S.age === a}">${a.replace('-', '–')}</button>`).join('');
@@ -287,15 +291,25 @@
     $('wsAge').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.v === S.age));
     const row = AGES.find(a => a[0] === S.age);
     if (!row) { $('wsBody').innerHTML = `<p class="ws-ask">${I('users', 15)}Pick your age to compare your pot with UK households like yours.</p>`; return; }
-    const [age, med, mean] = row, x = med > 0 ? pot / med : 0, lg = v => Math.log10(Math.max(100, v)), top = lg(Math.max(pot, mean) * 1.15), w = v => Math.max(3, (lg(v) - 2) / (top - 2) * 100).toFixed(1);
-    $('wsBody').innerHTML = `<div class="ws-big"><b class="num">${x >= 10 ? Math.round(x) + '×' : x >= 1 ? x.toFixed(1) + '×' : Math.round(x * 100) + '%'}</b><span>${x >= 1 ? 'the typical household your age' : 'of the typical household your age'}</span></div>
+    const age = row[0], med = row[1] * WAS_TO_TODAY, mean = row[2] * WAS_TO_TODAY, x = med > 0 ? pot / med : 0;
+    // amounts to 3 figures (£21.4k, not £21k) so the ratio can be checked from the numbers shown
+    const amt = n => { const d = toD(n); return d >= 1e6 ? compact(n) : d >= 1e3 ? sym() + (d / 1e3).toFixed(d >= 1e5 ? 0 : 1) + 'k' : money(n); };
+    // a plain linear scale from zero, so a bar twice as long is twice as much
+    const top = Math.max(pot, med, mean) || 1, w = v => Math.max(1.5, v / top * 100).toFixed(1);
+    // 2x and up as a multiple; between, as a percentage more, so 21.4k against 20.4k reads "5% more", not a rounded "1.1x"
+    const more = Math.round((x - 1) * 100);
+    const big = x >= 10 ? Math.round(x) + '×' : x >= 2 ? x.toFixed(1) + '×' : more >= 5 ? more + '%' : more > -5 ? 'About' : Math.round(x * 100) + '%';
+    const said = x >= 2 ? 'the typical household your age' : more >= 5 ? 'more than the typical household your age' : more > -5 ? 'the same as the typical household your age' : 'of the typical household your age';
+    const lab = age.replace('-', '–');
+    $('wsBody').innerHTML = `<div class="ws-big"><b class="num">${big}</b><span>${said}</span></div>
       <div class="ws-bars">
-        <div class="ws-r me"><span>You</span><span class="ws-t"><i style="width:${w(pot)}%"></i></span><b class="num">${compact(pot)}</b></div>
-        <div class="ws-r"><span>Typical, ${age.replace('-', '–')}</span><span class="ws-t"><i style="width:${w(med)}%"></i></span><b class="num">${compact(med)}</b></div>
-        <div class="ws-r"><span>Average, ${age.replace('-', '–')}</span><span class="ws-t"><i style="width:${w(mean)}%"></i></span><b class="num">${compact(mean)}</b></div>
+        <div class="ws-r me"><span>You</span><span class="ws-t"><i style="width:${w(pot)}%"></i></span><b class="num">${amt(pot)}</b></div>
+        <div class="ws-r"><span>Typical, ${lab}</span><span class="ws-t"><i style="width:${w(med)}%"></i></span><b class="num">${amt(med)}</b></div>
+        <div class="ws-r"><span>Average, ${lab}</span><span class="ws-t"><i style="width:${w(mean)}%"></i></span><b class="num">${amt(mean)}</b></div>
       </div>
-      <p class="cd-note">Households headed by someone aged ${age.replace('-', ' to ')}: savings and investments minus debts other than a mortgage. Pensions and homes are not counted, so compare like with like. Scale is logarithmic. ONS Wealth and Assets Survey, April 2020 to March 2022: the latest round, though its accredited status was suspended in June 2025 over falling response rates, so treat these as a rough guide.</p>`;
+      <p class="cd-note"><b>Typical</b> is the middle household (half have less); <b>average</b> is pulled up by a few very wealthy ones, so most households are below it. Both count savings and investments minus debts other than a mortgage, for the whole household, headed by someone aged ${age.replace('-', ' to ')}. Pensions and homes are left out: if your pot includes a pension (a SIPP or workplace pension), you're counting more than they do. Survey amounts are raised by UK inflation since then (about ${Math.round((WAS_TO_TODAY - 1) * 100)}%) to today's money. ONS Wealth and Assets Survey, April 2020 to March 2022: the latest round, though its accredited status was suspended in June 2025 over falling response rates, so treat these as a rough guide.</p>`;
   }
+
   $('wsAge').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.age = b.dataset.v; save(); render(); });
 
   // ---------- the moment a country unlocks: it flashes on the map and a toast names it ----------
