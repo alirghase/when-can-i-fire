@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 build/cache/
 .DS_Store
+local/config.json
+local/config.tmp
+local/server.log
