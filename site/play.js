@@ -294,7 +294,7 @@
         <div class="ws-r"><span>Typical, ${age.replace('-', '–')}</span><span class="ws-t"><i style="width:${w(med)}%"></i></span><b class="num">${compact(med)}</b></div>
         <div class="ws-r"><span>Average, ${age.replace('-', '–')}</span><span class="ws-t"><i style="width:${w(mean)}%"></i></span><b class="num">${compact(mean)}</b></div>
       </div>
-      <p class="cd-note">Households headed by someone aged ${age.replace('-', ' to ')}: savings and investments minus debts other than a mortgage. Pensions and homes are not counted, so compare like with like. Scale is logarithmic. ONS Wealth and Assets Survey, April 2020 to March 2022.</p>`;
+      <p class="cd-note">Households headed by someone aged ${age.replace('-', ' to ')}: savings and investments minus debts other than a mortgage. Pensions and homes are not counted, so compare like with like. Scale is logarithmic. ONS Wealth and Assets Survey, April 2020 to March 2022: the latest round, though its accredited status was suspended in June 2025 over falling response rates, so treat these as a rough guide.</p>`;
   }
   $('wsAge').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.age = b.dataset.v; save(); render(); });
 

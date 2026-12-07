@@ -32,8 +32,8 @@ All sources are open, and each figure says where it came from on the page.
 | US cities | BEA regional price parities, 2024 | Public domain |
 | Expat-style costs | UN International Civil Service Commission retail price index for UN staff, December 2025 | Quoted with attribution |
 | Exchange rates | European Central Bank | Free reuse |
-| Withdrawal history | Robert Shiller's US market data, 1871 to 2023 | Public domain |
-| UK wealth by age | ONS Wealth and Assets Survey, 2020 to 2022 | Open Government Licence |
+| Withdrawal history | Robert Shiller's US market data, January 1871 to June 2023 | Public domain |
+| UK wealth by age | ONS Wealth and Assets Survey, 2020 to 2022 (accredited status suspended by the statistics regulator in June 2025, so a rough guide) | Open Government Licence |
 | Map and city locations | Natural Earth | Public domain |
 | Places left out of suggestions | UK Foreign Office travel advice (countries the UK advises against all, or all but essential, travel to; snapshot 29 Nov 2026) and the UN ICSC hardship classification of cities (D and E) | Open Government Licence v3.0; quoted with attribution |
 
