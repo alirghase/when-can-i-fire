@@ -69,6 +69,9 @@
   async function poll() {
     try { live = await fetch('/api/live', { cache: 'no-store' }).then(r => r.json()); offline = false; } catch (e) { offline = true; }
     apply();
+    // for the journey card (journey.js): your accounts side by side, in pounds
+    const t = live && live.connected && !offline ? totals(live) : null;
+    document.dispatchEvent(new CustomEvent('fire:live', { detail: t && t.rows.length ? { rows: t.rows, sum: t.sum, updated: live.updated } : null }));
   }
 
   $('pot').addEventListener('input', e => { if (e.isTrusted && follow && live && live.connected) { follow = false; keep(); draw(); } });

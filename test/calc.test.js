@@ -81,3 +81,36 @@ test('historical withdrawal success comes straight from the table and never roun
   assert.match(Calc.swrSuccess(0.035, 30).text, /99%/);
   assert.equal(Calc.swrSuccess(0.06, 30), null);
 });
+
+test('milestones: targets, order and when each is reached match a month-by-month loop', () => {
+  const o = { pot: 20000, annual: 20000, rate: 0.04, monthly: 1000, growth: 0.04 };
+  const L = Calc.milestones(o), by = Object.fromEntries(L.map(l => [l.id, l]));
+  close(by.net.target, 10000); close(by.year.target, 20000); close(by.half.target, 250000); close(by.fire.target, 500000); close(by.fat.target, 750000);
+  assert.equal(by.coast, undefined, 'no coast level without an age');
+  assert.deepEqual(L.map(l => l.id), ['net', 'year', 'half', 'fire', 'fat']);
+  assert.ok(by.net.reached && by.year.reached && !by.half.reached);
+  for (const id of ['half', 'fire', 'fat']) assert.equal(by[id].months, slowMonths(20000, by[id].target, 1000, 0.04));
+  assert.deepEqual(Calc.milestones({ pot: 1, annual: 0, rate: 0.04 }), []);
+});
+
+test('milestones: coast FIRE is reached when growth alone would finish the job by 60', () => {
+  const N = 600000, age = 30, g = 0.05;
+  const L = Calc.milestones({ pot: 50000, annual: N * 0.04, rate: 0.04, monthly: 800, growth: g, age });
+  const c = L.find(l => l.id === 'coast');
+  close(c.target, N / Math.pow(1 + g, 60 - age), 1e-9);
+  // slow check: the first month after which, with no more saving, growth alone reaches N by age 60
+  const slowCoast = () => { for (let k = 0; k <= 360; k++) { const p = slowPot(50000, 800, g, k); if (slowPot(p, 0, g, 360 - k) >= N - 1e-6) return k; } return Infinity; };
+  assert.equal(c.months, slowCoast());
+  assert.equal(Calc.milestones({ pot: 0, annual: 20000, rate: 0.04, monthly: 0, growth: 0.04, age: 59 }).find(l => l.id === 'coast').months, Infinity);
+  assert.equal(Calc.milestones({ pot: 1e6, annual: 20000, rate: 0.04, growth: 0.04, age: 65 }).some(l => l.id === 'coast'), false);
+  assert.ok(Calc.milestones({ pot: 1e6, annual: 20000, rate: 0.04, growth: 0.04, age: 40 }).every(l => l.reached));
+});
+
+test('milestones: listed in the order you reach them, so coast can come after Halfway', () => {
+  const L = Calc.milestones({ pot: 60000, annual: 26520, rate: 0.04, monthly: 800, growth: 0.04, age: 32 });
+  for (let i = 1; i < L.length; i++) assert.ok(L[i - 1].months <= L[i].months, `${L[i - 1].id} before ${L[i].id}`);
+  assert.ok(L.findIndex(l => l.id === 'coast') > L.findIndex(l => l.id === 'half'));
+  // reached levels all come first
+  const R = Calc.milestones({ pot: 300000, annual: 20000, rate: 0.04, monthly: 0, growth: 0.04, age: 30 });
+  assert.deepEqual(R.map(l => l.reached), R.map((l, i) => i < R.filter(x => x.reached).length));
+});

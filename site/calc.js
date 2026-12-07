@@ -422,8 +422,37 @@
   }
   function swrTable(rate, mix) { return SWR.horizons.map(h => swrSuccess(rate, h, mix)).filter(Boolean); }
 
+  // The FIRE levels the page shows as badges, in the order you reach them on the path you're on (then smallest target first). o = { pot, annual (yearly costs), rate (share taken out a
+  // year), monthly (saved each month), growth (a year above inflation), age (optional), coastAt (default 60) }.
+  //   net    Safety net: 6 months of costs          year   One year free: a year of costs
+  //   coast  Coast FIRE: enough that growth alone reaches your number by coastAt, with no more saving (only with an age under it)
+  //   half   Halfway: half your number              fire   FIRE: your number (yearly costs / rate)
+  //   fat    Fat FIRE: 1.5 times your number
+  // Each level: { id, target (today; coast's rises as time passes), reached, months (from now, on the path you're on; 0 if reached,
+  // Infinity if never; for coast, Infinity if not before coastAt) }. Same monthly order as potAfter: grow, then add the saving.
+  function milestones(o) {
+    const pot = Math.max(0, +o.pot || 0), C = +o.annual, rate = asRate(o.rate), S = Math.max(0, +o.monthly || 0), g = asRate(o.growth || 0);
+    if (!(C > 0) || !(rate > 0)) return [];
+    const N = C / rate, at = (+o.coastAt > 0 ? +o.coastAt : 60), age = +o.age;
+    const when = T => { const y = yearsToNumber(pot, T, S, g, { maxYears: 200 }); return y.status === 'reached' ? 0 : y.status === 'invalid' ? Infinity : y.months; };
+    const out = [
+      { id: 'net', target: C / 2 }, { id: 'year', target: C }, { id: 'half', target: N / 2 }, { id: 'fire', target: N }, { id: 'fat', target: N * 1.5 },
+    ].map(l => Object.assign(l, { months: when(l.target) }));
+    if (age > 0 && age < at) {
+      const left = (at - age) * 12, r = monthlyRate(g);
+      // coast target k months from now: the number, discounted by the growth still to come before coastAt
+      const tgt = k => N / Math.pow(1 + r, left - k);
+      let months = Infinity;
+      for (let k = 0, p = pot; k <= left; k++) { if (p >= tgt(k) - 1e-9) { months = k; break; } p = p * (1 + r) + S; }
+      out.push({ id: 'coast', target: tgt(0), months });
+    }
+    out.forEach(l => { l.reached = l.months === 0; });
+    // coast's target rises as time passes, so it can come before or after Halfway: order by when, not by today's target
+    return out.sort((a, b) => (a.months === b.months ? 0 : a.months < b.months ? -1 : 1) || a.target - b.target);
+  }
+
   const api = { HOUSEHOLD, UK_TAX, asRate, monthlyRate, matches, giftFraction, cgt, afterTax, compute, multiplierFor, fxRate, toGbp, countries,
     BINS, bin, FIRE_DEFAULTS, FALLBACK_SPEND, fireOverrides, fireContext, fireInputs, fireNumber, fireNumbers, coastTarget, hubCosts, fireLevels,
-    number, progress, potAfter, waitLabel, yearsToNumber, yearAt, retireToday, SWR, swrSuccess, swrTable };
+    number, progress, potAfter, waitLabel, yearsToNumber, yearAt, retireToday, milestones, SWR, swrSuccess, swrTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(typeof window !== 'undefined' ? window : globalThis);
