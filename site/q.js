@@ -36,7 +36,7 @@
     const p = places.find(r => r.code === code);
     if (!p) { out.innerHTML = '<p class="q-none">No cost-of-living data for this country yet.</p>'; return; }
     const number = p.annual / rate, prog = number > 0 ? S.pot / number : 1, yt = Calc.yearsToNumber(S.pot, number, S.monthly, 0.04);
-    const when = yt.status === 'reached' ? 'You could stop now' : yt.status === 'on-track' ? `In ${esc(yt.label)}, around ${new Date().getFullYear() + Math.ceil(yt.months / 12)}` : S.monthly > 0 ? 'More than 100 years at this pace' : 'Add a monthly amount to see when';
+    const when = yt.status === 'reached' ? 'You could stop now' : yt.status === 'on-track' ? `In ${esc(yt.label)}, around ${Calc.yearAt(yt.months)}` : S.monthly > 0 ? 'More than 100 years at this pace' : 'Add a monthly amount to see when';
     const cities = CITY.filter(c => c.code === code && c.local_usd && p.monthly_usd > 0)
       .map(c => ({ city: c.city, capital: c.capital, monthly: c.local_usd * p.monthly / p.monthly_usd }))
       .sort((a, b) => (b.capital ? 1 : 0) - (a.capital ? 1 : 0) || a.monthly - b.monthly);
