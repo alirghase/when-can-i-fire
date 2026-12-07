@@ -461,8 +461,8 @@
     const nod = css('--nodata'), cols = covColour();
     paths.attr('fill', d => { const p = by[codeOf(d)]; return p ? cols(p.coverage) : nod; }).classed('sel', d => codeOf(d) === at.code);
     drawCities(by, pot, h.rate, cols);
-    $('map').setAttribute('aria-label', `World map: your pot covers ${freeNow.length} of ${places.length} countries. Brighter teal means covered; dimmer orange means further away.`);
-    // one ordered scale: a smooth warm ramp while your pot is short of the cost (brighter = closer), then two teal steps
+    $('map').setAttribute('aria-label', `World map: your pot covers ${freeNow.length} of ${places.length} countries. Teal means covered, darker teal covered one and a half times over; orange means short, paler orange further away.`);
+    // one ordered scale: a smooth warm ramp while your pot is short of the cost (deeper = closer), then two teal steps
     const n1 = places.filter(p => p.coverage >= 1 && p.coverage < 1.5).length, n2 = places.filter(p => p.coverage >= 1.5).length;
     const ctry = n => `${n}<span class="lg-w"> ${n === 1 ? 'country' : 'countries'}</span>`;
     $('legend').innerHTML = `<div class="lg-scale" aria-label="Colour key: how much of the cost of living there your pot pays">
@@ -582,7 +582,7 @@
   // ---------- the score ring: fills and shifts colour from red through amber to green as it counts up;
   // at 100 it "charges": a flash, two shock waves and a burst of sparks, then it stays lit in green ----------
   const hueAt = v => Math.round(138 * Math.pow(Math.min(100, Math.max(0, v)) / 100, 1.6)); // red, orange, amber, then green near the top
-  const colAt = v => `hsl(${hueAt(v)} 100% ${v >= 100 ? 52 : 58}%)`;
+  const colAt = v => `hsl(${hueAt(v)} 85% ${v >= 100 ? 36 : 44}%)`;
   let pendingScore = null;
   function paintRing(v) {
     const arc = $('scoreArc'), C = 2 * Math.PI * 50, c = colAt(v);
@@ -669,8 +669,8 @@
     const rent = g('rent1_out') != null ? g('rent1_out') : g('rent3_out') != null ? g('rent3_out') * 0.6 : null;
     if (rent == null) return '';
     const pay = cur.pot * cur.h.rate / 12;
-    const parts = [['Rent', rent, '#38f0ff', 'house'], ['Bills', g('bills') || 0, '#8b7bff', 'zap'], ['Internet and phone', (g('internet') || 0) + (g('mobile') || 0), '#ff6bd6', 'wifi'],
-      ['Transport', g('transit') || 0, '#ffc83d', 'tram-front'], ['Gym', g('gym') || 0, '#ff8a3d', 'dumbbell']].filter(x => x[1] > 0);
+    const parts = [['Rent', rent, '#257de0', 'house'], ['Bills', g('bills') || 0, '#f47230', 'zap'], ['Internet and phone', (g('internet') || 0) + (g('mobile') || 0), '#00b894', 'wifi'],
+      ['Transport', g('transit') || 0, '#f2a600', 'tram-front'], ['Gym', g('gym') || 0, '#ee7fac', 'dumbbell']].filter(x => x[1] > 0);
     const fixed = parts.reduce((a, x) => a + x[1], 0), left = pay - fixed, total = Math.max(pay, fixed);
     const coffee = g('coffee'), cups = coffee && left > 0 ? left / 30.4 / coffee : 0;
     return `<div class="mi">
@@ -845,14 +845,16 @@
   // ---------- share cards: four story-sized images (1080 x 1920), never with an amount on them ----------
   const CW = 1080, CH = 1920, EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  // the cards share the page's warm light look: an ivory card, a soft glow behind the main figure, white split-flap tiles
+  const CK = { bg: '#fbf7f1', ink: '#1f1a14', ink2: '#5c5248', sun: '#c2410c', teal: '#0f766e', gold: '#a16207' };
+  const FD = '-apple-system, "SF Pro Display", Inter, "Segoe UI", sans-serif', FT = '-apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif';
   function cardBase(ctx, glow) {
-    ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, CW, CH);
-    ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 2;
-    for (let x = 0; x <= CW; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
-    for (let y = 0; y <= CH; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
-    const g = ctx.createRadialGradient(CW / 2, 380, 40, CW / 2, 380, 900); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = CK.bg; ctx.fillRect(0, 0, CW, CH);
+    const sun = ctx.createRadialGradient(CW / 2, -120, 40, CW / 2, -120, 1100); sun.addColorStop(0, 'rgba(255,170,110,0.55)'); sun.addColorStop(1, 'rgba(255,170,110,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0, 0, CW, CH);
+    const g = ctx.createRadialGradient(CW / 2, 860, 40, CW / 2, 860, 760); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
-    flapDraw(ctx, 'WHEN CAN I FIRE?', CW / 2, CH - 150, 40, '#f4f1e6', 'center', 'FIRE?');
+    flapDraw(ctx, 'WHEN CAN I FIRE?', CW / 2, CH - 150, 40, CK.ink, 'center', 'FIRE?');
   }
   function flapDraw(ctx, text, x, y, size, color, align, hi) {
     const w = size * 0.8, gap = size * 0.1, h = size * 1.32, total = text.length * (w + gap) - gap;
@@ -861,10 +863,11 @@
     ctx.font = `700 ${size}px "B612 Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     [...text].forEach((ch, i) => {
       if (ch !== ' ') {
-        rr(ctx, cx, y - h / 2, w, h, size * 0.14); ctx.fillStyle = '#16171d'; ctx.fill();
-        ctx.fillStyle = '#0e0f13'; ctx.fillRect(cx, y, w, h / 2 - size * 0.08);
-        ctx.fillStyle = hiFrom >= 0 && i >= hiFrom && i < hiFrom + hi.length ? '#ffc83d' : color; ctx.fillText(ch, cx + w / 2, y + size * 0.04);
-        ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(cx, y - 1, w, 2);
+        rr(ctx, cx, y - h / 2, w, h, size * 0.14); ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(74,50,26,0.14)'; ctx.stroke();
+        ctx.fillStyle = 'rgba(74,50,26,0.04)'; ctx.fillRect(cx + 1, y, w - 2, h / 2 - size * 0.08);
+        ctx.fillStyle = hiFrom >= 0 && i >= hiFrom && i < hiFrom + hi.length ? CK.sun : color; ctx.fillText(ch, cx + w / 2, y + size * 0.04);
+        ctx.fillStyle = 'rgba(74,50,26,0.12)'; ctx.fillRect(cx, y - 1, w, 2);
       }
       cx += w + gap;
     });
@@ -881,81 +884,81 @@
   function cardWhen(ctx) {
     const k = Math.min(1, Math.max(0, (cur && cur.prog) || 0)), c = colAt(k * 100), yt = cur && cur.yt;
     const now = yt && yt.status === 'reached', yr = cur && cur.yr, where = (cur && cur.inWhere) || 'the UK';
-    cardBase(ctx, `hsla(${hueAt(k * 100)},100%,55%,0.22)`);
-    flapDraw(ctx, 'WORK OPTIONAL', CW / 2, 300, 62, '#f4f1e6', 'center');
-    ctx.lineCap = 'round'; ctx.lineWidth = 56; ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, 0, Math.PI * 2); ctx.stroke();
-    if (k > 0) { ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); ctx.shadowBlur = 0; }
+    cardBase(ctx, `hsla(${hueAt(k * 100)},90%,60%,0.16)`);
+    flapDraw(ctx, 'WORK OPTIONAL', CW / 2, 300, 62, CK.ink, 'center');
+    ctx.lineCap = 'round'; ctx.lineWidth = 56; ctx.strokeStyle = 'rgba(74,50,26,0.08)'; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, 0, Math.PI * 2); ctx.stroke();
+    if (k > 0) { ctx.strokeStyle = c; ctx.shadowColor = 'rgba(74,50,26,0.18)'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(CW / 2, 860, 320, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); ctx.shadowBlur = 0; }
     // inside the ring, in the board's own language: a gold split-flap "DEPARTS", the year sized to sit inside the ring, and
     // how far away it is (the ring's inside is about 530px wide)
-    flapDraw(ctx, 'DEPARTS', CW / 2, 745, 40, '#ffc83d', 'center');
+    flapDraw(ctx, 'DEPARTS', CW / 2, 745, 40, CK.sun, 'center');
     const yrsAway = yt && yt.status === 'on-track' ? Math.ceil(yt.months / 12) : null;
-    if (now) textFit(ctx, 'NOW', 925, 800, 150, 'Unbounded', '#2dffc4', 480);
-    else textFit(ctx, yr ? String(yr) : '100+', 925, 800, 150, 'Unbounded', '#ffffff', 480);
-    textC(ctx, now ? 'from today' : yrsAway ? `in ${yrsAway} ${yrsAway === 1 ? 'year' : 'years'}` : 'years at this pace', 1000, '500 40px "Space Grotesk"', 'rgba(255,255,255,0.6)');
-    textFit(ctx, 'in ' + where, 1360, 800, 84, 'Unbounded', '#38f0ff', CW - 160);
-    textC(ctx, now ? 'My money could pay my way there for good.' : `I have ${pct(k)} of my number.`, 1480, '500 46px "Space Grotesk"', 'rgba(255,255,255,0.75)');
+    if (now) textFit(ctx, 'NOW', 925, 800, 170, FD, CK.teal, 480);
+    else textFit(ctx, yr ? String(yr) : '100+', 925, 800, 170, FD, CK.ink, 480);
+    textC(ctx, now ? 'from today' : yrsAway ? `in ${yrsAway} ${yrsAway === 1 ? 'year' : 'years'}` : 'years at this pace', 1000, `500 40px ${FT}`, CK.ink2);
+    textFit(ctx, 'in ' + where, 1360, 800, 90, FD, CK.sun, CW - 160);
+    textC(ctx, now ? 'My money could pay my way there for good.' : `I have ${pct(k)} of my number.`, 1480, `500 46px ${FT}`, CK.ink2);
   }
   function cardPass(ctx) {
     const rows = boardRows(cur.by, cur.pot, cur.h.rate, boardMode());
     const pick = (S.place && S.place.includes('|') && rows.find(r => r.key === S.place)) || rows.find(r => r.st !== 'now') || rows[0];
     const homeCap = CITY.find(c => c.code === S.home && c.capital), from = plain(homeCap ? homeCap.city : short(S.home)).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
-    cardBase(ctx, 'rgba(255,200,61,0.18)');
-    flapDraw(ctx, 'BOARDING PASS', CW / 2, 280, 62, '#ffc83d', 'center');
+    cardBase(ctx, 'rgba(255,190,90,0.16)');
+    flapDraw(ctx, 'BOARDING PASS', CW / 2, 280, 62, CK.ink, 'center');
     const x = 90, y = 440, w = CW - 180, h = 1060;
-    rr(ctx, x, y, w, h, 46); ctx.fillStyle = '#f4f1e6'; ctx.fill();
-    ctx.fillStyle = '#050507'; ctx.beginPath(); ctx.arc(x, y + 700, 44, 0, Math.PI * 2); ctx.arc(x + w, y + 700, 44, 0, Math.PI * 2); ctx.fill();
-    ctx.setLineDash([16, 14]); ctx.strokeStyle = 'rgba(5,5,7,0.25)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 60, y + 700); ctx.lineTo(x + w - 60, y + 700); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.shadowColor = 'rgba(74,50,26,0.22)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; rr(ctx, x, y, w, h, 46); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = CK.bg; ctx.beginPath(); ctx.arc(x, y + 700, 44, 0, Math.PI * 2); ctx.arc(x + w, y + 700, 44, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([16, 14]); ctx.strokeStyle = 'rgba(74,50,26,0.22)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 60, y + 700); ctx.lineTo(x + w - 60, y + 700); ctx.stroke(); ctx.setLineDash([]);
     if (!pick) return;
     const to = plain(pick.country).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
-    ctx.textAlign = 'left'; ctx.fillStyle = '#0b0c10'; ctx.font = '800 130px Unbounded'; ctx.fillText(from, x + 60, y + 220);
+    ctx.textAlign = 'left'; ctx.fillStyle = CK.ink; ctx.font = `800 140px ${FD}`; ctx.fillText(from, x + 60, y + 220);
     ctx.textAlign = 'right'; ctx.fillText(to, x + w - 60, y + 220);
-    ctx.fillStyle = 'rgba(11,12,16,0.55)'; ctx.font = '500 40px "Space Grotesk"'; ctx.textAlign = 'left'; ctx.fillText(homeCap ? homeCap.city : short(S.home), x + 64, y + 300);
+    ctx.fillStyle = CK.ink2; ctx.font = `500 40px ${FT}`; ctx.textAlign = 'left'; ctx.fillText(homeCap ? homeCap.city : short(S.home), x + 64, y + 300);
     ctx.textAlign = 'right'; ctx.fillText(pick.country, x + w - 64, y + 300);
-    ctx.strokeStyle = '#ff6b3d'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(CW / 2 - 60, y + 80); ctx.lineTo(CW / 2 + 50, y + 80); ctx.moveTo(CW / 2 + 24, y + 58); ctx.lineTo(CW / 2 + 52, y + 80); ctx.lineTo(CW / 2 + 24, y + 102); ctx.stroke();
+    ctx.strokeStyle = CK.sun; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(CW / 2 - 60, y + 80); ctx.lineTo(CW / 2 + 50, y + 80); ctx.moveTo(CW / 2 + 24, y + 58); ctx.lineTo(CW / 2 + 52, y + 80); ctx.lineTo(CW / 2 + 24, y + 102); ctx.stroke();
     const F = [['Passenger', 'Future me'], ['Departs', pick.dep === 'NOW' ? 'Now' : pick.dep], ['Gate', 'FIRE'], ['Seat', trim(S.rate) + '%'], ['Class', boardMode() === 'expat' ? 'Expat' : 'Local'], ['Status', STATUS[pick.st][0]]];
     F.forEach(([k, v], i) => { const fx = x + 64 + [0, 0.38, 0.69][i % 3] * (w - 128), fy = y + 420 + Math.floor(i / 3) * 150;
-      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(11,12,16,0.5)'; ctx.font = '600 30px "Space Grotesk"'; ctx.fillText(k, fx, fy);
-      ctx.fillStyle = '#0b0c10'; ctx.font = '800 38px Unbounded'; ctx.fillText(v, fx, fy + 58); });
+      ctx.textAlign = 'left'; ctx.fillStyle = CK.ink2; ctx.font = `600 30px ${FT}`; ctx.fillText(k, fx, fy);
+      ctx.fillStyle = CK.ink; ctx.font = `800 42px ${FD}`; ctx.fillText(v, fx, fy + 58); });
     let seed = [...pick.country].reduce((a, ch) => a + ch.charCodeAt(0), 7), bx = x + 80;
-    ctx.fillStyle = '#0b0c10';
+    ctx.fillStyle = CK.ink;
     while (bx < x + w - 80) { seed = (seed * 9301 + 49297) % 233280; const bw = 4 + (seed % 5) * 3; ctx.fillRect(bx, y + 790, bw, 200); bx += bw + 6 + (seed % 3) * 3; }
-    textC(ctx, pick.dep === 'NOW' ? 'Boarding now. See you there.' : 'Departing ' + pick.dep + '. Bags not yet packed.', 1640, '500 44px "Space Grotesk"', 'rgba(255,255,255,0.75)');
+    textC(ctx, pick.dep === 'NOW' ? 'Boarding now. See you there.' : 'Departing ' + pick.dep + '. Bags not yet packed.', 1640, `500 44px ${FT}`, CK.ink2);
   }
   function cardWhere(ctx) {
     const rows = boardRows(cur.by, cur.pot, cur.h.rate, 'local'), now = rows.filter(r => r.st === 'now');
     const countries = Object.values(cur.by).filter(p => p.coverage >= 1 && sensible(p.code)).length;
-    cardBase(ctx, 'rgba(45,255,196,0.2)');
-    flapDraw(ctx, countries ? 'I COULD STOP' : 'NEXT STOP', CW / 2, 300, 62, '#f4f1e6', 'center');
+    cardBase(ctx, 'rgba(20,184,166,0.14)');
+    flapDraw(ctx, countries ? 'I COULD STOP' : 'NEXT STOP', CW / 2, 300, 62, CK.ink, 'center');
     if (countries) {
-      flapDraw(ctx, 'WORKING TODAY IN', CW / 2, 400, 52, '#f4f1e6', 'center');
-      textC(ctx, String(countries), 790, '800 330px Unbounded', '#2dffc4');
-      textC(ctx, countries === 1 ? 'country' : 'countries', 890, '700 64px Unbounded', '#ffffff');
+      flapDraw(ctx, 'WORKING TODAY IN', CW / 2, 400, 52, CK.ink, 'center');
+      textC(ctx, String(countries), 790, `800 330px ${FD}`, CK.teal);
+      textC(ctx, countries === 1 ? 'country' : 'countries', 890, `700 64px ${FD}`, CK.ink);
       now.slice(0, 5).forEach((r, i) => { const y = 1060 + i * 100; ctx.font = `72px ${EMOJI}`; ctx.textAlign = 'left'; ctx.fillText(flag(r.code), 230, y);
-        ctx.font = '700 54px "Space Grotesk"'; ctx.fillStyle = '#f4f1e6'; ctx.fillText(r.country, 340, y - 6); });
+        ctx.font = `700 54px ${FT}`; ctx.fillStyle = CK.ink; ctx.fillText(r.country, 340, y - 6); });
     } else if (rows[0]) {
-      textC(ctx, flag(rows[0].code), 820, `220px ${EMOJI}`, '#fff');
-      textC(ctx, rows[0].country, 1010, '800 96px Unbounded', '#ffffff');
-      textC(ctx, 'in ' + rows[0].dep, 1140, '800 120px Unbounded', '#2dffc4');
+      textC(ctx, flag(rows[0].code), 820, `220px ${EMOJI}`, CK.ink);
+      textC(ctx, rows[0].country, 1010, `800 100px ${FD}`, CK.ink);
+      textC(ctx, 'in ' + rows[0].dep, 1140, `800 124px ${FD}`, CK.sun);
     }
   }
   function cardTime(ctx) {
     const list = (bankCache && bankCache.list) || [];
-    cardBase(ctx, 'rgba(56,240,255,0.2)');
-    flapDraw(ctx, 'MY POT ALREADY', CW / 2, 300, 62, '#f4f1e6', 'center');
-    flapDraw(ctx, 'BUYS', CW / 2, 400, 62, '#38f0ff', 'center');
+    cardBase(ctx, 'rgba(20,184,166,0.12)');
+    flapDraw(ctx, 'MY POT ALREADY', CW / 2, 300, 62, CK.ink, 'center');
+    flapDraw(ctx, 'BUYS', CW / 2, 400, 62, CK.sun, 'center');
     const max = Math.max(1, ...list.map(l => l.yrs));
     list.slice(0, 4).forEach((l, i) => { const y = 640 + i * 250;
       ctx.textAlign = 'left'; ctx.font = `64px ${EMOJI}`; ctx.fillText(flag(l.code), 110, y);
-      ctx.font = '700 54px "Space Grotesk"'; ctx.fillStyle = '#f4f1e6'; ctx.fillText(l.name, 210, y - 4);
-      ctx.textAlign = 'right'; ctx.font = '800 84px Unbounded'; ctx.fillStyle = '#ffffff'; ctx.fillText(l.yrs >= 1 ? Math.floor(l.yrs) + ' yrs' : Math.floor(l.yrs * 12) + ' mo', CW - 110, y + 6);
-      rr(ctx, 110, y + 50, CW - 220, 26, 13); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
-      rr(ctx, 110, y + 50, Math.max(26, (CW - 220) * l.yrs / max), 26, 13); const g = ctx.createLinearGradient(110, 0, CW - 110, 0); g.addColorStop(0, '#2dffc4'); g.addColorStop(1, '#38f0ff'); ctx.fillStyle = g; ctx.fill(); });
-    textC(ctx, 'If I stopped today and spent it all.', 1640, '500 44px "Space Grotesk"', 'rgba(255,255,255,0.75)');
+      ctx.font = `700 54px ${FT}`; ctx.fillStyle = CK.ink; ctx.fillText(l.name, 210, y - 4);
+      ctx.textAlign = 'right'; ctx.font = `800 84px ${FD}`; ctx.fillStyle = CK.ink; ctx.fillText(l.yrs >= 1 ? Math.floor(l.yrs) + ' yrs' : Math.floor(l.yrs * 12) + ' mo', CW - 110, y + 6);
+      rr(ctx, 110, y + 50, CW - 220, 26, 13); ctx.fillStyle = 'rgba(74,50,26,0.08)'; ctx.fill();
+      rr(ctx, 110, y + 50, Math.max(26, (CW - 220) * l.yrs / max), 26, 13); const g = ctx.createLinearGradient(110, 0, CW - 110, 0); g.addColorStop(0, '#14b8a6'); g.addColorStop(1, '#0f766e'); ctx.fillStyle = g; ctx.fill(); });
+    textC(ctx, 'If I stopped today and spent it all.', 1640, `500 44px ${FT}`, CK.ink2);
   }
   const CARDS = [['when', cardWhen], ['pass', cardPass], ['where', cardWhere], ['time', cardTime]];
   let cardCanvases = [];
   async function buildCards() {
-    try { await Promise.all(['800 100px Unbounded', '700 100px Unbounded', '700 40px "B612 Mono"', '500 40px "Space Grotesk"', '700 40px "Space Grotesk"'].map(f => document.fonts.load(f))); } catch (e) { /* fall back */ }
+    try { await Promise.all(['800 100px Inter', '700 100px Inter', '500 40px Inter', '700 40px "B612 Mono"'].map(f => document.fonts.load(f))); } catch (e) { /* fall back */ }
     cardCanvases = CARDS.map(([id, draw]) => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; c.dataset.id = id; draw(c.getContext('2d')); return c; });
     $('sCards').replaceChildren(...cardCanvases.map((c, i) => { const f = document.createElement('figure'); f.className = 's-card'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', ['When work is optional', 'Boarding pass', 'Where I could stop', 'Time my pot buys'][i] + ' card'); f.appendChild(c); return f; }));
   }

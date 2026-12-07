@@ -90,4 +90,4 @@ This writes `site/retire-in-portugal/index.html` from `build/page-template.html`
 
 ## Licence
 
-Code: MIT. Data: see the table above. Fonts: Unbounded, Space Grotesk and B612 Mono, all under the SIL Open Font License (`site/fonts/`).
+Code: MIT. Data: see the table above. Fonts: Inter and B612 Mono, both under the SIL Open Font License (on Apple devices the page uses the built-in San Francisco) (`site/fonts/`).
