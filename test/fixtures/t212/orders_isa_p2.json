@@ -1,0 +1,16 @@
+{
+  "items": [
+    {"order": {"id": 9002, "createdAt": "2024-01-04T15:00:00Z", "currency": "GBP", "filledQuantity": 2, "filledValue": 320,
+               "initiatedFrom": "IOS", "instrument": {"ticker": "AAPL_US_EQ", "isin": "US0378331005", "name": "Apple", "currency": "USD"},
+               "quantity": 2, "side": "BUY", "status": "FILLED", "strategy": "QUANTITY", "ticker": "AAPL_US_EQ", "type": "MARKET"},
+     "fill": {"id": 7002, "filledAt": "2024-01-04T15:00:02Z", "price": 200, "quantity": 2, "tradingMethod": "TOTV", "type": "TRADE",
+              "walletImpact": {"currency": "GBP", "fxRate": 0.8, "netValue": 320, "realisedProfitLoss": 0,
+                               "taxes": [{"chargedAt": "2024-01-04T15:00:02Z", "currency": "GBP", "name": "CURRENCY_CONVERSION_FEE", "quantity": 0.48}]}}},
+    {"order": {"id": 9001, "createdAt": "2024-01-03T09:00:00Z", "currency": "GBP", "filledQuantity": 5, "filledValue": 500,
+               "initiatedFrom": "WEB", "instrument": {"ticker": "VWRPl_EQ", "isin": "IE00BK5BQT80", "name": "Vanguard FTSE All-World (Acc)", "currency": "GBP"},
+               "quantity": 5, "side": "BUY", "status": "FILLED", "strategy": "QUANTITY", "ticker": "VWRPl_EQ", "type": "MARKET"},
+     "fill": {"id": 7001, "filledAt": "2024-01-03T09:00:01Z", "price": 100, "quantity": 5, "tradingMethod": "TOTV", "type": "TRADE",
+              "walletImpact": {"currency": "GBP", "fxRate": 1, "netValue": 500, "realisedProfitLoss": 0, "taxes": []}}}
+  ],
+  "nextPagePath": null
+}

@@ -1,0 +1,9 @@
+{
+  "items": [
+    {"amount": 0.5, "currency": "GBP", "dateTime": "2024-03-10T08:00:00Z", "reference": "tx-6", "type": "FEE"},
+    {"amount": 1.5, "currency": "GBP", "dateTime": "2024-03-05T08:00:00Z", "reference": "tx-5", "type": "INTEREST_ON_FREE_CASH"},
+    {"amount": 500, "currency": "GBP", "dateTime": "2024-02-01T12:00:00Z", "reference": "tx-2", "type": "DEPOSIT"},
+    {"amount": 1000, "currency": "GBP", "dateTime": "2024-01-02T12:00:00Z", "reference": "tx-1", "type": "DEPOSIT"}
+  ],
+  "nextPagePath": null
+}

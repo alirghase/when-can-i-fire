@@ -5,3 +5,4 @@ build/cache/
 local/config.json
 local/config.tmp
 local/server.log
+local/cache/

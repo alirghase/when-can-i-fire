@@ -21,10 +21,15 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import alerts  # noqa: E402
+import t212_history  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SITE = (HERE.parent / "site").resolve()
@@ -37,6 +42,12 @@ ACCOUNT_NAMES = ("ISA", "Invest")
 REFRESH_S = 60
 
 STATE = {"connected": False, "accounts": [], "errors": [], "updated": None}
+RAW = {}  # per account: Trading 212's latest summary and positions as they came, for the "Your Trading 212" page
+CACHE_DIR = HERE / "cache"  # your history from Trading 212 (local/cache/, readable by you only, never in git)
+HIST = t212_history.History(CACHE_DIR, lambda acc, path: t212_get(acc, path), lambda: keyed(load_config()),
+                            live=lambda: RAW, log=lambda m: log(m))
+ALERTS = alerts.Alerts(CACHE_DIR / "alerts.json", log=lambda m: log(m))
+BENCH = {}  # (symbol, start) -> (fetched at, prices)
 LOCK = threading.Lock()
 WAKE = threading.Event()
 
@@ -198,8 +209,12 @@ def refresh(cfg, get=None, pause=1.2):
         if i:
             time.sleep(pause)
         name = acc["name"]
+        raw = RAW.setdefault(name, {"has": {}})
         try:
-            a = read_summary(name, get(acc, SUMMARY))
+            summ = get(acc, SUMMARY)
+            a = read_summary(name, summ)
+            raw.update(summary=summ, currency=a["currency"])
+            raw["has"]["summary"] = "ok"
         except Exception as e:  # noqa: BLE001
             errors.append({"account": name, "message": why(e)})
             if name in before:  # show the last good figures, marked as old
@@ -209,10 +224,13 @@ def refresh(cfg, get=None, pause=1.2):
         a["setAside"], a["setAsideGain"] = 0.0, 0.0
         time.sleep(pause)
         try:
-            aside, aside_gain, rows = split(name, read_positions(get(acc, POSITIONS)), gifts)
+            pos_raw = get(acc, POSITIONS)
+            raw["positions"], raw["has"]["positions"] = pos_raw, "ok"
+            aside, aside_gain, rows = split(name, read_positions(pos_raw), gifts)
             a["setAside"], a["setAsideGain"] = aside, aside_gain
             holdings += rows
         except Exception as e:  # noqa: BLE001
+            raw["has"]["positions"] = "missing" if getattr(e, "code", None) in (401, 403) else "error"
             if any(g["account"] == name for g in gifts):
                 old = before.get(name, {})
                 if old.get("setAside") is not None and not old.get("splitMissing"):  # last known split, rather than none
@@ -223,12 +241,19 @@ def refresh(cfg, get=None, pause=1.2):
                        "\"Portfolio\" ticked as well as \"Account data\".") if getattr(e, "code", None) in (401, 403) else why(e)
                 errors.append({"account": name, "message": msg})
         accs.append(a)
+        if a.get("total") is not None and get is t212_get:
+            HIST.snapshot(name, a["total"])
     new = {"connected": bool(keyed(cfg)), "accounts": accs, "errors": errors, "holdings": holdings,
            "giftName": gift_name, "hasGifts": bool(gifts), "configSaved": cfg.get("_saved"),
            "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with LOCK:
         STATE.clear()
         STATE.update(new)
+    if get is t212_get and accs and len(accs) == len(keyed(cfg)) and not any(a.get("splitMissing") for a in accs):
+        try:  # your part of the pot (leaving out shares held for someone else), as on the FIRE page; all accounts in GBP
+            ALERTS.run(sum((a["total"] or 0) - (a.get("setAside") or 0) for a in accs), cfg)
+        except Exception as e:  # noqa: BLE001
+            log(f"Alerts: {e}")
     return new
 
 
@@ -267,6 +292,31 @@ def split_rules(body):
     if gifts and not name:
         raise ValueError("Add whose shares they are, for example Mum.")
     return {"gift_name": name, "gifts": gifts}
+
+
+def t212_view():
+    """For the "Your Trading 212" page: Trading 212's answers as they came, plus whose shares are whose."""
+    cfg = load_config()
+    gifts = [{"account": g["account"], "ticker": g["match"][0], "shares": g["shares"]} for g in clean_gifts(cfg) if g["shares"] is not None]
+    with LOCK:
+        live = {k: dict(v) for k, v in RAW.items()}
+    return HIST.view(live, gifts, str(cfg.get("gift_name") or "").strip()[:30] or "Someone else")
+
+
+def benchmark(sym, start):
+    """An index fund's daily closes from `start` (YYYY-MM-DD), cached for 12 hours."""
+    if sym not in t212_history.BENCHMARKS or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", start or ""):
+        return 400, {"error": "Pick one of the listed funds and a start date."}
+    hit = BENCH.get((sym, start))
+    if hit and time.time() - hit[0] < 12 * 3600:
+        return 200, hit[1]
+    try:
+        out = t212_history.yahoo_closes(sym, start)
+    except Exception as e:  # noqa: BLE001
+        log(f"Benchmark {sym}: {e}")
+        return 502, {"error": "Couldn't get the fund's prices just now. It will try again later."}
+    BENCH[(sym, start)] = (time.time(), out)
+    return 200, out
 
 
 def saved_at():
@@ -332,6 +382,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, dict(STATE))
         if path == "/api/setup":
             return self.send(200, setup_view())
+        if path == "/api/t212/data":
+            return self.send(200, t212_view())
+        if path == "/api/alerts":
+            return self.send(200, ALERTS.view(load_config()))
+        if path == "/api/t212/benchmark":
+            q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+            code, body = benchmark((q.get("sym") or [""])[0], (q.get("from") or [""])[0])
+            return self.send(code, body)
         rel = path.lstrip("/")
         target = (SITE / rel).resolve()
         if target.is_dir():
@@ -350,7 +408,26 @@ class Handler(BaseHTTPRequestHandler):
             assert isinstance(body, dict)
         except (ValueError, OSError, AssertionError):
             return self.send(400, b"Bad request", "text/plain")
+        if path == "/api/t212/sync":
+            HIST.force = bool(body.get("full"))
+            HIST.wake.set()
+            return self.send(200, {"ok": True})
         cfg = load_config()
+        if path == "/api/alerts/levels":
+            ALERTS.set_levels(body.get("levels"))
+            return self.send(200, {"ok": True})
+        if path == "/api/alerts/test":
+            ok = ALERTS.notify("Notifications are on", "You'll hear from me when your pot passes a checkpoint.")
+            return self.send(200, {"ok": ok})
+        if path == "/api/alerts":
+            try:
+                cfg["alerts"] = alerts.clean_settings(body)
+            except ValueError as e:
+                return self.send(400, {"error": str(e)})
+            save_config(cfg)
+            ALERTS.quiet(cfg)
+            ALERTS.save()
+            return self.send(200, ALERTS.view(cfg))
         if path == "/api/setup/split":
             try:
                 cfg.update(split_rules(body))
@@ -375,6 +452,7 @@ class Handler(BaseHTTPRequestHandler):
             cfg["accounts"] = accs
             save_config(cfg)
             WAKE.set()
+            HIST.wake.set()
             time.sleep(0.2)
             return self.send(200, {"ok": True, "saved": saved_at(), **setup_view()})
         return self.send(404, b"Not found", "text/plain")
@@ -391,6 +469,7 @@ def main():
             webbrowser.open(f"http://127.0.0.1:{port}/")
         return
     threading.Thread(target=loop, daemon=True).start()
+    threading.Thread(target=HIST.loop, daemon=True).start()
     log(f"When can I FIRE? (with your live pot) is running at http://127.0.0.1:{port}  (close this window to stop it)")
     if not keyed(load_config()):
         log("Not connected yet: open the page and press Connect to add your Trading 212 key.")

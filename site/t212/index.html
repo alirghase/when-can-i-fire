@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your Trading 212 · When can I FIRE?</title>
+<meta name="description" content="Your Trading 212 accounts in depth: what you put in and what it grew to, your yearly return, ISA allowance, capital gains tax, dividends, fees and where your money sits. Runs on your own computer.">
+<link rel="stylesheet" href="../warm.css">
+<link rel="stylesheet" href="t212.css">
+</head>
+<body class="t2">
+<header class="t2-bar">
+  <a class="t2-back" href="../">‹ When can I FIRE?</a>
+  <div class="t2-bar-r">
+    <span class="t2-sync" id="sync" role="status" aria-live="polite"></span>
+    <span class="seg t2-seg" id="who" role="radiogroup" aria-label="Whose shares to count" hidden></span>
+  </div>
+</header>
+
+<main class="t2-main" id="main">
+  <section class="t2-hero" aria-labelledby="hT">
+    <p class="t2-eyebrow">Your Trading 212, in depth</p>
+    <h1 id="hT"><span class="num" id="hValue">…</span></h1>
+    <p class="t2-sub" id="hSub">Reading your accounts…</p>
+    <div class="t2-kpis" id="kpis"></div>
+  </section>
+
+  <p class="t2-note" id="notice" hidden></p>
+
+  <section class="t2-card t2-wide" aria-labelledby="gT">
+    <div class="t2-head"><h2 id="gT">What you put in, and what it became</h2>
+      <label class="t2-pick">Compare with <select id="bench"></select></label></div>
+    <div class="t2-legend" id="gLeg"></div>
+    <div class="t2-chart" id="gChart" role="img" aria-label="Chart of money put in over time, compared with an index fund"></div>
+    <p class="t2-fine" id="gNote"></p>
+  </section>
+
+  <div class="t2-grid">
+    <section class="t2-card" aria-labelledby="rT"><h2 id="rT">Your returns</h2><div id="returns"></div></section>
+    <section class="t2-card" aria-labelledby="iT"><h2 id="iT">ISA allowance</h2><div id="isa"></div></section>
+    <section class="t2-card t2-wide" aria-labelledby="cT"><h2 id="cT">Capital gains tax <small>Invest account</small></h2><div id="cgt"></div></section>
+    <section class="t2-card t2-wide" aria-labelledby="dT"><h2 id="dT">Dividends and interest</h2><div id="divs"></div></section>
+    <section class="t2-card" aria-labelledby="fT"><h2 id="fT">Fees and currency costs</h2><div id="fees"></div></section>
+    <section class="t2-card" aria-labelledby="aT"><div class="t2-head"><h2 id="aT">Where your money sits</h2></div><div id="alloc"></div></section>
+    <section class="t2-card t2-wide" aria-labelledby="hoT"><h2 id="hoT">Holdings</h2><div id="holdings"></div></section>
+    <section class="t2-card" aria-labelledby="pT"><h2 id="pT">For your FIRE plan</h2><div id="plan"></div></section>
+    <section class="t2-card" aria-labelledby="alT"><h2 id="alT">Alerts on this Mac</h2><div id="alerts"></div></section>
+    <section class="t2-card t2-wide" aria-labelledby="xT"><h2 id="xT">Everything that happened</h2><div id="activity"></div></section>
+    <section class="t2-card" aria-labelledby="piT"><h2 id="piT">Pies and orders waiting</h2><div id="pies"></div></section>
+    <section class="t2-card" aria-labelledby="peT"><h2 id="peT">What your key can see</h2><div id="perms"></div></section>
+  </div>
+
+  <footer class="t2-foot">
+    <p>Everything here is worked out on this computer from Trading 212's own records. Your key and your figures never leave it
+    (fund prices for the comparison come from Yahoo Finance; only the fund's name is sent). These are estimates to help you check
+    and plan, not financial or tax advice: for a tax return, check against Trading 212's annual statement, and talk to an adviser
+    or accountant for anything complex.</p>
+  </footer>
+</main>
+
+<script src="../vendor/d3.min.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
