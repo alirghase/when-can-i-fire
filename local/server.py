@@ -50,6 +50,7 @@ def load_config(path=None):
     path = Path(path or CONFIG_PATH)
     try:
         cfg = json.loads(path.read_text(encoding="utf-8"))
+        cfg["_saved"] = path.stat().st_mtime  # which save these figures follow (the page waits for its own)
     except (OSError, ValueError):
         cfg = {}
     accs = [a for a in (cfg.get("accounts") or []) if isinstance(a, dict) and a.get("name") in ACCOUNT_NAMES]
@@ -63,6 +64,7 @@ def keyed(cfg):
 
 def save_config(cfg, path=None):
     path = Path(path or CONFIG_PATH)
+    cfg = {k: v for k, v in cfg.items() if not k.startswith("_")}
     tmp = path.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # readable by you only
     with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -222,7 +224,7 @@ def refresh(cfg, get=None, pause=1.2):
                 errors.append({"account": name, "message": msg})
         accs.append(a)
     new = {"connected": bool(keyed(cfg)), "accounts": accs, "errors": errors, "holdings": holdings,
-           "giftName": gift_name, "hasGifts": bool(gifts),
+           "giftName": gift_name, "hasGifts": bool(gifts), "configSaved": cfg.get("_saved"),
            "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with LOCK:
         STATE.clear()
@@ -265,6 +267,13 @@ def split_rules(body):
     if gifts and not name:
         raise ValueError("Add whose shares they are, for example Mum.")
     return {"gift_name": name, "gifts": gifts}
+
+
+def saved_at():
+    try:
+        return CONFIG_PATH.stat().st_mtime
+    except OSError:
+        return None
 
 
 def setup_view():
@@ -350,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             save_config(cfg)
             WAKE.set()
             time.sleep(0.2)
-            return self.send(200, {"ok": True})
+            return self.send(200, {"ok": True, "saved": saved_at()})
         accs = merge_keys(body, cfg)
         if path == "/api/setup/check":
             out = {}
@@ -367,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
             save_config(cfg)
             WAKE.set()
             time.sleep(0.2)
-            return self.send(200, {"ok": True, **setup_view()})
+            return self.send(200, {"ok": True, "saved": saved_at(), **setup_view()})
         return self.send(404, b"Not found", "text/plain")
 
 

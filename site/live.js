@@ -88,9 +88,13 @@
   }
 
   // after saving: the server re-reads Trading 212 (a few seconds, it keeps to their rate limits); wait for the new figures
-  async function pollUntilNew() {
+  // `saved` is the time of your save; a refresh that started before it still has the old settings, so wait past it
+  async function pollUntilNew(saved) {
     const was = live && live.updated;
-    for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 1000)); await poll(); if (live && live.updated !== was) return; }
+    for (let i = 0; i < 30; i++) {
+      await new Promise(r => setTimeout(r, 1000)); await poll();
+      if (live && (saved != null ? live.configSaved != null && live.configSaved >= saved : live.updated !== was)) return;
+    }
   }
   // for the journey card (journey.js): the accounts side by side in pounds, for whose shares you picked
   function announce() {
@@ -171,7 +175,7 @@
       if (res.error) { msg.textContent = res.error; return; }
       msg.textContent = 'Connected. Fetching your pot…';
       follow = true; keep();
-      await pollUntilNew(); if (dlg.open) dlg.close();
+      await pollUntilNew(res.saved); if (dlg.open) dlg.close();
     } catch (e) { msg.textContent = "Couldn't reach your FIRE tracker on this computer. Is it still running?"; }
   };
   dlg.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => dlg.close(); });
@@ -214,7 +218,7 @@
       const res = await post('/api/setup/split', { gift_name: $('spName').value.trim(), gifts });
       if (res.error) { $('spMsg').textContent = res.error; return; }
       $('spMsg').textContent = 'Saved. Updating your pot…';
-      await pollUntilNew(); if (sdl.open) sdl.close();
+      await pollUntilNew(res.saved); if (sdl.open) sdl.close();
     } catch (e) { $('spMsg').textContent = "Couldn't reach your FIRE tracker on this computer. Is it still running?"; }
   };
   sdl.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => sdl.close(); });

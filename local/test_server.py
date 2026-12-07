@@ -60,7 +60,11 @@ class Keys(unittest.TestCase):
             p = Path(d) / "config.json"
             server.save_config({"accounts": [{"name": "ISA", "api_key": "k", "api_secret": "s"}]}, p)
             self.assertEqual(p.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(server.load_config(p)["accounts"][0]["api_key"], "k")
+            loaded = server.load_config(p)
+            self.assertEqual(loaded["accounts"][0]["api_key"], "k")
+            self.assertEqual(loaded["_saved"], p.stat().st_mtime)
+            server.save_config(loaded, p)  # the save time is never written into the file
+            self.assertNotIn("_saved", p.read_text())
 
     def test_hint_shows_only_last_four(self):
         self.assertEqual(server.key_hint("abcdefghijkl"), "…ijkl")
