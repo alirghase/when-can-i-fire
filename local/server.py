@@ -32,6 +32,7 @@ CONFIG_PATH = HERE / "config.json"
 DEFAULT_PORT = 8213  # the separate live-investment-tracker uses 8212, so both can run at once
 T212_BASE = "https://live.trading212.com/api/v0"
 SUMMARY = "/equity/account/summary"  # Trading 212 allows 1 call every 5 seconds per key
+POSITIONS = "/equity/positions"      # needs the "Portfolio" permission; only used to leave out shares that aren't yours
 ACCOUNT_NAMES = ("ISA", "Invest")
 REFRESH_S = 60
 
@@ -123,6 +124,59 @@ def read_summary(name, s):
             "cost": num(inv.get("totalCost")), "gain": num(inv.get("unrealizedProfitLoss"))}
 
 
+# ---------- shares you hold for someone else (same rules as the Live investment tracker's "gifts") ----------
+# config.json: "gift_name": "Mum", "gifts": [{"account": "ISA", "match": ["VUAG"], "shares": 12.5}]
+# A rule picks the holdings in that account whose ticker or name contains any "match" text (any case). "shares" of
+# each one (or "fraction" of it, 0 to 1) belong to the other person and are left out of your pot.
+def clean_gifts(cfg):
+    out = []
+    for g in cfg.get("gifts") or []:
+        if not isinstance(g, dict) or g.get("account") not in ACCOUNT_NAMES:
+            continue
+        match = [str(m) for m in (g.get("match") or []) if str(m).strip()]
+        if match and (num(g.get("shares")) is not None or num(g.get("fraction")) is not None):
+            out.append({"account": g["account"], "match": match, "shares": num(g.get("shares")), "fraction": num(g.get("fraction"))})
+    return out
+
+
+def gift_fraction(account, p, gifts):
+    """The share of one holding that belongs to someone else: shares / quantity held, or an explicit fraction, 0 to 1."""
+    text = f"{p.get('ticker', '')} {p.get('name', '')}".lower()
+    g = next((g for g in gifts if g["account"] == account and any(m.lower() in text for m in g["match"])), None)
+    qty = p.get("quantity") or 0
+    if not g or qty <= 0:
+        return 0.0
+    f = g["fraction"] if g["fraction"] is not None else (g["shares"] or 0) / qty
+    return max(0.0, min(1.0, f))
+
+
+def read_positions(raw):
+    """Trading 212's open positions -> ticker, name, quantity, value and gain in the account's currency."""
+    items = raw if isinstance(raw, list) else (raw or {}).get("items", []) if isinstance(raw, dict) else []
+    out = []
+    for p in items:
+        if not isinstance(p, dict):
+            continue
+        inst = p.get("instrument") if isinstance(p.get("instrument"), dict) else {}
+        wallet = p.get("walletImpact") if isinstance(p.get("walletImpact"), dict) else {}
+        out.append({"ticker": str(inst.get("ticker") or p.get("ticker") or "?")[:40], "name": str(inst.get("name") or "")[:80],
+                    "quantity": num(p.get("quantity")) or 0.0, "value": num(wallet.get("currentValue")),
+                    "gain": num(wallet.get("unrealizedProfitLoss"))})
+    return out
+
+
+def split(account, positions, gifts):
+    """How much of an account is someone else's: value and gain of their shares, and each holding with its split."""
+    aside = aside_gain = 0.0
+    rows = []
+    for p in positions:
+        f = gift_fraction(account, p, gifts)
+        aside += (p["value"] or 0) * f
+        aside_gain += (p["gain"] or 0) * f
+        rows.append(dict(p, account=account, asideShares=round(p["quantity"] * f, 6)))
+    return aside, aside_gain, rows
+
+
 def why(e):
     code = getattr(e, "code", None)
     return {401: "Trading 212 didn't accept this key and secret. Check you pasted both, with nothing missing.",
@@ -134,19 +188,41 @@ def why(e):
 
 def refresh(cfg, get=None, pause=1.2):
     get = get or t212_get
-    accs, errors = [], []
+    accs, errors, holdings = [], [], []
+    gifts, gift_name = clean_gifts(cfg), (str(cfg.get("gift_name") or "").strip()[:30] or "Someone else")
     with LOCK:
         before = {a["name"]: a for a in STATE.get("accounts", [])}
     for i, acc in enumerate(keyed(cfg)):
         if i:
             time.sleep(pause)
+        name = acc["name"]
         try:
-            accs.append(read_summary(acc["name"], get(acc, SUMMARY)))
+            a = read_summary(name, get(acc, SUMMARY))
         except Exception as e:  # noqa: BLE001
-            errors.append({"account": acc["name"], "message": why(e)})
-            if acc["name"] in before:  # show the last good figures, marked as old
-                accs.append(dict(before[acc["name"]], stale=True))
-    new = {"connected": bool(keyed(cfg)), "accounts": accs, "errors": errors,
+            errors.append({"account": name, "message": why(e)})
+            if name in before:  # show the last good figures, marked as old
+                accs.append(dict(before[name], stale=True))
+            continue
+        # The holdings list: to leave out someone else's shares, and to choose them on the page
+        a["setAside"], a["setAsideGain"] = 0.0, 0.0
+        time.sleep(pause)
+        try:
+            aside, aside_gain, rows = split(name, read_positions(get(acc, POSITIONS)), gifts)
+            a["setAside"], a["setAsideGain"] = aside, aside_gain
+            holdings += rows
+        except Exception as e:  # noqa: BLE001
+            if any(g["account"] == name for g in gifts):
+                old = before.get(name, {})
+                if old.get("setAside") is not None and not old.get("splitMissing"):  # last known split, rather than none
+                    a["setAside"], a["setAsideGain"] = old["setAside"], old.get("setAsideGain", 0.0)
+                else:
+                    a["splitMissing"] = True
+                msg = (f"Can't see your holdings, so {gift_name}'s shares can't be left out. Make a new key with "
+                       "\"Portfolio\" ticked as well as \"Account data\".") if getattr(e, "code", None) in (401, 403) else why(e)
+                errors.append({"account": name, "message": msg})
+        accs.append(a)
+    new = {"connected": bool(keyed(cfg)), "accounts": accs, "errors": errors, "holdings": holdings,
+           "giftName": gift_name, "hasGifts": bool(gifts),
            "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with LOCK:
         STATE.clear()
@@ -170,6 +246,25 @@ def check_key(acc):
         return {"ok": True}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "message": why(e)}
+
+
+def split_rules(body):
+    """From the page's "Shares that aren't yours" box: a name and, per holding, how many shares are theirs."""
+    name = str(body.get("gift_name") or "").strip()[:30]
+    gifts = []
+    for g in (body.get("gifts") or [])[:200]:
+        if not isinstance(g, dict) or g.get("account") not in ACCOUNT_NAMES:
+            continue
+        ticker, shares = str(g.get("ticker") or "").strip()[:40], num(g.get("shares"))
+        if not ticker or shares is None:
+            continue
+        if shares < 0:
+            raise ValueError("Shares can't be below zero.")
+        if shares > 0:
+            gifts.append({"account": g["account"], "match": [ticker], "shares": shares})
+    if gifts and not name:
+        raise ValueError("Add whose shares they are, for example Mum.")
+    return {"gift_name": name, "gifts": gifts}
 
 
 def setup_view():
@@ -247,6 +342,15 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, OSError, AssertionError):
             return self.send(400, b"Bad request", "text/plain")
         cfg = load_config()
+        if path == "/api/setup/split":
+            try:
+                cfg.update(split_rules(body))
+            except ValueError as e:
+                return self.send(400, {"error": str(e)})
+            save_config(cfg)
+            WAKE.set()
+            time.sleep(0.2)
+            return self.send(200, {"ok": True})
         accs = merge_keys(body, cfg)
         if path == "/api/setup/check":
             out = {}

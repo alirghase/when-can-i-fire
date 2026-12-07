@@ -88,6 +88,66 @@ class Refresh(unittest.TestCase):
         self.assertFalse(server.refresh({"accounts": []}, get=None)["connected"])
 
 
+POS = [{"quantity": 20, "instrument": {"ticker": "VUAGl_EQ", "name": "Vanguard S&P 500 (Acc)"},
+        "walletImpact": {"currentValue": 2000.0, "unrealizedProfitLoss": 400.0}},
+       {"quantity": 10, "instrument": {"ticker": "AAPL_US_EQ", "name": "Apple"},
+        "walletImpact": {"currentValue": 1500.0, "unrealizedProfitLoss": 300.0}}]
+
+
+class Gifts(unittest.TestCase):
+    def test_shares_are_split_by_value_and_gain(self):
+        gifts = server.clean_gifts({"gifts": [{"account": "ISA", "match": ["vuag"], "shares": 5}]})
+        aside, gain, rows = server.split("ISA", server.read_positions(POS), gifts)
+        self.assertAlmostEqual(aside, 500.0)   # 5 of 20 shares of £2,000
+        self.assertAlmostEqual(gain, 100.0)    # and 5/20 of the £400 gain
+        self.assertEqual(rows[0]["asideShares"], 5)
+
+    def test_rule_only_applies_to_its_account(self):
+        gifts = server.clean_gifts({"gifts": [{"account": "Invest", "match": ["Apple"], "shares": 10}]})
+        self.assertEqual(server.split("ISA", server.read_positions(POS), gifts)[0], 0)
+
+    def test_fraction_and_clamping(self):
+        p = {"ticker": "X", "name": "", "quantity": 4}
+        self.assertEqual(server.gift_fraction("ISA", p, [{"account": "ISA", "match": ["x"], "shares": 99, "fraction": None}]), 1.0)
+        self.assertEqual(server.gift_fraction("ISA", p, [{"account": "ISA", "match": ["x"], "shares": None, "fraction": 0.25}]), 0.25)
+
+    def test_old_tracker_rules_are_read(self):
+        cfg = {"gift_name": "Mum", "gifts": [{"account": "ISA", "match": ["Apple"], "shares": 10}, {"account": "Nope", "match": ["x"], "shares": 1}, "junk"]}
+        self.assertEqual(len(server.clean_gifts(cfg)), 1)
+
+    def test_rules_from_the_page(self):
+        r = server.split_rules({"gift_name": " Mum ", "gifts": [{"account": "ISA", "ticker": "AAPL_US_EQ", "shares": 3},
+                                                              {"account": "ISA", "ticker": "VUAGl_EQ", "shares": 0}]})
+        self.assertEqual(r, {"gift_name": "Mum", "gifts": [{"account": "ISA", "match": ["AAPL_US_EQ"], "shares": 3}]})
+        with self.assertRaises(ValueError):
+            server.split_rules({"gifts": [{"account": "ISA", "ticker": "X", "shares": 1}]})  # whose?
+        with self.assertRaises(ValueError):
+            server.split_rules({"gift_name": "Mum", "gifts": [{"account": "ISA", "ticker": "X", "shares": -1}]})
+
+    def test_refresh_reports_the_split(self):
+        cfg = {"gift_name": "Mum", "gifts": [{"account": "ISA", "match": ["Apple"], "shares": 4}],
+               "accounts": [{"name": "ISA", "api_key": "k", "api_secret": "s"}]}
+        st = server.refresh(cfg, get=lambda acc, path: POS if path == server.POSITIONS else SUMMARY, pause=0)
+        a = st["accounts"][0]
+        self.assertAlmostEqual(a["setAside"], 600.0)
+        self.assertAlmostEqual(a["setAsideGain"], 120.0)
+        self.assertTrue(st["hasGifts"])
+        self.assertEqual(st["giftName"], "Mum")
+
+    def test_no_portfolio_permission_is_flagged(self):
+        cfg = {"gift_name": "Mum", "gifts": [{"account": "ISA", "match": ["Apple"], "shares": 4}],
+               "accounts": [{"name": "ISA", "api_key": "k", "api_secret": "s"}]}
+        server.STATE.clear()
+
+        def get(acc, path):
+            if path == server.POSITIONS:
+                raise urllib.error.HTTPError("u", 403, "no", {}, None)
+            return SUMMARY
+        st = server.refresh(cfg, get=get, pause=0)
+        self.assertTrue(st["accounts"][0]["splitMissing"])
+        self.assertIn("Portfolio", st["errors"][0]["message"])
+
+
 class Web(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

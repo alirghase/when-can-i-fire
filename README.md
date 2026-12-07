@@ -27,13 +27,14 @@ The public website never sees your money. To have it use your real Trading 212 p
 
 1. **Download** this project (green **Code** button → **Download ZIP**) and unzip it.
 2. **Start it:** on a Mac double-click `start-mac.command`; on Windows double-click `start-windows.bat`. It opens at http://127.0.0.1:8213. (Mac: `bash local/install-mac.sh` once keeps it running in the background and starts it when you log in.)
-3. **Press Connect** and paste a Trading 212 API key and secret (Settings → API (Beta) → Generate API key, tick only **Account data**). One key per account: ISA, Invest, or both.
+3. **Press Connect** and paste a Trading 212 API key and secret (Settings → API (Beta) → Generate API key, tick **Account data** and **Portfolio**). One key per account: ISA, Invest, or both.
 
 "Investment value" then fills itself in with your ISA and Invest totals (holdings at today's prices plus uninvested cash, before tax) and updates every minute, so the answer, the chart and the map use your real pot. Type your own amount any time; a link puts the live total back.
 
 - Your key is saved in `local/config.json` on your computer (readable by you only, never committed) and sent only to Trading 212. The page never gets it back.
 - It listens on 127.0.0.1 only, refuses requests from other websites, and doesn't load the visit counter.
 - The key only needs **Account data**, so it can't trade or move money. If one ever leaks, delete it in Trading 212.
+- **Holding shares for someone else** (a parent, a child)? Press **Not all yours?**, name them and say how many shares of each holding are theirs. Then a **Mine / theirs / Both** switch picks whose money the FIRE answer counts; cash always counts as yours. This needs the key's **Portfolio** permission as well. Rules written for the Live investment tracker (`gifts` and `gift_name` in its `config.json`) work here too.
 - Pensions and SIPPs aren't visible through the Trading 212 API. For gains in your Invest account, it reminds you that capital gains tax can apply when you sell; ISA money is tax-free.
 
 ## Where the numbers come from
