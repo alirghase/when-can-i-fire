@@ -831,7 +831,8 @@
   monIn.addEventListener('focus', () => { monIn.value = String(Math.round(toD(S.monthly || 0))); monIn.select(); });
   // for live.js, which runs only on the private copy on your own computer (local/server.py): it fills in the pot from
   // Trading 212. Amounts are in pounds, like S.pot.
-  window.FirePlay = { setPot: g => { S.pot = Math.max(0, +g || 0); showPot(); save(); render(); }, pot: () => S.pot, money };
+  window.FirePlay = { setPot: g => { S.pot = Math.max(0, +g || 0); showPot(); save(); render(); }, pot: () => S.pot, money,
+    setMonthly: g => { S.monthly = Math.max(0, +g || 0); showMon(); save(); render(); } };
   monIn.addEventListener('input', () => { const v = parseMoney(monIn.value); if (v != null) { S.monthly = fromD(v); save(); render(); } });
   monIn.addEventListener('blur', showMon);
   const quickBtns = () => { if (!$('quick')) return; $('quick').innerHTML = [10000, 50000, 100000, 250000, 500000, 1000000].map(v => `<button type="button" data-v="${v}">${compactD(v)}</button>`).join(''); };

@@ -37,6 +37,22 @@ The public website never sees your money. To have it use your real Trading 212 p
 - **Holding shares for someone else** (a parent, a child)? Press **Not all yours?**, name them and say how many shares of each holding are theirs. Then a **Mine / theirs / Both** switch picks whose money the FIRE answer counts; cash always counts as yours. This needs the key's **Portfolio** permission as well. Rules written for the Live investment tracker (`gifts` and `gift_name` in its `config.json`) work here too.
 - Pensions and SIPPs aren't visible through the Trading 212 API. For gains in your Invest account, it reminds you that capital gains tax can apply when you sell; ISA money is tax-free.
 
+### Your Trading 212, in depth
+
+The link **Your Trading 212 in depth** (under "Investment value") opens a page that reads your whole Trading 212 history and works out, on your computer:
+
+- **What you put in and what it became**, against the same deposits put into an index fund on the same days (global, US or developed-world; prices from Yahoo Finance).
+- **Your yearly return**: money-weighted (XIRR) per account and together, and where the growth came from (prices and currency, dividends, interest, fees). A time-weighted return builds up from the daily values the tracker keeps.
+- **ISA allowance** used and left this tax year (flexible ISA rules: money taken out can go back in the same year), and earlier years.
+- **Capital gains tax** for the Invest account with HMRC's matching rules (same day, 30 days, Section 104 pool): gains by tax year, allowance left, tax at basic and higher rates, "if you sold everything today", and every sale with how it was matched.
+- **Dividends and interest**: each month, by holding, by tax year, and a forecast for the next 12 months.
+- **Fees**: currency conversion, stamp duty and others, and the FX fee as a share of foreign trades.
+- **Where your money sits**: by holding, fund or share, ISA or taxable, currency and where it's registered. Plus holdings, pies, orders waiting, and a searchable list of everything that happened.
+- **For your plan**: your saving pace over the last 12 months, with a button to use it as "Adding each month".
+- **Alerts on this Mac**: a notification when your pot (your part) passes a FIRE level, a round number (every £5,000 by default), an amount you pick, or a new high. Each tells you once.
+
+It needs more of the key's read-only permissions: tick **History** (orders, dividends, transactions) as well, and optionally **Metadata**, **Pies** and **Orders (read)**. The page lists what your key can see and what to tick. History is kept in `local/cache/` (readable by you only, never committed) and refreshed every 6 hours within Trading 212's rate limits. Estimates to help you check and plan, not tax advice.
+
 ## Where the numbers come from
 
 All sources are open, and each figure says where it came from on the page.
@@ -77,7 +93,7 @@ python3 build/build.py
 
 `build/colmix.py` blends the cost-of-living estimates.
 
-The live-pot server is `local/server.py` (Python standard library only) with checks in `local/test_server.py` (`python3 -m unittest discover -s local`); the page side is `site/live.js`, which does nothing on the public site.
+The live-pot server is `local/server.py` (Python standard library only), with the Trading 212 history sync in `local/t212_history.py` and notifications in `local/alerts.py`; checks are in `local/test_*.py` (`python3 -m unittest discover -s local`). The page side is `site/live.js` and `site/t212/`, which do nothing on the public site. `site/t212/calc.js` holds every Trading 212 sum as pure functions (browser and Node), checked in `test/t212.test.js`.
 
 The sums in `site/calc.js` have checks in `test/` (each compares a shortcut formula with a slow month-by-month version). Run them with `node --test`; the deploy runs them too and stops if any fail.
 

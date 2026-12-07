@@ -1,0 +1,8 @@
+[
+  {"averagePricePaid": 100, "createdAt": "2024-01-03T09:00:01Z", "currentPrice": 110, "quantity": 4, "quantityAvailableForTrading": 4, "quantityInPies": 0,
+   "instrument": {"ticker": "VWRPl_EQ", "isin": "IE00BK5BQT80", "name": "Vanguard FTSE All-World (Acc)", "currency": "GBP"},
+   "walletImpact": {"currency": "GBP", "currentValue": 440, "fxImpact": null, "totalCost": 400, "unrealizedProfitLoss": 40}},
+  {"averagePricePaid": 100, "createdAt": "2024-01-04T15:00:02Z", "currentPrice": 105, "quantity": 4, "quantityAvailableForTrading": 4, "quantityInPies": 0,
+   "instrument": {"ticker": "AAPL_US_EQ", "isin": "US0378331005", "name": "Apple", "currency": "USD"},
+   "walletImpact": {"currency": "GBP", "currentValue": 336, "fxImpact": 0, "totalCost": 320, "unrealizedProfitLoss": 16}}
+]

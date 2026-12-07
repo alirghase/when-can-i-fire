@@ -75,8 +75,9 @@
     const whoseInv = t.who === 'me' ? 'Your part of the Invest account' : t.who === 'them' ? `${gn}’s part of the Invest account` : 'The Invest account';
     const cgt = taxable ? `<small class="live-tax">Before tax. ${whoseInv} is up ${esc(FP.money(taxable.gain))}: if you sold, gains above the £3,000 yearly allowance would be taxed (18% or 24%). ISA money is tax-free.</small>` : '';
     const err = errs.length ? `<small class="live-tax">${I('triangle-alert', 13)}${errs.map(e => esc(e.account + ': ' + e.message)).join(' ')}</small>` : '';
+    const deep = ' <a class="live-link" href="t212/">Your Trading 212 in depth ›</a>';
     box.innerHTML = follow || same
-      ? `<span class="live-on"><i class="dot"></i>Live from Trading 212</span> <span>${parts} · ${esc(time(live.updated))}</span> <button type="button" class="live-link" data-act="connect">Keys</button>${whose}${warnSplit}${cgt}${err}`
+      ? `<span class="live-on"><i class="dot"></i>Live from Trading 212</span> <span>${parts} · ${esc(time(live.updated))}</span> <button type="button" class="live-link" data-act="connect">Keys</button>${deep}${whose}${warnSplit}${cgt}${err}`
       : `<span>You typed your own amount. Trading 212 says <b class="num">${esc(FP.money(t.sum))}</b>.</span> <button type="button" class="live-link" data-act="follow">Use my Trading 212 total</button>${err}`;
   }
 
@@ -106,6 +107,26 @@
     apply();
     announce();
   }
+
+  // from the "Your Trading 212" page: "Use my saving pace in my plan"
+  try {
+    const m = localStorage.getItem('afk-t212.monthly');
+    if (m != null) { localStorage.removeItem('afk-t212.monthly'); if (FP.setMonthly && +m >= 0) FP.setMonthly(+m); }
+  } catch (e) { /* private mode */ }
+  // share your FIRE levels with the server on this computer, so it can tell you (a Mac notification) when you pass one
+  let sentLevels = '', lt = null;
+  const shareLevels = st => {
+    const lv = ((st && st.levels) || []).filter(l => l && l.id && l.target > 0).map(l => ({ id: l.id, target: Math.round(l.target) }));
+    const j = JSON.stringify(lv);
+    if (!lv.length || j === sentLevels) return;
+    clearTimeout(lt);
+    lt = setTimeout(() => {
+      fetch('/api/alerts/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels: lv }) })
+        .then(r => { if (r.ok) sentLevels = j; }).catch(() => {});
+    }, 2000);
+  };
+  document.addEventListener('fire:render', e => shareLevels(e.detail));
+  shareLevels(window.FireState);
 
   $('pot').addEventListener('input', e => { if (e.isTrusted && follow && live && live.connected) { follow = false; keep(); draw(); } });
   box.addEventListener('click', e => {

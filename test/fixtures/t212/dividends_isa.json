@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"amount": 3.0, "amountInEuro": 3.75, "currency": "GBP", "grossAmountPerShare": 0.75, "instrument": {"ticker": "AAPL_US_EQ", "isin": "US0378331005", "name": "Apple", "currency": "USD"},
+     "paidOn": "2024-03-15T10:00:00Z", "quantity": 4, "reference": "div-1", "ticker": "AAPL_US_EQ", "tickerCurrency": "USD", "type": "ORDINARY"}
+  ],
+  "nextPagePath": null
+}
