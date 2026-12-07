@@ -21,6 +21,18 @@ No sign-up, no cookies. The only network request is a [GoatCounter](https://www.
 - **Share cards:** four images for your story (when work becomes optional, a boarding pass, where you could stop, and the time your pot buys), never with your amount on them.
 - **More detail,** closed until you open it: how long your pot already lasts, how you compare with UK households your age, other ways to get there, why 4%, and how it's worked out.
 
+## All your accounts in one place (on the website)
+
+Invest in more than one place? Under "Investment value", press **Add your accounts** and add each one: Trading 212, Freetrade, Hargreaves Lansdown, Vanguard, AJ Bell, a pension, crypto, cash. For each, say what type it is (ISA, Lifetime ISA, pension, general account, cash, crypto) and whose it is (yours, your partner's, or joint). Then the FIRE answer uses the total.
+
+- **Type the value,** or **read your broker's file:** download your holdings as a CSV from the broker's website and pick it. It's read on your device, never uploaded. Most brokers' column names are recognised (prices in pence too); you can correct which column is which, and there's a template for anything else.
+- **Mine / Partner's / Both** picks whose money counts. Joint accounts count half each.
+- **Pensions** can be left out of the FIRE pot, since you can't take them before 55 (57 from April 2028).
+- **Gains** in general accounts and crypto are flagged, because capital gains tax can apply above the £3,000 yearly allowance when you sell.
+- **Backup:** download your accounts as a file locked with a passphrase (AES-256, key from PBKDF2-SHA-256 with 600,000 rounds), to move them to another device. Without the passphrase it can't be opened.
+
+Everything stays in your browser's storage; nothing is sent anywhere.
+
 ## Your real pot, live from Trading 212 (on your own computer)
 
 The public website never sees your money. To have it use your real Trading 212 pot, run your own private copy:
@@ -92,6 +104,8 @@ python3 build/build.py
 ```
 
 `build/colmix.py` blends the cost-of-living estimates.
+
+Your accounts across brokers: `site/accounts.js` (the page), with pure functions in `site/portfolio/` (`csv.js` reads broker files, `model.js` adds up accounts, `vault.js` locks backups) checked by `test/portfolio.test.js`.
 
 The live-pot server is `local/server.py` (Python standard library only), with the Trading 212 history sync in `local/t212_history.py` and notifications in `local/alerts.py`; checks are in `local/test_*.py` (`python3 -m unittest discover -s local`). The page side is `site/live.js` and `site/t212/`, which do nothing on the public site. `site/t212/calc.js` holds every Trading 212 sum as pure functions (browser and Node), checked in `test/t212.test.js`.
 
