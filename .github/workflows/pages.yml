@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Calculation tests
-        run: node --test test/
+        run: node --test
       # a question page made by build/new_page.py is a draft until every "WRITE:" in it is written: never publish one
       - name: No unwritten drafts
         run: |
