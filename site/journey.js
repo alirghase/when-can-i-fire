@@ -33,8 +33,8 @@
   // two rings, like an activity watch: the outer closes as you reach your next level, the inner as you reach your number
   const R1 = 62, R2 = 46, C1 = 2 * Math.PI * R1, C2 = 2 * Math.PI * R2;
   const ringSvg = `<svg viewBox="0 0 160 160" aria-hidden="true">
-    <defs><linearGradient id="jG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset="1" stop-color="#ffb340"/></linearGradient>
-    <linearGradient id="jG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f0ff"/><stop offset="1" stop-color="#4dff9a"/></linearGradient></defs>
+    <defs><linearGradient id="jG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#f5507a"/></linearGradient>
+    <linearGradient id="jG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
     <circle class="jr-t jr-t1" cx="80" cy="80" r="${R1}"/><circle class="jr-a" id="jA1" cx="80" cy="80" r="${R1}" stroke="url(#jG1)" stroke-dasharray="0 ${C1}"/>
     <circle class="jr-t jr-t2" cx="80" cy="80" r="${R2}"/><circle class="jr-a" id="jA2" cx="80" cy="80" r="${R2}" stroke="url(#jG2)" stroke-dasharray="0 ${C2}"/>
   </svg><div class="jr-c"><span class="jr-ico" id="jIco"></span><b class="num" id="jN"></b><small id="jOf"></small></div>`;
@@ -122,7 +122,7 @@
     const r = $('jRing').getBoundingClientRect(), wrap = document.createElement('div');
     wrap.className = 'j-conf'; wrap.setAttribute('aria-hidden', 'true');
     wrap.style.left = (r.left + r.width / 2) + 'px'; wrap.style.top = (r.top + r.height / 2) + 'px';
-    const cols = ['#ff5fa2', '#ffb340', '#38f0ff', '#4dff9a', '#a08cff', '#fff'];
+    const cols = ['#ff7a45', '#f5507a', '#f5b324', '#14b8a6', '#6d5ce8', '#60a5fa'];
     for (let i = 0; i < 46; i++) {
       const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 150;
       s.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;--r:${Math.random() * 720 - 360}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * 0.12}s`;
