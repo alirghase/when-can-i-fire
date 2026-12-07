@@ -1,0 +1,25 @@
+/* "Your accounts" (accounts.js): the dialog's list, form and file preview. Uses the dialog and button styles of play.css and warm.css. */
+.acc-list{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:8px}
+.acc-list li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--surface2,#faf6f1);box-shadow:inset 0 0 0 1px var(--line,rgba(74,50,26,.1))}
+.acc-list li div{display:grid;gap:2px;min-width:0}
+.acc-list small{color:var(--ink2);font-size:12.5px}
+.acc-tot{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}
+.acc-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.acc-form select,.acc-cur select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line2,rgba(74,50,26,.2));color:var(--ink)}
+.acc-note,.acc-help{font-size:13px;color:var(--ink2);margin:6px 0 10px;line-height:1.45}
+.acc-how{margin:4px 0 12px}
+.acc-file{cursor:pointer;margin:4px 0 10px}
+.acc-cur{margin:6px 0}
+.acc-cols{margin:8px 0;font-size:13.5px}
+.acc-cols summary{cursor:pointer;color:var(--sun-ink,#c2410c)}
+.acc-pen{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-left:4px}
+.acc-ok{font-size:13.5px;margin:8px 0 4px}
+.acc-warn{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:#9a3412;margin:6px 0}
+.acc-top{list-style:none;margin:4px 0 10px;padding:0;font-size:13px;display:grid;gap:3px}
+.acc-top li{display:flex;justify-content:space-between;gap:10px;color:var(--ink2)}
+.acc-top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-more{margin-top:16px;font-size:13.5px;color:var(--ink2)}
+.acc-more summary{cursor:pointer;display:flex;align-items:center;gap:6px}
+.acc-del{margin-left:auto}
+.acc-line .live-on{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:560px){.acc-form{grid-template-columns:1fr}}

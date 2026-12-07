@@ -82,14 +82,14 @@
     levelUp(lvl, L.length, done.length ? done[done.length - 1] : null);
   }
 
-  // ---------- live mode (only on the private copy on your computer): your accounts side by side ----------
+  // ---------- your accounts side by side: live from Trading 212 on the private copy (live.js), or the accounts you added (accounts.js) ----------
   function drawLive() {
     const el = $('jLive');
     if (!live || !live.rows || !live.rows.length) { el.hidden = true; return; }
     const sum = live.sum || 0, gains = live.rows.filter(r => r.gain != null), gain = gains.reduce((t, r) => t + r.gain, 0);
     const t = live.updated ? new Date(live.updated) : null;
     el.hidden = false;
-    el.innerHTML = `<div class="jv-h"><span class="j-live-dot"><i></i>Live</span><span>${live.rows.length > 1 ? 'Your accounts' : 'Your account'}${t && !isNaN(t) ? ' · ' + esc(t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : ''}</span>
+    el.innerHTML = `<div class="jv-h"><span class="j-live-dot"><i></i>${esc(live.label || 'Live')}</span><span>${live.rows.length > 1 ? 'Your accounts' : 'Your account'}${t && !isNaN(t) ? ' · ' + esc(t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : ''}</span>
         ${gains.length ? `<span class="jv-g ${gain >= 0 ? 'up' : 'dn'}">${I(gain >= 0 ? 'trending-up' : 'trending-down', 14)}${gain >= 0 ? '+' : '−'}${esc(money(Math.abs(gain)))} overall</span>` : ''}</div>
       <div class="jv-bar" role="img" aria-label="${esc(live.rows.map(r => `${r.name} ${pct(sum ? r.total / sum : 0)}`).join(', '))}">${live.rows.map((r, i) => `<i class="c${i % 3}" style="flex:${Math.max(0.001, r.total)}"></i>`).join('')}</div>
       <div class="jv-rows">${live.rows.map((r, i) => `<span><i class="c${i % 3}"></i>${esc(r.name)} <b class="num">${esc(money(r.total))}</b><small>${pct(sum ? r.total / sum : 0)}${r.gain != null ? ` · ${r.gain >= 0 ? '+' : '−'}${esc(money(Math.abs(r.gain)))}` : ''}${r.stale ? ' · last known' : ''}</small></span>`).join('')}</div>`;
