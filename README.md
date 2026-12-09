@@ -67,6 +67,10 @@ The link **Your Trading 212 in depth** (under "Investment value") opens a page t
 
 It needs more of the key's read-only permissions: tick **History** (orders, dividends, transactions) as well, and optionally **Metadata**, **Pies** and **Orders (read)**. The page lists what your key can see and what to tick. History is kept in `local/cache/` (readable by you only, never committed) and refreshed every 6 hours within Trading 212's rate limits. Estimates to help you check and plan, not tax advice.
 
+## Install it as an app
+
+In Chrome or Edge, press the install icon at the right of the address bar (or menu → Cast, save and share → Install page as app). On an iPhone, Share → Add to Home Screen. It opens in its own window, with its own icon, like any other app.
+
 ## Where the numbers come from
 
 All sources are open, and each figure says where it came from on the page.
