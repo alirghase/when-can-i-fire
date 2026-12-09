@@ -181,3 +181,11 @@ test('the major hubs list names real cities on the board', () => {
   }
   delete global.window;
 });
+
+test('a hub caveat travels with the city', () => {
+  const ny = Calc.MAJOR_HUBS.find(h => h[1] === 'New York');
+  assert.match(ny[2], /metro area/);
+  const u = Calc.cityUnlocks([{ key: 'US|New York|local', city: 'New York', annual: 40000, note: ny[2] }, { key: 'x', annual: 1 }], { pot: 1, rate: 0.04 });
+  assert.equal(u.find(c => c.city === 'New York').note, ny[2]);
+  assert.equal(u.find(c => c.key === 'x').note, null);
+});

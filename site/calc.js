@@ -457,10 +457,11 @@
   // living like a local). The page prices each one for your household, lifestyle and own spending, as on the departures board.
   const MAJOR_HUBS = [['TH', 'Bangkok'], ['MY', 'Kuala Lumpur'], ['MX', 'Mexico City'], ['ZA', 'Cape Town'], ['KR', 'Seoul'],
     ['PT', 'Lisbon'], ['JP', 'Tokyo'], ['ES', 'Madrid'], ['IT', 'Rome'], ['DE', 'Berlin'], ['AE', 'Dubai'], ['FR', 'Paris'],
-    ['SG', 'Singapore'], ['US', 'New York'], ['GB', 'London']];
+    ['SG', 'Singapore'], ['US', 'New York', 'Whole metro area, suburbs included (BEA price level): no city-only open data. Living in the city itself costs more, roughly a quarter more by Numbeo\'s user-reported prices (June 2026).'], ['GB', 'London']];
   // A city is unlocked when what your pot can pay you each year, for good, covers a year of living there:
   //   pot x rate >= yearly cost  <=>  pot >= yearly cost / rate (that city's "number").
-  // cities = [{ key, code, city, annual }]. o = { pot, rate, monthly, growth } (rate and growth as fractions or percentages).
+  // An entry's optional third item is a caveat the page shows next to the city.
+  // cities = [{ key, code, city, annual, note }]. o = { pot, rate, monthly, growth } (rate and growth as fractions or percentages).
   // Each result: { key, code, city, annual, need (the pot that unlocks it), coverage (share of the cost your pot pays now),
   // unlocked, toGo (pot still needed, 0 when unlocked), months (from now on the path you're on; 0 if unlocked, Infinity if never) }.
   // Sorted by need, so the next one to unlock is the first that isn't unlocked.
@@ -470,7 +471,7 @@
     return (cities || []).filter(c => c && c.annual > 0).map(c => {
       const need = c.annual / rate, unlocked = pot >= need;
       const y = unlocked ? null : yearsToNumber(pot, need, S, g, { maxYears: 200 });
-      return { key: c.key, code: c.code, city: c.city, annual: c.annual, need, coverage: pot * rate / c.annual, unlocked,
+      return { key: c.key, code: c.code, city: c.city, note: c.note || null, annual: c.annual, need, coverage: pot * rate / c.annual, unlocked,
         toGo: unlocked ? 0 : need - pot, months: unlocked ? 0 : y && y.status === 'on-track' ? y.months : Infinity };
     }).sort((a, b) => a.need - b.need);
   }
