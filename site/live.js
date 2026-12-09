@@ -113,15 +113,17 @@
     const m = localStorage.getItem('afk-t212.monthly');
     if (m != null) { localStorage.removeItem('afk-t212.monthly'); if (FP.setMonthly && +m >= 0) FP.setMonthly(+m); }
   } catch (e) { /* private mode */ }
-  // share your FIRE levels with the server on this computer, so it can tell you (a Mac notification) when you pass one
+  // share your FIRE levels and the major cities' unlock amounts with the server on this computer, so it can tell you (a Mac
+  // notification) when you pass one: "Level unlocked: Halfway", "You can now live in Bangkok"
   let sentLevels = '', lt = null;
   const shareLevels = st => {
     const lv = ((st && st.levels) || []).filter(l => l && l.id && l.target > 0).map(l => ({ id: l.id, target: Math.round(l.target) }));
-    const j = JSON.stringify(lv);
+    const cities = ((st && st.cities) || []).filter(c => c && c.key && c.need > 0).map(c => ({ key: c.key, city: c.city, target: Math.round(c.need), monthly: Math.round(c.annual / 12) }));
+    const j = JSON.stringify([lv, cities]);
     if (!lv.length || j === sentLevels) return;
     clearTimeout(lt);
     lt = setTimeout(() => {
-      fetch('/api/alerts/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels: lv }) })
+      fetch('/api/alerts/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels: lv, cities }) })
         .then(r => { if (r.ok) sentLevels = j; }).catch(() => {});
     }, 2000);
   };

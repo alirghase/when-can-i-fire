@@ -414,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         cfg = load_config()
         if path == "/api/alerts/levels":
-            ALERTS.set_levels(body.get("levels"))
+            ALERTS.set_levels(body.get("levels"), body.get("cities"))
             return self.send(200, {"ok": True})
         if path == "/api/alerts/test":
             ok = ALERTS.notify("Notifications are on", "You'll hear from me when your pot passes a checkpoint.")

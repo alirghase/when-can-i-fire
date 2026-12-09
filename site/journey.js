@@ -79,7 +79,73 @@
     $('jTrack').style.setProperty('--n', L.length);
     $('jTrack').style.setProperty('--done', L.length > 1 && lvl ? Math.min(1, (lvl - 1 + part) / (L.length - 1)) : 0);
     drawLive();
+    drawCities();
     levelUp(lvl, L.length, done.length ? done[done.length - 1] : null);
+    cityUp();
+  }
+
+  // ---------- cities you can live in: the major hubs your pot pays for, for good, living like a local ----------
+  const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 0x1F1A5 + x.charCodeAt(0))) : '';
+  const NKEY = 'afk-cities-notify.v1';
+  const canNotify = () => 'Notification' in window && window.isSecureContext;
+  const notifyOn = () => { try { return canNotify() && Notification.permission === 'granted' && localStorage.getItem(NKEY) === '1'; } catch (e) { return false; } };
+  let popKeys = [];
+  function drawCities() {
+    const el = $('jCities'), C = st.cities || [];
+    if (!el) return;
+    if (!C.length) { el.hidden = true; return; }
+    el.hidden = false;
+    const open = C.filter(c => c.unlocked), next = C.find(c => !c.unlocked), rate = +(st.rate * 100).toFixed(2);
+    const bell = !canNotify() ? '' : notifyOn()
+      ? `<button type="button" class="jc-bell on" data-act="bell-off" aria-pressed="true">${I('bell-ring', 15)}Notifications on</button>`
+      : `<button type="button" class="jc-bell" data-act="bell" aria-pressed="false">${I('bell', 15)}Notify me</button>`;
+    el.innerHTML = `<div class="jc-h"><div><b>Cities you can live in</b> <span class="jc-n num">${open.length} of ${C.length}</span>
+        <p>${next ? `Next up: <b>${flag(next.code)} ${esc(next.city)}</b>, ${esc(money(next.toGo))} to go${isFinite(next.months) && next.months > 0 && next.months <= 1200 ? `, around <b>${yearOf(next.months)}</b>` : ''}.` : 'Every one of them. The world is yours.'}</p></div>${bell}</div>
+      <ul class="jc-grid">${C.map(c => {
+        const isNext = c === next, pop = popKeys.includes(c.key);
+        const sub = c.unlocked ? 'You can live here' : `${esc(money(c.toGo))} to go`;
+        return `<li class="jc${c.unlocked ? ' on' : ''}${isNext ? ' nx' : ''}${pop ? ' pop' : ''}" title="${esc(c.city)}: ${esc(money(c.annual / 12))} a month living like a local. Unlocks at ${esc(money(c.need))} (a year's costs ÷ ${rate}%).">
+          <span class="jc-f" aria-hidden="true">${flag(c.code)}</span><span class="jc-t"><b>${esc(c.city)}</b><small>${sub}</small></span>
+          <span class="jc-i" aria-hidden="true">${I(c.unlocked ? 'circle-check' : 'lock', 15)}</span>
+          ${c.unlocked ? '' : `<i class="jc-bar" style="--p:${Math.max(0.02, Math.min(1, c.coverage))}" aria-hidden="true"></i>`}
+          <span class="sr">${c.unlocked ? 'Unlocked.' : `${pct(c.coverage)} covered.`} ${esc(money(c.annual / 12))} a month.</span></li>`;
+      }).join('')}</ul>
+      <p class="jc-note">Unlocked means what your pot can pay you each year, at the ${rate}% you take out, covers a year of living like a local there, for your household and lifestyle (in today's money, rising with inflation). City prices: WhereNext (rent, bills, transport). Hover a city for its cost.</p>`;
+  }
+  $('jCities') && $('jCities').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'bell-off') { try { localStorage.removeItem(NKEY); } catch (er) { /* private mode */ } drawCities(); return; }
+    let p = Notification.permission;
+    if (p === 'default') { try { p = await Notification.requestPermission(); } catch (er) { p = 'denied'; } }
+    if (p === 'granted') {
+      try { localStorage.setItem(NKEY, '1'); } catch (er) { /* private mode */ }
+      try { new Notification('Notifications are on', { body: "You'll hear from me when your pot first pays for life in a new city.", tag: 'afk-city-test' }); } catch (er) { /* some phones only allow them from an installed app */ }
+    } else toastMsg(`${I('bell-off', 18)}<span><b>Notifications are blocked</b>Allow them for this site in your browser's settings, then press Notify me again.</span>`);
+    drawCities();
+  });
+  function toastMsg(html) { const t = $('toast'); if (!t) return; t.innerHTML = html; t.classList.add('on'); clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => t.classList.remove('on'), 5200); }
+
+  // the first time your pot pays for a city (remembered in this browser): a toast, confetti and, if you said yes, a notification
+  const CKEY = 'afk-cities.v1';
+  let cmemo = null, cityT = 0;
+  try { cmemo = JSON.parse(localStorage.getItem(CKEY)); } catch (e) { /* private mode */ }
+  function cityUp() {
+    clearTimeout(cityT);
+    // wait until typing settles, so passing through cities on the way to a bigger number celebrates once
+    cityT = setTimeout(() => {
+      if (!st || !st.cities || !st.cities.length) return;
+      const r = Calc.cityNews(st.cities, cmemo, st.citySig || '');
+      cmemo = r.memo;
+      try { localStorage.setItem(CKEY, JSON.stringify(cmemo)); } catch (e) { /* private mode */ }
+      if (!r.fresh.length) return;
+      const top = r.fresh[r.fresh.length - 1], names = r.fresh.map(c => c.city);
+      const title = `You can now live in ${top.city}`;
+      const body = `Your pot can pay ${money(top.annual / 12)} a month for good: a local's life in ${top.city}.` + (names.length > 1 ? ` Also unlocked: ${names.slice(0, -1).join(', ')}.` : '');
+      toastMsg(`${I('plane-landing', 18)}<span><b>${esc(flag(top.code))} ${esc(title)}</b>${esc(body)}</span>`);
+      popKeys = r.fresh.map(c => c.key); drawCities(); setTimeout(() => { popKeys = []; }, 3000);
+      if (!calm()) confetti();
+      if (notifyOn()) { try { new Notification(title, { body, tag: 'afk-city-' + top.key }); } catch (e) { /* not allowed here */ } }
+    }, 1500);
   }
 
   // ---------- your accounts side by side: live from Trading 212 on the private copy (live.js), or the accounts you added (accounts.js) ----------
