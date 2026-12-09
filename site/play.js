@@ -454,6 +454,12 @@
     Object.assign(cur, { prog, yt, yr, inWhere }); // the share cards use the same answer as the page
     // FIRE levels (Safety net ... Fat FIRE) for the journey card and the chart's milestone markers (journey.js)
     cur.levels = Calc.milestones({ pot, annual: spend, rate: h.rate, monthly: S.monthly || 0, growth: growth(), age: S.ageY > 0 ? S.ageY : null, coastAt: 60 });
+    // the major hubs (Calc.MAJOR_HUBS), living like a local, priced for your plan: which ones your pot already pays for (journey.js)
+    const hubs = Calc.MAJOR_HUBS.map(([code, name]) => { const c = CITY.find(x => x.code === code && x.city === name); return c && sensible(code, name) ? placeOf(cityKey(c, 'local'), by, pot, h.rate) : null; })
+      .filter(Boolean).map(p => ({ key: p.key, code: p.code, city: p.country, annual: p.annual }));
+    cur.cities = Calc.cityUnlocks(hubs, { pot, rate: h.rate, monthly: S.monthly || 0, growth: growth() });
+    // what the city costs depend on: a change here is a new plan, not a new unlock
+    cur.citySig = [S.rate, S.hh, S.life, Math.round(S.spend || 0), S.spend > 0 ? S.home : ''].join('|');
     $('ansBig').innerHTML = yt.status === 'reached' ? `You could stop working <span class="yr">now</span> in ${esc(inWhere)}.`
       : yt.status === 'on-track' ? `Work becomes optional around <span class="yr">${yr}</span> in ${esc(inWhere)}.`
       : (S.monthly || 0) > 0 ? `At this pace, work stays a must in ${esc(inWhere)} for 100+ years.`
@@ -465,7 +471,7 @@
       : alt.st === 'now' ? `You could already stop in <b>${nowN} ${nowN === 1 ? 'city' : 'cities'}</b> on the board, like ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`
       : `Or around <b>${alt.dep}</b> in ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`;
     drawProj(pot, number, yt, inWhere);
-    window.FireState = { pot, monthly: S.monthly || 0, annual: spend, rate: h.rate, growth: growth(), g: S.g, number, prog, yt, yr, inWhere, levels: cur.levels, cur: S.cur };
+    window.FireState = { pot, monthly: S.monthly || 0, annual: spend, rate: h.rate, growth: growth(), g: S.g, number, prog, yt, yr, inWhere, levels: cur.levels, cities: cur.cities, citySig: cur.citySig, cur: S.cur };
     document.dispatchEvent(new CustomEvent('fire:render', { detail: window.FireState }));
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';

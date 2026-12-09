@@ -309,6 +309,8 @@
       <label><input type="checkbox" name="enabled" ${s.enabled ? 'checked' : ''}> Tell me when my pot passes a checkpoint</label>
       <label><input type="checkbox" name="levels" ${s.levels ? 'checked' : ''}> My FIRE levels</label>
       ${lv ? `<small style="margin:-6px 0 0 26px">${lv}</small>` : '<small style="margin:-6px 0 0 26px">Open the FIRE page once so it can share your levels.</small>'}
+      <label><input type="checkbox" name="cities" ${s.cities !== false ? 'checked' : ''}> Cities I can live in (“You can now live in Bangkok”)</label>
+      ${(A.cities || []).length ? `<small style="margin:-6px 0 0 26px">${A.cities.map(c => `${esc(c.city)} ${money(c.target)}`).join(' · ')}</small>` : '<small style="margin:-6px 0 0 26px">Open the FIRE page once so it can share the cities.</small>'}
       <label>Every <input type="number" name="step" min="0" step="500" value="${s.step || ''}" placeholder="5000" style="width:110px"> pounds <small>(empty = off)</small></label>
       <label>At <input type="text" name="custom" value="${esc((s.custom || []).map(v => Math.round(v)).join(', '))}" placeholder="100000, 250000" style="flex:1;min-width:150px"></label>
       <label><input type="checkbox" name="high" ${s.high ? 'checked' : ''}> A new all-time high (at most once a day)</label>
@@ -319,7 +321,7 @@
     $('alForm').onsubmit = async e => {
       e.preventDefault();
       const f = e.target;
-      const body = { enabled: f.enabled.checked, levels: f.levels.checked, high: f.high.checked, step: f.step.value, custom: f.custom.value.split(/[,;\s]+/).filter(Boolean) };
+      const body = { enabled: f.enabled.checked, levels: f.levels.checked, cities: f.cities.checked, high: f.high.checked, step: f.step.value, custom: f.custom.value.split(/[,;\s]+/).filter(Boolean) };
       const r = await post('/api/alerts', body);
       if (r && r.error) { $('alMsg').textContent = r.error; return; }
       alertsView = r; drawAlerts(); $('alMsg').textContent = 'Saved.';

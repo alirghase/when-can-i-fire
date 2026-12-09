@@ -451,8 +451,48 @@
     return out.sort((a, b) => (a.months === b.months ? 0 : a.months < b.months ? -1 : 1) || a.target - b.target);
   }
 
+
+  // ---------- city unlocks: "You can now live in Bangkok" ----------
+  // A short list of the world's best-known places to live, cheapest first by typical local prices (WhereNext city prices,
+  // living like a local). The page prices each one for your household, lifestyle and own spending, as on the departures board.
+  const MAJOR_HUBS = [['TH', 'Bangkok'], ['MY', 'Kuala Lumpur'], ['MX', 'Mexico City'], ['ZA', 'Cape Town'], ['KR', 'Seoul'],
+    ['PT', 'Lisbon'], ['JP', 'Tokyo'], ['ES', 'Madrid'], ['IT', 'Rome'], ['DE', 'Berlin'], ['AE', 'Dubai'], ['FR', 'Paris'],
+    ['SG', 'Singapore'], ['US', 'New York'], ['GB', 'London']];
+  // A city is unlocked when what your pot can pay you each year, for good, covers a year of living there:
+  //   pot x rate >= yearly cost  <=>  pot >= yearly cost / rate (that city's "number").
+  // cities = [{ key, code, city, annual }]. o = { pot, rate, monthly, growth } (rate and growth as fractions or percentages).
+  // Each result: { key, code, city, annual, need (the pot that unlocks it), coverage (share of the cost your pot pays now),
+  // unlocked, toGo (pot still needed, 0 when unlocked), months (from now on the path you're on; 0 if unlocked, Infinity if never) }.
+  // Sorted by need, so the next one to unlock is the first that isn't unlocked.
+  function cityUnlocks(cities, o) {
+    const pot = Math.max(0, +o.pot || 0), rate = asRate(o.rate), S = Math.max(0, +o.monthly || 0), g = asRate(o.growth || 0);
+    if (!(rate > 0)) return [];
+    return (cities || []).filter(c => c && c.annual > 0).map(c => {
+      const need = c.annual / rate, unlocked = pot >= need;
+      const y = unlocked ? null : yearsToNumber(pot, need, S, g, { maxYears: 200 });
+      return { key: c.key, code: c.code, city: c.city, annual: c.annual, need, coverage: pot * rate / c.annual, unlocked,
+        toGo: unlocked ? 0 : need - pot, months: unlocked ? 0 : y && y.status === 'on-track' ? y.months : Infinity };
+    }).sort((a, b) => a.need - b.need);
+  }
+  // Which cities to celebrate. memo = { sig, seen: [keys] } is what this browser remembered last time (or null); sig names the
+  // plan the costs came from (rate, household, lifestyle, spending). The first time, or after the plan changes, cities already
+  // unlocked are remembered quietly: only a city your pot newly covers under the same plan is "fresh". A city is forgotten
+  // only once your pot falls clearly below it (pays under 95% of the cost), so a wobble around the line is celebrated once,
+  // while trying a bigger amount and going back doesn't use up the real moment.
+  // Returns { fresh: [results], memo: the new memo to keep }.
+  const FORGET_BELOW = 0.95;
+  function cityNews(list, memo, sig) {
+    list = list || [];
+    const open = list.filter(c => c.unlocked).map(c => c.key);
+    if (!memo || memo.sig !== sig || !Array.isArray(memo.seen)) return { fresh: [], memo: { sig, seen: open } };
+    const cov = Object.fromEntries(list.map(c => [c.key, c.coverage]));
+    const kept = memo.seen.filter(k => !(cov[k] < FORGET_BELOW)), seen = new Set(kept);
+    const fresh = list.filter(c => c.unlocked && !seen.has(c.key));
+    return { fresh, memo: { sig, seen: kept.concat(fresh.map(c => c.key)) } };
+  }
+
   const api = { HOUSEHOLD, UK_TAX, asRate, monthlyRate, matches, giftFraction, cgt, afterTax, compute, multiplierFor, fxRate, toGbp, countries,
     BINS, bin, FIRE_DEFAULTS, FALLBACK_SPEND, fireOverrides, fireContext, fireInputs, fireNumber, fireNumbers, coastTarget, hubCosts, fireLevels,
-    number, progress, potAfter, waitLabel, yearsToNumber, yearAt, retireToday, milestones, SWR, swrSuccess, swrTable };
+    number, progress, potAfter, waitLabel, yearsToNumber, yearAt, retireToday, milestones, MAJOR_HUBS, cityUnlocks, cityNews, SWR, swrSuccess, swrTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

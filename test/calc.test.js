@@ -114,3 +114,70 @@ test('milestones: listed in the order you reach them, so coast can come after Ha
   const R = Calc.milestones({ pot: 300000, annual: 20000, rate: 0.04, monthly: 0, growth: 0.04, age: 30 });
   assert.deepEqual(R.map(l => l.reached), R.map((l, i) => i < R.filter(x => x.reached).length));
 });
+
+// ---------- city unlocks ----------
+test('a city unlocks when pot x rate covers a year there, and not a pound before', () => {
+  // Bangkok at £1,000 a month = £12,000 a year; at 4% the pot that pays that for good is 12,000 / 0.04 = £300,000
+  const cities = [{ key: 'TH|Bangkok', code: 'TH', city: 'Bangkok', annual: 12000 }, { key: 'GB|London', code: 'GB', city: 'London', annual: 36000 }];
+  let u = Calc.cityUnlocks(cities, { pot: 299999, rate: 0.04 });
+  assert.equal(u[0].city, 'Bangkok');
+  close(u[0].need, 300000);
+  assert.equal(u[0].unlocked, false);
+  close(u[0].toGo, 1);
+  u = Calc.cityUnlocks(cities, { pot: 300000, rate: 4 }); // a rate typed as 4 means 4%
+  assert.equal(u[0].unlocked, true);
+  assert.equal(u[0].toGo, 0);
+  close(u[0].coverage, 1);
+  // London: 36,000 / 0.04 = £900,000; £300,000 pays a third of it
+  assert.equal(u[1].unlocked, false);
+  close(u[1].need, 900000);
+  close(u[1].coverage, 1 / 3);
+  close(u[1].toGo, 600000);
+});
+
+test('city unlocks are sorted cheapest first, and the wait matches yearsToNumber', () => {
+  const cities = [{ key: 'b', annual: 30000 }, { key: 'a', annual: 15000 }, { key: 'skip', annual: 0 }];
+  const u = Calc.cityUnlocks(cities, { pot: 100000, rate: 0.035, monthly: 1500, growth: 0.04 });
+  assert.deepEqual(u.map(c => c.key), ['a', 'b']);
+  assert.equal(u[0].months, slowMonths(100000, 15000 / 0.035, 1500, 0.04));
+  assert.equal(u[1].months, slowMonths(100000, 30000 / 0.035, 1500, 0.04));
+  // no saving and no growth: never
+  assert.equal(Calc.cityUnlocks(cities, { pot: 1000, rate: 0.04 })[0].months, Infinity);
+  assert.deepEqual(Calc.cityUnlocks(cities, { pot: 1000, rate: 0 }), []);
+});
+
+test('cityNews celebrates a city once, only under the same plan', () => {
+  const at = (pot) => Calc.cityUnlocks([{ key: 'TH|Bangkok', annual: 12000 }, { key: 'FR|Paris', annual: 30000 }], { pot, rate: 0.04 });
+  // first visit: already-unlocked cities are remembered quietly
+  let r = Calc.cityNews(at(400000), null, 'p1');
+  assert.deepEqual(r.fresh, []);
+  assert.deepEqual(r.memo.seen, ['TH|Bangkok']);
+  // the pot grows past Paris (£750,000): Paris is fresh
+  r = Calc.cityNews(at(760000), r.memo, 'p1');
+  assert.deepEqual(r.fresh.map(c => c.key), ['FR|Paris']);
+  // a small dip and a recovery: not told twice (£720,000 pays 96% of Paris)
+  r = Calc.cityNews(at(720000), r.memo, 'p1');
+  assert.deepEqual(r.memo.seen, ['TH|Bangkok', 'FR|Paris']);
+  r = Calc.cityNews(at(760000), r.memo, 'p1');
+  assert.deepEqual(r.fresh, []);
+  // trying a big amount, then going back to the real one: the real crossing is still celebrated later
+  r = Calc.cityNews(at(500000), r.memo, 'p1'); // pays 67% of Paris: forgotten
+  assert.deepEqual(r.memo.seen, ['TH|Bangkok']);
+  r = Calc.cityNews(at(750000), r.memo, 'p1'); // exactly 30,000 / 0.04
+  assert.deepEqual(r.fresh.map(c => c.key), ['FR|Paris']);
+  // a new plan (say a higher rate) starts quietly again
+  r = Calc.cityNews(at(100000), r.memo, 'p2');
+  assert.deepEqual(r.fresh, []);
+  assert.deepEqual(r.memo.seen, []);
+});
+
+test('the major hubs list names real cities on the board', () => {
+  global.window = {};
+  require('../site/data/cities.js');
+  const rows = window.FREEDOM_CITIES.rows;
+  for (const [code, city] of Calc.MAJOR_HUBS) {
+    const c = rows.find(r => r.code === code && r.city === city);
+    assert.ok(c && c.local_usd > 0, `${city} has local prices`);
+  }
+  delete global.window;
+});

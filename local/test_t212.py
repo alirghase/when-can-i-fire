@@ -143,6 +143,40 @@ class Alerts(unittest.TestCase):
             a.run(121000, cfg)
             self.assertEqual(sent, ["Level unlocked: FIRE"])
 
+    def test_city_unlocks_once_each_and_quiet_for_a_new_plan(self):
+        with tempfile.TemporaryDirectory() as d:
+            sent = []
+            a = alerts.Alerts(Path(d) / "alerts.json", notify_fn=lambda t, b: sent.append((t, b)), log=lambda m: None)
+            cfg = {"alerts": {"step": 0, "levels": False}}
+            # Bangkok: £1,000 a month = £12,000 a year; at 4% that's a pot of £300,000. Paris: £2,500 a month -> £750,000.
+            cities = [{"key": "TH|Bangkok|local", "city": "Bangkok", "target": 300000, "monthly": 1000},
+                      {"key": "FR|Paris|local", "city": "Paris", "target": 750000, "monthly": 2500}]
+            a.set_levels([{"id": "fire", "target": 900000}], cities)
+            a.run(310000, cfg)  # first check: already past Bangkok, remembered quietly
+            self.assertEqual(sent, [])
+            a.run(749999, cfg)
+            self.assertEqual(sent, [])
+            a.run(750000, cfg)
+            self.assertEqual(sent, [("You can now live in Paris", "Your pot can now pay £2,500 a month for good: a local's life in Paris.")])
+            a.run(700000, cfg)
+            a.run(760000, cfg)
+            self.assertEqual(len(sent), 1)  # a dip and back: not again
+            # a new plan where Paris costs more: quiet until the pot passes the new amount
+            a.set_levels([{"id": "fire", "target": 900000}], [dict(cities[1], target=800000, monthly=2667)])
+            a.run(770000, cfg)
+            self.assertEqual(len(sent), 1)
+            a.run(800000, cfg)
+            self.assertEqual(sent[-1][0], "You can now live in Paris")
+            self.assertEqual(a.view(cfg)["cities"][0]["target"], 800000)
+
+    def test_city_alerts_can_be_switched_off(self):
+        st = {}
+        o = alerts.settings({"alerts": {"step": 0, "levels": False, "cities": False}})
+        c = [{"key": "TH|Bangkok|local", "city": "Bangkok", "target": 300000}]
+        alerts.check(1, st, o, [], cities=c)
+        self.assertEqual(alerts.check(400000, st, o, [], cities=c), [])
+        self.assertFalse(alerts.clean_settings({"cities": False})["cities"])
+
     def test_settings_are_checked(self):
         with self.assertRaises(ValueError):
             alerts.clean_settings({"step": 5})
