@@ -106,6 +106,17 @@ class Gifts(unittest.TestCase):
         self.assertAlmostEqual(gain, 100.0)    # and 5/20 of the £400 gain
         self.assertEqual(rows[0]["asideShares"], 5)
 
+    def test_theirs_is_a_count_of_shares_and_the_rest_is_yours(self):
+        # 19,030 shares in the ISA, 1,567 of them Mum's: 17,463 are yours. Value and gain split the same way.
+        pos = [{"quantity": 19030, "instrument": {"ticker": "2DGd_EQ", "name": "Sivers Semiconductors"},
+                "walletImpact": {"currentValue": 19030.0, "unrealizedProfitLoss": -3806.0}}]
+        gifts = server.clean_gifts({"gifts": [{"account": "ISA", "match": ["2DGd_EQ"], "shares": 1567}]})
+        aside, gain, rows = server.split("ISA", server.read_positions(pos), gifts)
+        self.assertAlmostEqual(aside, 1567.0)              # £1 a share in this example
+        self.assertAlmostEqual(19030.0 - aside, 17463.0)   # your part
+        self.assertAlmostEqual(gain, -3806.0 * 1567 / 19030)
+        self.assertEqual(rows[0]["asideShares"], 1567)
+
     def test_rule_only_applies_to_its_account(self):
         gifts = server.clean_gifts({"gifts": [{"account": "Invest", "match": ["Apple"], "shares": 10}]})
         self.assertEqual(server.split("ISA", server.read_positions(POS), gifts)[0], 0)

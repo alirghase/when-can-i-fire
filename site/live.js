@@ -210,7 +210,7 @@
   sdl.innerHTML = `<div class="ld-in">
     <button type="button" class="cd-x ld-x" data-x aria-label="Close">×</button>
     <h2 id="spT">Shares that aren't yours</h2>
-    <p class="ld-lede">If you hold shares for someone else, say how many of each are theirs. They're left out of your pot, so your FIRE answer counts only your own money.</p>
+    <p class="ld-lede">If some shares in your account belong to someone else, type how many of each are theirs. The rest are yours. Their part is left out of your pot, so your FIRE answer counts only your own money.</p>
     <label class="c-f sp-name"><span>Whose are they?</span><input id="spName" maxlength="30" placeholder="For example Mum" autocomplete="off"></label>
     <div class="sp-list" id="spList"></div>
     <p class="ld-msg c-msg" id="spMsg" role="status" aria-live="polite"></p>
@@ -223,10 +223,25 @@
     const hs = (live && live.holdings) || [];
     $('spName').value = live && live.hasGifts ? live.giftName : '';
     $('spMsg').textContent = '';
-    $('spList').innerHTML = hs.length ? `<div class="sp-row sp-head"><span>Holding</span><span>You hold</span><span>Theirs</span></div>` + hs.map((h, i) =>
+    const gn = () => esc($('spName').value.trim() || 'Theirs');
+    $('spList').innerHTML = hs.length ? `<div class="sp-row sp-head"><span>Holding</span><span>In the account</span><span id="spTh">${gn()}</span><span>Yours</span></div>` + hs.map((h, i) =>
       `<label class="sp-row"><span><b>${esc(h.name || h.ticker)}</b><small>${esc(h.account)} · ${esc(h.ticker)}</small></span><span class="num">${num(h.quantity)}</span>`
-      + `<input data-i="${i}" inputmode="decimal" autocomplete="off" value="${h.asideShares > 0 ? num(h.asideShares).replace(/,/g, '') : ''}" placeholder="0" aria-label="Shares of ${esc(h.name || h.ticker)} that aren't yours"></label>`).join('')
+      + `<input data-i="${i}" inputmode="decimal" autocomplete="off" value="${h.asideShares > 0 ? num(h.asideShares).replace(/,/g, '') : ''}" placeholder="0" aria-label="Shares of ${esc(h.name || h.ticker)} in ${esc(h.account)} that aren't yours">`
+      + `<span class="num sp-mine" id="spM${i}" aria-live="polite"></span></label>`).join('')
       : `<p class="live-tax">Your holdings aren't showing yet. The key needs the “Portfolio” permission as well as “Account data”: make a new key with both ticked and paste it under Keys.</p>`;
+    // "Yours" = in the account − theirs, worked out as you type, with each part's value today
+    const showMine = () => {
+      const th = $('spTh'); if (th) th.textContent = $('spName').value.trim() || 'Theirs';
+      sdl.querySelectorAll('#spList input').forEach(inp => {
+        const h = hs[+inp.dataset.i], el = $('spM' + inp.dataset.i);
+        const t = inp.value.trim() === '' ? 0 : +inp.value.replace(/,/g, '');
+        if (!isFinite(t) || t < 0 || t > h.quantity + 1e-9) { el.innerHTML = '<small class="live-warn">check</small>'; return; }
+        const mine = h.quantity - t, f = h.quantity > 0 ? mine / h.quantity : 1;
+        el.innerHTML = `<b>${num(mine)}</b>${h.value != null && t > 0 ? `<small>${esc(FP.money(h.value * f))} yours · ${esc(FP.money(h.value * (1 - f)))} theirs</small>` : ''}`;
+      });
+    };
+    $('spList').oninput = showMine; $('spName').oninput = showMine;
+    showMine();
     if (!sdl.open) sdl.showModal();
   }
   sdl.querySelector('[data-ssave]').onclick = async () => {
