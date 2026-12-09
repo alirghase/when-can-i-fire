@@ -455,8 +455,8 @@
     // FIRE levels (Safety net ... Fat FIRE) for the journey card and the chart's milestone markers (journey.js)
     cur.levels = Calc.milestones({ pot, annual: spend, rate: h.rate, monthly: S.monthly || 0, growth: growth(), age: S.ageY > 0 ? S.ageY : null, coastAt: 60 });
     // the major hubs (Calc.MAJOR_HUBS), living like a local, priced for your plan: which ones your pot already pays for (journey.js)
-    const hubs = Calc.MAJOR_HUBS.map(([code, name]) => { const c = CITY.find(x => x.code === code && x.city === name); return c && sensible(code, name) ? placeOf(cityKey(c, 'local'), by, pot, h.rate) : null; })
-      .filter(Boolean).map(p => ({ key: p.key, code: p.code, city: p.country, annual: p.annual }));
+    const hubs = Calc.MAJOR_HUBS.map(([code, name, note]) => { const c = CITY.find(x => x.code === code && x.city === name), p = c && sensible(code, name) ? placeOf(cityKey(c, 'local'), by, pot, h.rate) : null; return p && Object.assign(p, { note }); })
+      .filter(Boolean).map(p => ({ key: p.key, code: p.code, city: p.country, annual: p.annual, note: p.note }));
     cur.cities = Calc.cityUnlocks(hubs, { pot, rate: h.rate, monthly: S.monthly || 0, growth: growth() });
     // what the city costs depend on: a change here is a new plan, not a new unlock
     cur.citySig = [S.rate, S.hh, S.life, Math.round(S.spend || 0), S.spend > 0 ? S.home : ''].join('|');

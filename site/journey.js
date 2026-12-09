@@ -104,13 +104,13 @@
       <ul class="jc-grid">${C.map(c => {
         const isNext = c === next, pop = popKeys.includes(c.key);
         const sub = c.unlocked ? 'You can live here' : `${esc(money(c.toGo))} to go`;
-        return `<li class="jc${c.unlocked ? ' on' : ''}${isNext ? ' nx' : ''}${pop ? ' pop' : ''}" title="${esc(c.city)}: ${esc(money(c.annual / 12))} a month living like a local. Unlocks at ${esc(money(c.need))} (a year's costs ÷ ${rate}%).">
-          <span class="jc-f" aria-hidden="true">${flag(c.code)}</span><span class="jc-t"><b>${esc(c.city)}</b><small>${sub}</small></span>
+        return `<li class="jc${c.unlocked ? ' on' : ''}${isNext ? ' nx' : ''}${pop ? ' pop' : ''}" title="${esc(c.city)}: ${esc(money(c.annual / 12))} a month living like a local. Unlocks at ${esc(money(c.need))} (a year's costs ÷ ${rate}%).${c.note ? ' ' + esc(c.note) : ''}">
+          <span class="jc-f" aria-hidden="true">${flag(c.code)}</span><span class="jc-t"><b>${esc(c.city)}${c.note ? '<sup>*</sup>' : ''}</b><small>${sub}</small></span>
           <span class="jc-i" aria-hidden="true">${I(c.unlocked ? 'circle-check' : 'lock', 15)}</span>
           ${c.unlocked ? '' : `<i class="jc-bar" style="--p:${Math.max(0.02, Math.min(1, c.coverage))}" aria-hidden="true"></i>`}
           <span class="sr">${c.unlocked ? 'Unlocked.' : `${pct(c.coverage)} covered.`} ${esc(money(c.annual / 12))} a month.</span></li>`;
       }).join('')}</ul>
-      <p class="jc-note">Unlocked means what your pot can pay you each year, at the ${rate}% you take out, covers a year of living like a local there, for your household and lifestyle (in today's money, rising with inflation). City prices: WhereNext (rent, bills, transport). Hover a city for its cost.</p>`;
+      <p class="jc-note">Unlocked means what your pot can pay you each year, at the ${rate}% you take out, covers a year of living like a local there, for your household and lifestyle (in today's money, rising with inflation). The cost is a modest local life: a 1-bedroom flat outside the centre, bills, internet, phone and a transit pass at local prices, plus food and everything else at the country's price level. A flat in the centre costs more. City prices: WhereNext (rent, bills, transport). Hover a city for its cost.${C.filter(c => c.note).map(c => ` <br><sup>*</sup>${esc(c.city)}: ${esc(c.note)}`).join('')}</p>`;
   }
   $('jCities') && $('jCities').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
