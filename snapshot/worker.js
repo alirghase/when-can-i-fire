@@ -6,6 +6,7 @@
 // How it is locked:
 // - Two long random secrets set in Cloudflare: WRITE_TOKEN (kept on your Mac, in local/config.json) and READ_TOKEN
 //   (given to the phone widget). Reading needs either; writing needs WRITE_TOKEN only, so a leaked widget can't change it.
+// - /progress needs no token but has no pound amounts: just percentages and a level name (see publicView). That is what the widget reads.
 // - Anything else, or a wrong or missing token, gets a plain refusal. It logs nothing (no console calls).
 // - The note is at most 4 KB and is replaced on every write. Leaked read token? Change READ_TOKEN in Cloudflare.
 // Deploy: see snapshot/README.md.
@@ -24,8 +25,31 @@ function bearer(request) {
   return m ? m[1] : '';
 }
 
+// The note with every pound amount taken out: only percentages, a level name and when it was saved. This is what the phone
+// widget reads, so nothing in it needs a secret. It can't show your pot, only how far along you are.
+const pct = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null);
+export function publicView(note) {
+  const n = note && typeof note === 'object' ? note : {};
+  const next = n.next && typeof n.next === 'object' ? n.next : null;
+  return {
+    savedAt: typeof n.savedAt === 'string' ? n.savedAt : null,
+    firePercent: pct(n.fire && n.fire.percent),
+    dayPercent: pct(n.day && n.day.percent),
+    nextName: next && typeof next.name === 'string' ? next.name.slice(0, 30) : null,
+    nextPercent: next ? pct(next.percent) : null,
+    lastName: typeof n.last === 'string' ? n.last.slice(0, 30) : null,
+    allDone: n.allDone === true,
+  };
+}
+
 export async function handle(request, env, now = Date.now()) {
   const url = new URL(request.url);
+  if (url.pathname === '/progress') { // no token: percentages only
+    if (request.method !== 'GET') return plain(405, 'GET only.');
+    const v = await env.SNAP.get('latest');
+    if (!v) return plain(404, 'Nothing saved yet.');
+    return new Response(JSON.stringify(publicView(JSON.parse(v))), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
   if (url.pathname !== '/snapshot') return plain(404, 'Not found.');
   const token = bearer(request);
   const canWrite = !!env.WRITE_TOKEN && !!token && same(token, env.WRITE_TOKEN);
