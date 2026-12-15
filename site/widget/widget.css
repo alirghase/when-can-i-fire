@@ -1,0 +1,33 @@
+/* The small live card (/widget/). Sized for a narrow window: add it to the Dock from Safari, or pin the tab. */
+.wg{margin:0;min-height:100vh;display:grid;place-items:center;padding:12px;font-size:15px;line-height:1.4}
+.wg *{box-sizing:border-box}
+.wg-card{width:100%;max-width:360px;background:var(--surface);border-radius:var(--radius);padding:20px 20px 16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.wg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink3);font-weight:600}
+.wg-live{display:inline-flex;align-items:center;gap:6px}
+.wg-dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(21,128,61,.5);animation:wg-pulse 2.4s infinite}
+.wg-dot.off{background:var(--ink3);animation:none}
+@keyframes wg-pulse{70%{box-shadow:0 0 0 7px rgba(21,128,61,0)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
+@media (prefers-reduced-motion:reduce){.wg-dot{animation:none}}
+.wg-eye{border:0;background:none;color:var(--ink3);cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:4px 6px;border-radius:8px}
+.wg-eye:hover,.wg-eye:focus-visible{background:var(--fill);color:var(--ink)}
+.wg-total{font-family:var(--round);font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.wg-day{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--fill);font-variant-numeric:tabular-nums}
+.wg-day.up{color:var(--good)}.wg-day.down{color:var(--bad)}.wg-day.flat{color:var(--ink2)}
+.wg-sub{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px}
+.wg-rows{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.wg-rows li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wg-rows span:first-child{color:var(--ink2)}
+.wg-rows small{color:var(--ink3);margin-left:6px;font-size:12px}
+.wg-prog{margin-top:16px}
+.wg-prog-h{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600}
+.wg-prog-h span:last-child{color:var(--ink2);font-weight:500}
+.wg-bar{height:10px;border-radius:99px;background:var(--track);margin:8px 0 6px;overflow:hidden}
+.wg-bar i{display:block;height:100%;border-radius:99px;background:var(--sunrise);transition:width .6s var(--ease)}
+.wg-fire{font-size:12.5px;color:var(--ink3)}
+.wg-foot{margin:14px 0 0;font-size:12px;color:var(--ink3);display:flex;justify-content:space-between;gap:8px}
+.wg-foot a{color:var(--sun-ink);font-weight:600}
+.wg-msg{margin:0;color:var(--ink2)}
+.wg-msg a{color:var(--sun-ink);font-weight:600}
+.wg-warn{margin:12px 0 0;font-size:12.5px;color:var(--bad)}
+.wg.hide .wg-money{filter:blur(9px);user-select:none}
+@media (prefers-color-scheme:dark){.wg{color-scheme:light}}

@@ -1,0 +1,116 @@
+"""The small live card at /widget/: your pot now, how it moved today, and how far to your next FIRE level.
+
+Everything here is worked out from figures the server already holds (the Trading 212 totals it reads each minute, the
+daily values it keeps, your cached transactions and the FIRE levels the main page sent). Nothing new is asked of
+Trading 212 and nothing is sent anywhere: the card is read from this computer only (127.0.0.1).
+
+How "today" is worked out: today's value of your accounts minus the last value saved on an earlier day, minus any
+money you paid in (or took out) since then. Without that last step a deposit would look like a market gain. If an
+account has no earlier value saved yet, or your history hasn't loaded, the change is left out rather than guessed.
+"""
+from datetime import datetime, timezone
+
+LEVEL_NAMES = {"net": "Safety net", "year": "One year free", "coast": "Coast FIRE", "half": "Halfway", "fire": "FIRE", "fat": "Fat FIRE"}
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _day(iso):
+    """YYYY-MM-DD of a Trading 212 timestamp, or None."""
+    s = str(iso or "")[:10]
+    return s if len(s) == 10 and s[4] == "-" and s[7] == "-" else None
+
+
+def _flows(txs_by_account, since):
+    """Money you put in (+) or took out (-) from `since` (a date) on, across all accounts, in each account's currency.
+    Moves between your own Trading 212 accounts appear in both and net to nothing, so they are left out."""
+    refs = {}
+    for acc, txs in txs_by_account.items():
+        for t in txs:
+            if t.get("type") == "TRANSFER" and t.get("reference"):
+                refs.setdefault(t["reference"], set()).add(acc)
+    total = 0.0
+    for acc, txs in txs_by_account.items():
+        for t in txs:
+            d, amt = _day(t.get("dateTime")), _num(t.get("amount"))
+            if d is None or amt is None or d <= since:
+                continue
+            kind = t.get("type")
+            if kind in ("DEPOSIT", "WITHDRAW"):
+                total += amt
+            elif kind == "TRANSFER" and len(refs.get(t.get("reference"), ())) < 2:
+                total += amt
+    return total
+
+
+def day_change(accounts, snaps_by_account, txs_by_account, today, synced):
+    """(change in pounds, percent) for today, or None when it can't be told honestly. `accounts` are the server's
+    live accounts (GBP, whole account), `snaps_by_account` {name: {date: value}}."""
+    if not accounts or not synced:
+        return None
+    before, now_total, since = 0.0, 0.0, None
+    for a in accounts:
+        total = _num(a.get("total"))
+        earlier = {d: v for d, v in (snaps_by_account.get(a["name"]) or {}).items() if d < today and _num(v) is not None}
+        if total is None or not earlier:
+            return None
+        d = max(earlier)
+        before += float(earlier[d])
+        now_total += total
+        since = d if since is None else min(since, d)
+    flows = _flows(txs_by_account, since)
+    change = now_total - before - flows
+    if before <= 0:
+        return None
+    return change, change / before * 100
+
+
+def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=None):
+    """The card's figures. `state` is the server's live STATE; `alerts_state` the saved FIRE levels."""
+    today = today or datetime.now().strftime("%Y-%m-%d")
+    out = {"connected": bool(state.get("connected")), "updated": state.get("updated"),
+           "errors": [e.get("message") for e in state.get("errors") or [] if isinstance(e, dict)][:2]}
+    accs = [a for a in state.get("accounts") or [] if _num(a.get("total")) is not None]
+    if not out["connected"] or not accs:
+        return out
+    if any(a.get("currency", "GBP") != "GBP" for a in accs):
+        out["errors"].append("This card shows pounds only, and one of your accounts isn't in pounds.")
+        return out
+    split = bool(state.get("hasGifts"))
+    rows, mine, whole = [], 0.0, 0.0
+    for a in accs:
+        w, aside = float(a["total"]), float(a.get("setAside") or 0)
+        gain = _num(a.get("gain"))
+        rows.append({"name": a["name"], "value": round(w - aside, 2),
+                     "gain": None if gain is None else round(gain - (a.get("setAsideGain") or 0), 2), "stale": bool(a.get("stale"))})
+        mine += w - aside
+        whole += w
+    out.update(total=round(mine, 2), accounts=rows, split=split, splitMissing=any(a.get("splitMissing") for a in accs),
+               giftName=state.get("giftName") if split else None)
+    ch = day_change(accs, snaps_by_account, txs_by_account, today, synced)
+    if ch is not None:
+        change, pct = ch
+        ratio = mine / whole if whole else 1.0  # your part of the day's move, assuming your shares move like the rest
+        out["day"] = {"amount": round(change * ratio, 2), "percent": round(pct, 2), "approx": split}
+
+    levels = sorted((lv for lv in (alerts_state.get("levels") or []) if _num(lv.get("target")) and lv["target"] > 0),
+                    key=lambda lv: lv["target"])
+    if levels:
+        passed = [lv for lv in levels if mine >= lv["target"]]
+        ahead = [lv for lv in levels if mine < lv["target"]]
+        fire = next((lv for lv in levels if lv.get("id") == "fire"), None)
+        if fire:
+            out["fire"] = {"target": round(fire["target"]), "percent": round(min(mine / fire["target"], 1) * 100, 1)}
+        if ahead:
+            nxt = ahead[0]
+            floor = passed[-1]["target"] if passed else 0
+            out["next"] = {"id": nxt["id"], "name": LEVEL_NAMES.get(nxt["id"], str(nxt["id"])), "target": round(nxt["target"]),
+                           "togo": round(nxt["target"] - mine), "percent": round((mine - floor) / (nxt["target"] - floor) * 100, 1)}
+        else:
+            out["next"] = None
+            out["allDone"] = True
+        if passed:
+            out["last"] = LEVEL_NAMES.get(passed[-1]["id"], str(passed[-1]["id"]))
+    return out

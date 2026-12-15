@@ -1,0 +1,109 @@
+"""Checks for local/widget.py: run with  python3 -m unittest discover -s local"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import widget  # noqa: E402
+
+LEVELS = {"levels": [{"id": "net", "target": 10000}, {"id": "half", "target": 100000}, {"id": "fire", "target": 200000}]}
+
+
+def acct(name, total, gain=0.0, aside=0.0, **kw):
+    return dict({"name": name, "currency": "GBP", "total": total, "gain": gain, "setAside": aside, "setAsideGain": 0.0}, **kw)
+
+
+def state(*accs, **kw):
+    return dict({"connected": True, "accounts": list(accs), "errors": [], "updated": "2026-12-15T09:00:00+00:00"}, **kw)
+
+
+def tx(kind, amount, day, ref=""):
+    return {"type": kind, "amount": amount, "dateTime": day + "T10:00:00Z", "reference": ref}
+
+
+class Build(unittest.TestCase):
+    def test_total_is_your_part_of_all_accounts(self):
+        d = widget.build(state(acct("ISA", 20000), acct("Invest", 5000, aside=1000), hasGifts=True, giftName="Mum"), LEVELS, {}, {}, True, "2026-12-15")
+        self.assertEqual(d["total"], 24000)
+        self.assertEqual([a["value"] for a in d["accounts"]], [20000, 4000])
+        self.assertTrue(d["split"])
+
+    def test_not_connected_or_no_totals(self):
+        self.assertEqual(widget.build({"connected": False}, LEVELS, {}, {}, True)["connected"], False)
+        self.assertNotIn("total", widget.build(state(acct("ISA", None)), LEVELS, {}, {}, True))
+
+    def test_non_pound_account_is_not_summed(self):
+        d = widget.build(state(acct("ISA", 100, currency="EUR")), LEVELS, {}, {}, True)
+        self.assertNotIn("total", d)
+        self.assertTrue(d["errors"])
+
+    def test_next_level_and_progress(self):
+        d = widget.build(state(acct("ISA", 55000)), LEVELS, {}, {}, True)
+        # between Safety net (10,000) and Halfway (100,000): (55,000 - 10,000) / 90,000 = 50%
+        self.assertEqual(d["next"]["id"], "half")
+        self.assertEqual(d["next"]["togo"], 45000)
+        self.assertEqual(d["next"]["percent"], 50.0)
+        self.assertEqual(d["last"], "Safety net")
+        self.assertEqual(d["fire"], {"target": 200000, "percent": 27.5})
+
+    def test_before_first_level_and_after_last(self):
+        d = widget.build(state(acct("ISA", 2500)), LEVELS, {}, {}, True)
+        self.assertEqual(d["next"]["percent"], 25.0)
+        self.assertNotIn("last", d)
+        done = widget.build(state(acct("ISA", 250000)), LEVELS, {}, {}, True)
+        self.assertIsNone(done["next"])
+        self.assertTrue(done["allDone"])
+        self.assertEqual(done["fire"]["percent"], 100.0)
+
+    def test_no_levels_shared_yet(self):
+        d = widget.build(state(acct("ISA", 5000)), {}, {}, {}, True)
+        self.assertNotIn("next", d)
+        self.assertNotIn("fire", d)
+
+
+class Day(unittest.TestCase):
+    def test_change_since_last_saved_day(self):
+        snaps = {"ISA": {"2026-12-13": 9000, "2026-12-14": 10000}, "Invest": {"2026-12-14": 5000}}
+        d = widget.build(state(acct("ISA", 10150), acct("Invest", 5050)), {}, snaps, {}, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 200.0)
+        self.assertEqual(d["day"]["percent"], 1.33)  # 200 / 15,000
+
+    def test_deposit_is_not_counted_as_a_gain(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        txs = {"ISA": [tx("DEPOSIT", 500, "2026-12-15"), tx("DEPOSIT", 999, "2026-12-14")]}  # yesterday's was in the saved value already
+        d = widget.build(state(acct("ISA", 10600)), {}, snaps, txs, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 100.0)
+
+    def test_withdrawal_is_not_counted_as_a_loss(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        txs = {"ISA": [tx("WITHDRAW", -400, "2026-12-15")]}
+        d = widget.build(state(acct("ISA", 9650)), {}, snaps, txs, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 50.0)
+
+    def test_move_between_own_accounts_nets_out(self):
+        snaps = {"ISA": {"2026-12-14": 10000}, "Invest": {"2026-12-14": 5000}}
+        txs = {"ISA": [tx("TRANSFER", -1000, "2026-12-15", "r1")], "Invest": [tx("TRANSFER", 1000, "2026-12-15", "r1")]}
+        d = widget.build(state(acct("ISA", 9000), acct("Invest", 6000)), {}, snaps, txs, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 0.0)
+
+    def test_transfer_in_from_elsewhere_counts_as_money_in(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        d = widget.build(state(acct("ISA", 12000)), {}, snaps, {"ISA": [tx("TRANSFER", 2000, "2026-12-15", "r9")]}, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 0.0)
+
+    def test_left_out_when_it_cannot_be_told(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, snaps, {}, False, "2026-12-15"))  # history not loaded
+        self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {}, {}, True, "2026-12-15"))  # nothing saved yet
+        self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {"ISA": {"2026-12-15": 10000}}, {}, True, "2026-12-15"))  # only today's
+
+    def test_shared_shares_scale_the_change(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        d = widget.build(state(acct("ISA", 10200, aside=5100), hasGifts=True), {}, snaps, {}, True, "2026-12-15")
+        self.assertEqual(d["total"], 5100)
+        self.assertEqual(d["day"]["amount"], 100.0)  # half of the 200 move
+        self.assertTrue(d["day"]["approx"])
+
+
+if __name__ == "__main__":
+    unittest.main()
