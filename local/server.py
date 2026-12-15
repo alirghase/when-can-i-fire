@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alerts  # noqa: E402
+import snapshot_push  # noqa: E402
 import t212_history  # noqa: E402
 import widget  # noqa: E402
 
@@ -484,6 +485,7 @@ def main():
         return
     threading.Thread(target=loop, daemon=True).start()
     threading.Thread(target=HIST.loop, daemon=True).start()
+    threading.Thread(target=snapshot_push.loop, args=(load_config, widget_view, log), daemon=True).start()
     log(f"When can I FIRE? (with your live pot) is running at http://127.0.0.1:{port}  (close this window to stop it)")
     if not keyed(load_config()):
         log("Not connected yet: open the page and press Connect to add your Trading 212 key.")
