@@ -1,0 +1,8 @@
+# Deploy with:  npx wrangler deploy   (from this folder; see README.md for the secrets and the KV id)
+name = "fire-snapshot"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "SNAP"
+id = "PASTE-THE-KV-ID-HERE"   # npx wrangler kv namespace create SNAP  prints it
