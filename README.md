@@ -52,6 +52,12 @@ The public website never sees your money. To have it use your real Trading 212 p
 - **Holding shares for someone else** (a parent, a child)? Press **Not all yours?**, name them and say how many shares of each holding are theirs. Then a **Mine / theirs / Both** switch picks whose money the FIRE answer counts; cash always counts as yours. This needs the key's **Portfolio** permission as well. Rules written for the Live investment tracker (`gifts` and `gift_name` in its `config.json`) work here too.
 - Pensions and SIPPs aren't visible through the Trading 212 API. For gains in your Invest account, it reminds you that capital gains tax can apply when you sell; ISA money is tax-free.
 
+### A small live card
+
+Open **http://127.0.0.1:8213/widget/** for a narrow card that shows your pot, how it moved today and how far you are from your next FIRE level (it shows your FIRE levels after you've opened the main page once). On a Mac, open it in Safari and choose **File → Add to Dock** to keep it as its own small window, or pin the tab. The **Hide** button blurs the amounts.
+
+"Today" is today's value minus the last value saved on an earlier day, minus any money you paid in or took out since (so a deposit doesn't look like a gain). It appears once the tracker has saved a value on a previous day and your history has loaded; if shares are held for someone else, it's an estimate for your part. Like everything else here, it only runs on your own computer: the public site shows an explanation instead of figures.
+
 ### Your Trading 212, in depth
 
 The link **Your Trading 212 in depth** (under "Investment value") opens a page that reads your whole Trading 212 history and works out, on your computer:

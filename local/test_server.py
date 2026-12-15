@@ -192,6 +192,17 @@ class Web(unittest.TestCase):
         self.assertEqual(self.get("/api/live", {"Origin": "https://evil.example"})[0], 403)
         self.assertEqual(self.get("/api/live", {"Host": "evil.example"})[0], 403)
 
+    def test_widget_card_and_its_figures_stay_on_this_computer(self):
+        code, body = self.get("/widget/")
+        self.assertEqual(code, 200)
+        self.assertIn(b"widget.js", body)
+        self.assertNotIn(b"gc.zgo.at/count.js", body)
+        code, body = self.get("/api/widget")
+        self.assertEqual(code, 200)
+        self.assertNotIn(b"api_key", body)  # never any key or secret
+        self.assertEqual(self.get("/api/widget", {"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.get("/api/widget", {"Host": "evil.example"})[0], 403)
+
     def test_no_escape_from_the_site_folder(self):
         self.assertEqual(self.get("/../local/config.json")[0], 404)
         self.assertEqual(self.get("/%2e%2e/local/server.py")[0], 404)

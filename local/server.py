@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import alerts  # noqa: E402
 import t212_history  # noqa: E402
+import widget  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SITE = (HERE.parent / "site").resolve()
@@ -319,6 +320,17 @@ def benchmark(sym, start):
     return 200, out
 
 
+def widget_view():
+    """For the small live card at /widget/: your pot, today's move and the next FIRE level (see widget.py)."""
+    with LOCK:
+        state = dict(STATE)
+    names = [a["name"] for a in state.get("accounts") or []]
+    snaps = {n: dict(HIST.account_data(n).get("snapshots") or {}) for n in names}
+    txs = {n: list(((HIST.account_data(n).get("transactions") or {}).get("items") or {}).values()) for n in names}
+    synced = all((HIST.account_data(n).get("transactions") or {}).get("complete") for n in names)
+    return widget.build(state, ALERTS.view(load_config()), snaps, txs, synced)
+
+
 def saved_at():
     try:
         return CONFIG_PATH.stat().st_mtime
@@ -380,6 +392,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/live":
             with LOCK:
                 return self.send(200, dict(STATE))
+        if path == "/api/widget":
+            return self.send(200, widget_view())
         if path == "/api/setup":
             return self.send(200, setup_view())
         if path == "/api/t212/data":
