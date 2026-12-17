@@ -23,8 +23,19 @@ def _day(iso):
     return s if len(s) == 10 and s[4] == "-" and s[7] == "-" else None
 
 
-def _flows(txs_by_account, since):
-    """Money you put in (+) or took out (-) from `since` (a date) on, across all accounts, in each account's currency.
+def _when(iso):
+    """A Trading 212 timestamp as a UTC moment, or None."""
+    try:
+        d = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _flows(txs_by_account, since, cutoffs=None):
+    """Money you put in (+) or took out (-) after each account's saved value of day `since`, across all accounts, in each
+    account's currency. `cutoffs` {account: when that value was saved (ISO, UTC)}: a deposit made later that same day still
+    counts. With no time saved, the whole of `since` counts as already in the saved value.
     Moves between your own Trading 212 accounts appear in both and net to nothing, so they are left out."""
     refs = {}
     for acc, txs in txs_by_account.items():
@@ -33,10 +44,15 @@ def _flows(txs_by_account, since):
                 refs.setdefault(t["reference"], set()).add(acc)
     total = 0.0
     for acc, txs in txs_by_account.items():
+        cut = _when((cutoffs or {}).get(acc))
         for t in txs:
             d, amt = _day(t.get("dateTime")), _num(t.get("amount"))
-            if d is None or amt is None or d <= since:
+            if d is None or amt is None or d < since:
                 continue
+            if d == since:  # same day as the saved value: only what came after it was saved
+                at = _when(t.get("dateTime"))
+                if cut is None or at is None or at <= cut:
+                    continue
             kind = t.get("type")
             if kind in ("DEPOSIT", "WITHDRAW"):
                 total += amt
@@ -49,7 +65,7 @@ def _yesterday(today):
     return (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
 
 
-def day_change(accounts, snaps_by_account, txs_by_account, today, synced):
+def day_change(accounts, snaps_by_account, txs_by_account, today, synced, snap_times=None):
     """(change in pounds, percent) for today, or None when it can't be told honestly. `accounts` are the server's
     live accounts (GBP, whole account), `snaps_by_account` {name: {date: value}}.
     Every account must have a value saved yesterday: an older one would make "today" a change over several days, and
@@ -66,11 +82,11 @@ def day_change(accounts, snaps_by_account, txs_by_account, today, synced):
         now_total += total
     if before <= 0:
         return None
-    change = now_total - before - _flows(txs_by_account, since)
+    change = now_total - before - _flows(txs_by_account, since, {n: (t or {}).get(since) for n, t in (snap_times or {}).items()})
     return change, change / before * 100
 
 
-def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=None):
+def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=None, snap_times=None):
     """The card's figures. `state` is the server's live STATE; `alerts_state` the saved FIRE levels."""
     today = today or datetime.now().strftime("%Y-%m-%d")
     out = {"connected": bool(state.get("connected")), "updated": state.get("updated"),
@@ -92,7 +108,7 @@ def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=N
         whole += w
     out.update(total=round(mine, 2), accounts=rows, split=split, splitMissing=any(a.get("splitMissing") for a in accs),
                giftName=state.get("giftName") if split else None)
-    ch = day_change(accs, snaps_by_account, txs_by_account, today, synced)
+    ch = day_change(accs, snaps_by_account, txs_by_account, today, synced, snap_times)
     if ch is not None:
         change, pct = ch
         ratio = mine / whole if whole else 1.0  # your part of the day's move, assuming your shares move like the rest

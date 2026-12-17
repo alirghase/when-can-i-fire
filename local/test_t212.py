@@ -91,6 +91,14 @@ class HistoryClass(unittest.TestCase):
             self.assertEqual(p.stat().st_mode & 0o777, 0o600)
             self.assertNotIn("api_key", p.read_text())
 
+    def test_snapshot_remembers_when_it_was_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = H.History(d, lambda acc, path: [], lambda: [{"name": "ISA"}], log=lambda m: None)
+            h.snapshot("ISA", 1234.567, today="2026-12-14")
+            data = h.account_data("ISA")
+            self.assertEqual(data["snapshots"]["2026-12-14"], 1234.57)
+            self.assertRegex(data["snapshot_times"]["2026-12-14"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$")
+
     def test_yahoo_pence_become_pounds(self):
         blob = {"chart": {"result": [{"meta": {"currency": "GBp"}, "timestamp": [1735804800, 1735891200],
                                       "indicators": {"quote": [{"close": [8000.0, None]}], "adjclose": [{"adjclose": [8000.0, None]}]}}]}}

@@ -327,9 +327,10 @@ def widget_view():
         state = dict(STATE)
     names = [a["name"] for a in state.get("accounts") or []]
     snaps = {n: dict(HIST.account_data(n).get("snapshots") or {}) for n in names}
+    times = {n: dict(HIST.account_data(n).get("snapshot_times") or {}) for n in names}
     txs = {n: list(((HIST.account_data(n).get("transactions") or {}).get("items") or {}).values()) for n in names}
     synced = all((HIST.account_data(n).get("transactions") or {}).get("complete") for n in names)
-    return widget.build(state, ALERTS.view(load_config()), snaps, txs, synced)
+    return widget.build(state, ALERTS.view(load_config()), snaps, txs, synced, snap_times=times)
 
 
 def saved_at():
