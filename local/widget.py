@@ -86,7 +86,7 @@ def day_change(accounts, snaps_by_account, txs_by_account, today, synced, snap_t
     return change, change / before * 100
 
 
-def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=None, snap_times=None):
+def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=None, snap_times=None, target=None):
     """The card's figures. `state` is the server's live STATE; `alerts_state` the saved FIRE levels."""
     today = today or datetime.now().strftime("%Y-%m-%d")
     out = {"connected": bool(state.get("connected")), "updated": state.get("updated"),
@@ -116,12 +116,33 @@ def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=N
 
     levels = sorted((lv for lv in (alerts_state.get("levels") or []) if _num(lv.get("target")) and lv["target"] > 0),
                     key=lambda lv: lv["target"])
+    page_fire = next((lv for lv in levels if lv.get("id") == "fire"), None)
+    basis = alerts_state.get("basis") if isinstance(alerts_state.get("basis"), dict) else {}
+    place = str(basis.get("place") or "").strip()
+    page_label = ((place + ", your own spending") if basis.get("own") and place else "Your own spending" if basis.get("own")
+                  else place or "Your plan")
+    cities = [c for c in (alerts_state.get("cities") or []) if isinstance(c, dict) and c.get("key") and _num(c.get("target")) and c["target"] > 0]
+    options = ([{"kind": "page", "label": page_label, "amount": round(page_fire["target"])}] if page_fire else []) \
+        + [{"kind": "city", "key": c["key"], "label": str(c.get("city") or c["key"]), "amount": round(c["target"])} for c in cities]
+    choice = target if isinstance(target, dict) else {"kind": "page"}
+    against = None
+    if choice.get("kind") == "amount" and _num(choice.get("gbp")):
+        against = {"kind": "amount", "label": "Your own target", "amount": choice["gbp"]}
+    elif choice.get("kind") == "city":
+        c = next((c for c in cities if c["key"] == choice.get("key")), None)
+        against = {"kind": "city", "key": c["key"], "label": str(c.get("city") or c["key"]), "amount": c["target"]} if c else None
+    if against is None and page_fire:
+        against = {"kind": "page", "label": page_label, "amount": page_fire["target"]}
+        if choice.get("kind") not in (None, "page"):
+            out["targetMissing"] = True  # the chosen city isn't in the list the page sent: fell back to the page's number
+    out["options"] = options
+    out["choice"] = {k: choice[k] for k in ("kind", "key", "gbp") if k in choice} if not out.get("targetMissing") else {"kind": "page"}
+    if against:
+        out["fire"] = {"target": round(against["amount"]), "percent": round(min(mine / against["amount"], 1) * 100, 1)}
+        out["against"] = against["label"]
     if levels:
         passed = [lv for lv in levels if mine >= lv["target"]]
         ahead = [lv for lv in levels if mine < lv["target"]]
-        fire = next((lv for lv in levels if lv.get("id") == "fire"), None)
-        if fire:
-            out["fire"] = {"target": round(fire["target"]), "percent": round(min(mine / fire["target"], 1) * 100, 1)}
         if ahead:
             nxt = ahead[0]
             floor = passed[-1]["target"] if passed else 0
@@ -133,3 +154,22 @@ def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=N
         if passed:
             out["last"] = LEVEL_NAMES.get(passed[-1]["id"], str(passed[-1]["id"]))
     return out
+
+
+def clean_target(body):
+    """What the FIRE percentage is measured against, from the card's picker: the page's own number, one of the
+    cities the page sent, or an amount of your own."""
+    kind = body.get("kind")
+    if kind == "page":
+        return {"kind": "page"}
+    if kind == "city":
+        key = str(body.get("key") or "")[:60]
+        if not key:
+            raise ValueError("Pick a city.")
+        return {"kind": "city", "key": key}
+    if kind == "amount":
+        gbp = _num(body.get("gbp"))
+        if gbp is None or not 1000 <= gbp <= 1e9:
+            raise ValueError("Pick an amount between £1,000 and £1,000,000,000.")
+        return {"kind": "amount", "gbp": round(gbp)}
+    raise ValueError("Pick what to measure against.")

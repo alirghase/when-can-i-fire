@@ -119,11 +119,12 @@
   const shareLevels = st => {
     const lv = ((st && st.levels) || []).filter(l => l && l.id && l.target > 0).map(l => ({ id: l.id, target: Math.round(l.target) }));
     const cities = ((st && st.cities) || []).filter(c => c && c.key && c.need > 0).map(c => ({ key: c.key, city: c.city, target: Math.round(c.need), monthly: Math.round(c.annual / 12) }));
-    const j = JSON.stringify([lv, cities]);
+    const basis = st && st.basis ? { place: String(st.basis.place || ''), own: !!st.basis.own } : null;
+    const j = JSON.stringify([lv, cities, basis]);
     if (!lv.length || j === sentLevels) return;
     clearTimeout(lt);
     lt = setTimeout(() => {
-      fetch('/api/alerts/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels: lv, cities }) })
+      fetch('/api/alerts/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ levels: lv, cities, basis }) })
         .then(r => { if (r.ok) sentLevels = j; }).catch(() => {});
     }, 2000);
   };

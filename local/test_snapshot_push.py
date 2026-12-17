@@ -11,7 +11,7 @@ CFG = {"snapshot": {"url": "https://box.example/snapshot", "token": "t" * 30}}
 VIEW = {"connected": True, "total": 1234.5, "accounts": [{"name": "ISA", "value": 1234.5, "gain": 10.0, "stale": False}],
         "day": {"amount": 5.0, "percent": 0.4, "approx": False}, "fire": {"target": 9999, "percent": 12.0},
         "next": {"id": "net", "name": "Safety net", "target": 2000, "togo": 766, "percent": 60.0},
-        "errors": ["secret-looking text"], "giftName": "Mum", "splitMissing": True, "updated": "2026-12-15T09:00:00+00:00"}
+        "errors": ["secret-looking text"], "against": "the UK", "options": [{"label": "x", "amount": 1}], "choice": {"kind": "page"}, "giftName": "Mum", "splitMissing": True, "updated": "2026-12-15T09:00:00+00:00"}
 
 
 class Resp:
@@ -41,7 +41,8 @@ class Push(unittest.TestCase):
         self.assertEqual((seen["url"], seen["method"]), ("https://box.example/snapshot", "PUT"))
         self.assertEqual(seen["auth"], "Bearer " + "t" * 30)
         self.assertEqual(seen["body"]["total"], 1234.5)
-        for leaked in ("errors", "giftName", "splitMissing", "connected"):
+        self.assertEqual(seen["body"]["against"], "the UK")
+        for leaked in ("errors", "giftName", "splitMissing", "connected", "options", "choice"):
             self.assertNotIn(leaked, seen["body"])
 
     def test_a_server_problem_is_raised_for_the_log(self):

@@ -471,7 +471,7 @@
       : alt.st === 'now' ? `You could already stop in <b>${nowN} ${nowN === 1 ? 'city' : 'cities'}</b> on the board, like ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`
       : `Or around <b>${alt.dep}</b> in ${esc(alt.country)}, ${esc(nameOf(alt.code))}, where life costs ${money(alt.monthly)} a month.`;
     drawProj(pot, number, yt, inWhere);
-    window.FireState = { pot, monthly: S.monthly || 0, annual: spend, rate: h.rate, growth: growth(), g: S.g, number, prog, yt, yr, inWhere, levels: cur.levels, cities: cur.cities, citySig: cur.citySig, cur: S.cur };
+    window.FireState = { pot, monthly: S.monthly || 0, annual: spend, rate: h.rate, growth: growth(), g: S.g, number, prog, yt, yr, inWhere, levels: cur.levels, cities: cur.cities, citySig: cur.citySig, cur: S.cur, basis: { place: inWhere, own: S.spend > 0 } };
     document.dispatchEvent(new CustomEvent('fire:render', { detail: window.FireState }));
     const sw = Calc.swrSuccess && Calc.swrSuccess(h.rate, 40);
     $('swr').innerHTML = sw && sw.success != null ? `${I(sw.success >= 0.95 ? 'shield' : 'triangle-alert', 14)}Lasted 40 years in <b>${swrPct(sw.success)}</b> of US history since 1871` : '';

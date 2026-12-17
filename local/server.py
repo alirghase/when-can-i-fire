@@ -330,7 +330,8 @@ def widget_view():
     times = {n: dict(HIST.account_data(n).get("snapshot_times") or {}) for n in names}
     txs = {n: list(((HIST.account_data(n).get("transactions") or {}).get("items") or {}).values()) for n in names}
     synced = all((HIST.account_data(n).get("transactions") or {}).get("complete") for n in names)
-    return widget.build(state, ALERTS.view(load_config()), snaps, txs, synced, snap_times=times)
+    cfg = load_config()
+    return widget.build(state, ALERTS.view(cfg), snaps, txs, synced, snap_times=times, target=(cfg.get("widget") or {}).get("target"))
 
 
 def saved_at():
@@ -430,8 +431,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         cfg = load_config()
         if path == "/api/alerts/levels":
-            ALERTS.set_levels(body.get("levels"), body.get("cities"))
+            ALERTS.set_levels(body.get("levels"), body.get("cities"), body.get("basis"))
             return self.send(200, {"ok": True})
+        if path == "/api/widget/target":
+            try:
+                cfg["widget"] = {**(cfg.get("widget") if isinstance(cfg.get("widget"), dict) else {}), "target": widget.clean_target(body)}
+            except ValueError as e:
+                return self.send(400, {"error": str(e)})
+            save_config(cfg)
+            return self.send(200, widget_view())
         if path == "/api/alerts/test":
             ok = ALERTS.notify("Notifications are on", "You'll hear from me when your pot passes a checkpoint.")
             return self.send(200, {"ok": ok})

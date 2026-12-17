@@ -12,7 +12,7 @@ import time
 import urllib.request
 
 EVERY_S = 300
-SEND = ("total", "accounts", "day", "next", "fire", "last", "allDone", "split", "updated")  # the only fields that leave this computer
+SEND = ("total", "accounts", "day", "next", "fire", "last", "allDone", "split", "against", "updated")  # the only fields that leave this computer
 
 
 def settings(cfg):

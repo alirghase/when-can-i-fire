@@ -61,6 +61,52 @@ class Build(unittest.TestCase):
         self.assertNotIn("fire", d)
 
 
+CITIES = {"levels": LEVELS["levels"], "basis": {"place": "the UK", "own": False},
+          "cities": [{"key": "PT|Lisbon", "city": "Lisbon", "target": 500000, "monthly": 1700}, {"key": "TH|Bangkok", "city": "Bangkok", "target": 250000}]}
+
+
+class Target(unittest.TestCase):
+    def build(self, target=None, alerts=CITIES):
+        return widget.build(state(acct("ISA", 50000)), alerts, {}, {}, True, "2026-12-15", target=target)
+
+    def test_default_is_the_pages_number_named_by_its_place(self):
+        d = self.build()
+        self.assertEqual((d["against"], d["fire"]["target"], d["fire"]["percent"]), ("the UK", 200000, 25.0))
+        self.assertEqual(d["choice"], {"kind": "page"})
+        self.assertEqual([(o["kind"], o["label"], o["amount"]) for o in d["options"]],
+                         [("page", "the UK", 200000), ("city", "Lisbon", 500000), ("city", "Bangkok", 250000)])
+
+    def test_own_spending_is_said(self):
+        d = self.build(alerts=dict(CITIES, basis={"place": "the UK", "own": True}))
+        self.assertEqual(d["against"], "the UK, your own spending")
+
+    def test_a_city_changes_the_percent_but_not_the_levels(self):
+        d = self.build({"kind": "city", "key": "PT|Lisbon"})
+        self.assertEqual((d["against"], d["fire"]["percent"]), ("Lisbon", 10.0))
+        self.assertEqual(d["next"]["id"], "half")  # the journey levels still come from the page
+        self.assertEqual(d["choice"], {"kind": "city", "key": "PT|Lisbon"})
+
+    def test_your_own_amount(self):
+        d = self.build({"kind": "amount", "gbp": 400000})
+        self.assertEqual((d["against"], d["fire"]["target"], d["fire"]["percent"]), ("Your own target", 400000, 12.5))
+
+    def test_a_city_the_page_no_longer_sends_falls_back(self):
+        d = self.build({"kind": "city", "key": "XX|Gone"})
+        self.assertEqual((d["fire"]["target"], d["targetMissing"], d["choice"]), (200000, True, {"kind": "page"}))
+
+    def test_a_chosen_amount_works_before_the_page_has_sent_levels(self):
+        d = self.build({"kind": "amount", "gbp": 100000}, alerts={})
+        self.assertEqual(d["fire"]["percent"], 50.0)
+        self.assertNotIn("next", d)
+
+    def test_picker_input_is_checked(self):
+        self.assertEqual(widget.clean_target({"kind": "page"}), {"kind": "page"})
+        self.assertEqual(widget.clean_target({"kind": "amount", "gbp": 250000.4}), {"kind": "amount", "gbp": 250000})
+        for bad in ({}, {"kind": "city"}, {"kind": "amount", "gbp": 5}, {"kind": "amount", "gbp": "9"}, {"kind": "amount", "gbp": 2e9}, {"kind": "x"}):
+            with self.assertRaises(ValueError):
+                widget.clean_target(bad)
+
+
 class Day(unittest.TestCase):
     def test_change_since_last_saved_day(self):
         snaps = {"ISA": {"2026-12-13": 9000, "2026-12-14": 10000}, "Invest": {"2026-12-14": 5000}}
