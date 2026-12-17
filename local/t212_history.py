@@ -231,6 +231,7 @@ class History:
         snaps = d.setdefault("snapshots", {})
         new_day = today not in snaps
         snaps[today] = round(total, 2)
+        d.setdefault("snapshot_times", {})[today] = datetime.now(timezone.utc).isoformat(timespec="seconds")  # when, so a later deposit that day isn't counted as already in
         if new_day or time.time() - (d.get("_snap_at") or 0) > 3600:  # write at most once an hour
             d["_snap_at"] = time.time()
             self.save(name, d)

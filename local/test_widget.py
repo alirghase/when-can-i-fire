@@ -97,6 +97,18 @@ class Day(unittest.TestCase):
         self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {}, {}, True, "2026-12-15"))  # nothing saved yet
         self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {"ISA": {"2026-12-15": 10000}}, {}, True, "2026-12-15"))  # only today's
 
+    def test_deposit_after_the_value_was_saved_that_day_is_not_a_gain(self):
+        snaps = {"ISA": {"2026-12-14": 10000}}
+        times = {"ISA": {"2026-12-14": "2026-12-14T18:00:00+00:00"}}
+        late, early = tx("DEPOSIT", 500, "2026-12-14"), tx("DEPOSIT", 300, "2026-12-14")
+        late["dateTime"], early["dateTime"] = "2026-12-14T22:15:00Z", "2026-12-14T09:00:00Z"
+        # 10,000 saved at 18:00, +500 paid in at 22:15 (not in the saved value), +300 at 09:00 (already in it), market +100
+        d = widget.build(state(acct("ISA", 10600)), {}, snaps, {"ISA": [late, early]}, True, "2026-12-15", snap_times=times)
+        self.assertEqual(d["day"]["amount"], 100.0)
+        # with no saved time the same-day deposits are assumed to be in the saved value (the old behaviour)
+        d = widget.build(state(acct("ISA", 10600)), {}, snaps, {"ISA": [late, early]}, True, "2026-12-15")
+        self.assertEqual(d["day"]["amount"], 600.0)
+
     def test_an_older_value_is_not_called_today(self):
         # last value saved 3 days ago: that would be a 3-day move, so it is left out
         self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {"ISA": {"2026-12-12": 10000}}, {}, True, "2026-12-15"))
