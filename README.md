@@ -56,7 +56,7 @@ The public website never sees your money. To have it use your real Trading 212 p
 
 Open **http://127.0.0.1:8213/widget/** for a narrow card that shows your pot, how it moved today and how far you are from your next FIRE level (it shows your FIRE levels after you've opened the main page once). On a Mac, open it in Safari and choose **File → Add to Dock** to keep it as its own small window, or pin the tab. The **Hide** button blurs the amounts.
 
-"Today" is today's value minus the last value saved on an earlier day, minus any money you paid in or took out since (so a deposit doesn't look like a gain). It appears once the tracker has saved a value on a previous day and your history has loaded; if shares are held for someone else, it's an estimate for your part. Like everything else here, it only runs on your own computer: the public site shows an explanation instead of figures.
+"Today" is today's value minus the value saved yesterday, minus any money you paid in or took out since (so a deposit doesn't look like a gain). It appears once the tracker has saved a value yesterday for every account (so it stays blank after a day the tracker didn't run, rather than showing a multi-day move) and your history has loaded; if shares are held for someone else, it's an estimate for your part. Like everything else here, it only runs on your own computer: the public site shows an explanation instead of figures.
 
 On your phone: `snapshot/` has a tiny private Cloudflare Worker that holds a note of these figures (never your key) for an iPhone widget, written from your Mac every 5 minutes. It is off until you add your Worker's address to `local/config.json`: see [snapshot/README.md](snapshot/README.md).
 
