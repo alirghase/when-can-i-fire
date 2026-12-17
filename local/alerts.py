@@ -151,17 +151,20 @@ class Alerts:
             json.dump(self.state, f)
         os.replace(tmp, self.path)
 
-    def set_levels(self, levels, cities=None):
+    def set_levels(self, levels, cities=None, basis=None):
         num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0  # noqa: E731
         clean = [{"id": str(lv.get("id"))[:20], "target": float(lv["target"])} for lv in (levels or [])[:12]
                  if isinstance(lv, dict) and num(lv.get("target"))]
         cl = [{"key": str(c.get("key"))[:60], "city": str(c.get("city") or c.get("key"))[:40], "target": float(c["target"]),
                **({"monthly": float(c["monthly"])} if num(c.get("monthly")) else {})}
               for c in (cities or [])[:40] if isinstance(c, dict) and c.get("key") and num(c.get("target"))]
-        if clean != self.state.get("levels") or (cities is not None and cl != self.state.get("cities")):
+        bs = {"place": str(basis.get("place") or "")[:60], "own": bool(basis.get("own"))} if isinstance(basis, dict) else None
+        if clean != self.state.get("levels") or (cities is not None and cl != self.state.get("cities")) or (bs is not None and bs != self.state.get("basis")):
             self.state["levels"] = clean
             if cities is not None:
                 self.state["cities"] = cl
+            if bs is not None:
+                self.state["basis"] = bs
             self.quiet()
             self.save()
 
@@ -191,5 +194,5 @@ class Alerts:
         return fired
 
     def view(self, cfg):
-        return {"settings": settings(cfg), "levels": self.state.get("levels") or [], "cities": self.state.get("cities") or [], "recent": self.state.get("recent") or [],
+        return {"settings": settings(cfg), "levels": self.state.get("levels") or [], "cities": self.state.get("cities") or [], "basis": self.state.get("basis"), "recent": self.state.get("recent") or [],
                 "max": (self.state.get("track") or {}).get("max"), "mac": platform.system() == "Darwin"}

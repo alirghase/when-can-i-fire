@@ -59,17 +59,17 @@ test('/progress needs no token and has no pound amounts', async () => {
   const e = env();
   assert.equal((await call(e, 'GET', null, null, '/progress')).status, 404); // nothing saved yet
   const note = { total: 98765.4, accounts: [{ name: 'ISA', value: 5, gain: 6 }], day: { amount: 321.0, percent: 0.456, approx: false },
-    fire: { target: 300000, percent: 32.94 }, next: { id: 'half', name: 'Halfway', target: 150000, togo: 51235, percent: 61.234 }, last: 'Coast FIRE', split: true };
+    fire: { target: 300000, percent: 32.94 }, next: { id: 'half', name: 'Halfway', target: 150000, togo: 51235, percent: 61.234 }, last: 'Coast FIRE', split: true, against: 'Lisbon' };
   await call(e, 'PUT', W, JSON.stringify(note));
   const r = await call(e, 'GET', null, null, '/progress');
   assert.equal(r.status, 200);
   const text = await r.text();
-  assert.deepEqual(JSON.parse(text), { savedAt: '2026-12-15T09:00:00.000Z', firePercent: 32.9, dayPercent: 0.5, nextName: 'Halfway', nextPercent: 61.2, lastName: 'Coast FIRE', allDone: false });
+  assert.deepEqual(JSON.parse(text), { savedAt: '2026-12-15T09:00:00.000Z', firePercent: 32.9, dayPercent: 0.5, nextName: 'Halfway', nextPercent: 61.2, lastName: 'Coast FIRE', allDone: false, against: 'Lisbon' });
   for (const amount of ['98765', '321', '300000', '150000', '51235']) assert.ok(!text.includes(amount), amount + ' leaked');
   assert.equal((await call(e, 'PUT', null, '{}', '/progress')).status, 405);
 });
 
 test('publicView copes with junk and a finished journey', () => {
-  assert.deepEqual(publicView(null), { savedAt: null, firePercent: null, dayPercent: null, nextName: null, nextPercent: null, lastName: null, allDone: false });
+  assert.deepEqual(publicView(null), { savedAt: null, firePercent: null, dayPercent: null, nextName: null, nextPercent: null, lastName: null, allDone: false, against: null });
   assert.equal(publicView({ allDone: true, next: null, fire: { percent: 100 } }).allDone, true);
 });

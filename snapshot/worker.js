@@ -39,6 +39,7 @@ export function publicView(note) {
     nextPercent: next ? pct(next.percent) : null,
     lastName: typeof n.last === 'string' ? n.last.slice(0, 30) : null,
     allDone: n.allDone === true,
+    against: typeof n.against === 'string' ? n.against.slice(0, 60) : null, // what the percentage is measured against: a place or "Your own target", never an amount
   };
 }
 
