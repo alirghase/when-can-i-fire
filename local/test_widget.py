@@ -97,6 +97,14 @@ class Day(unittest.TestCase):
         self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {}, {}, True, "2026-12-15"))  # nothing saved yet
         self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {"ISA": {"2026-12-15": 10000}}, {}, True, "2026-12-15"))  # only today's
 
+    def test_an_older_value_is_not_called_today(self):
+        # last value saved 3 days ago: that would be a 3-day move, so it is left out
+        self.assertNotIn("day", widget.build(state(acct("ISA", 10100)), {}, {"ISA": {"2026-12-12": 10000}}, {}, True, "2026-12-15"))
+
+    def test_every_account_needs_yesterdays_value(self):
+        snaps = {"ISA": {"2026-12-14": 10000}, "Invest": {"2026-12-13": 5000}}  # Invest has nothing from yesterday
+        self.assertNotIn("day", widget.build(state(acct("ISA", 10100), acct("Invest", 5100)), {}, snaps, {}, True, "2026-12-15"))
+
     def test_shared_shares_scale_the_change(self):
         snaps = {"ISA": {"2026-12-14": 10000}}
         d = widget.build(state(acct("ISA", 10200, aside=5100), hasGifts=True), {}, snaps, {}, True, "2026-12-15")

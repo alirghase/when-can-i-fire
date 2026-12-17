@@ -4,11 +4,11 @@ Everything here is worked out from figures the server already holds (the Trading
 daily values it keeps, your cached transactions and the FIRE levels the main page sent). Nothing new is asked of
 Trading 212 and nothing is sent anywhere: the card is read from this computer only (127.0.0.1).
 
-How "today" is worked out: today's value of your accounts minus the last value saved on an earlier day, minus any
+How "today" is worked out: today's value of your accounts minus the value saved yesterday, minus any
 money you paid in (or took out) since then. Without that last step a deposit would look like a market gain. If an
 account has no earlier value saved yet, or your history hasn't loaded, the change is left out rather than guessed.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 LEVEL_NAMES = {"net": "Safety net", "year": "One year free", "coast": "Coast FIRE", "half": "Halfway", "fire": "FIRE", "fat": "Fat FIRE"}
 
@@ -45,25 +45,28 @@ def _flows(txs_by_account, since):
     return total
 
 
+def _yesterday(today):
+    return (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+
+
 def day_change(accounts, snaps_by_account, txs_by_account, today, synced):
     """(change in pounds, percent) for today, or None when it can't be told honestly. `accounts` are the server's
-    live accounts (GBP, whole account), `snaps_by_account` {name: {date: value}}."""
+    live accounts (GBP, whole account), `snaps_by_account` {name: {date: value}}.
+    Every account must have a value saved yesterday: an older one would make "today" a change over several days, and
+    accounts compared from different days would count a deposit or a market move twice or not at all."""
     if not accounts or not synced:
         return None
-    before, now_total, since = 0.0, 0.0, None
+    since = _yesterday(today)
+    before, now_total = 0.0, 0.0
     for a in accounts:
-        total = _num(a.get("total"))
-        earlier = {d: v for d, v in (snaps_by_account.get(a["name"]) or {}).items() if d < today and _num(v) is not None}
-        if total is None or not earlier:
+        total, then = _num(a.get("total")), _num((snaps_by_account.get(a["name"]) or {}).get(since))
+        if total is None or then is None:
             return None
-        d = max(earlier)
-        before += float(earlier[d])
+        before += then
         now_total += total
-        since = d if since is None else min(since, d)
-    flows = _flows(txs_by_account, since)
-    change = now_total - before - flows
     if before <= 0:
         return None
+    change = now_total - before - _flows(txs_by_account, since)
     return change, change / before * 100
 
 
