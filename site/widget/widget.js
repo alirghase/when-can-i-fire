@@ -34,7 +34,7 @@
     return `<div class="wg-cmp"><label for="cmp">${d.fire.percent.toFixed(1)}% of the FIRE number for</label>` +
       `<select id="cmp" class="wg-sel">${list}</select>${own}` +
       `<span class="wg-sub">${esc(d.against || '')}: ${esc(gbp(d.fire.target))}${cur === 'amount' ? '' : ', the pot that pays a year of that life at your withdrawal rate'}.</span><span class="wg-warn" id="cmpMsg" role="status"></span>` +
-      (d.targetMissing ? '<span class="wg-warn">That city isn’t in the tracker’s list any more: showing the page’s number.</span>' : '') + '</div>';
+      (cur.startsWith('city:') ? '<span class="wg-sub">The phone widget ignores a city pick and keeps your own number.</span>' : '') + (d.targetMissing ? '<span class="wg-warn">That city isn’t in the tracker’s list any more: showing the page’s number.</span>' : '') + '</div>';
   }
   async function setTarget(body) {
     try {

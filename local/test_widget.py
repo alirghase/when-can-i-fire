@@ -76,6 +76,12 @@ class Target(unittest.TestCase):
         self.assertEqual([(o["kind"], o["label"], o["amount"]) for o in d["options"]],
                          [("page", "the UK", 200000), ("city", "Lisbon", 500000), ("city", "Bangkok", 250000)])
 
+    def test_the_phone_never_gets_a_city(self):
+        self.assertEqual(self.build()["phone"], {"percent": 25.0, "against": "the UK"})
+        self.assertEqual(self.build({"kind": "city", "key": "PT|Lisbon"})["phone"], {"percent": 25.0, "against": "the UK"})  # card says 10.0
+        self.assertEqual(self.build({"kind": "amount", "gbp": 400000})["phone"], {"percent": 12.5, "against": "Your own target"})
+        self.assertNotIn("phone", self.build({"kind": "city", "key": "PT|Lisbon"}, alerts={"cities": CITIES["cities"]}))  # no page number to fall back on
+
     def test_own_spending_is_said(self):
         d = self.build(alerts=dict(CITIES, basis={"place": "the UK", "own": True}))
         self.assertEqual(d["against"], "the UK, your own spending")

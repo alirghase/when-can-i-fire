@@ -140,6 +140,12 @@ def build(state, alerts_state, snaps_by_account, txs_by_account, synced, today=N
     if against:
         out["fire"] = {"target": round(against["amount"]), "percent": round(min(mine / against["amount"], 1) * 100, 1)}
         out["against"] = against["label"]
+    # What the phone gets (the snapshot box's open /progress address has no password): never a city. A city's target is public,
+    # so its percentage would give your pot away. The phone follows your own page number, or your own amount if you typed one.
+    safe = against if against and against["kind"] in ("page", "amount") else (
+        {"label": page_label, "amount": page_fire["target"]} if page_fire else None)
+    if safe:
+        out["phone"] = {"percent": round(min(mine / safe["amount"], 1) * 100, 1), "against": safe["label"]}
     if levels:
         passed = [lv for lv in levels if mine >= lv["target"]]
         ahead = [lv for lv in levels if mine < lv["target"]]
