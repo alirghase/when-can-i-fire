@@ -12,7 +12,7 @@ import time
 import urllib.request
 
 EVERY_S = 300
-SEND = ("total", "accounts", "day", "next", "fire", "last", "allDone", "split", "against", "updated")  # the only fields that leave this computer
+SEND = ("total", "accounts", "day", "next", "fire", "last", "allDone", "split", "updated")  # the only fields that leave this computer
 
 
 def settings(cfg):
@@ -27,7 +27,14 @@ def payload(view):
     """The note to send, or None when there are no real figures (not connected, waiting for Trading 212...)."""
     if not isinstance(view, dict) or view.get("total") is None:
         return None
-    return {k: view[k] for k in SEND if k in view}
+    body = {k: view[k] for k in SEND if k in view}
+    # the percentage and its name come from the phone-safe pair (never measured against a city), not from the card's own pick
+    body.pop("fire", None)
+    ph = view.get("phone")
+    if isinstance(ph, dict) and isinstance(ph.get("percent"), (int, float)):
+        body["fire"] = {"percent": ph["percent"]}
+        body["against"] = str(ph.get("against") or "")[:60]
+    return body
 
 
 def push(cfg, view, opener=urllib.request.urlopen):
